@@ -10,7 +10,7 @@ local map = MapDef(
         299
 )
 
-map.positions = "eweyeze0e2fqfsfUfW|ckcmcOcQdedgdHdIdK"
+map.positions = "eweyeze0e2fsfUfW|ckcmcOcQdedgdHdIdK"
 map.capabilities = 46
 map.mobGroupsCount = 1
 map.mobGroupsMinSize = 6

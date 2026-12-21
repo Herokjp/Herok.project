@@ -16,4 +16,7 @@ map.npcs = {
     [1034] = {85, 3}
 }
 
-
+-- sortie de la base d'origine (on restait bloque)
+map.onMovementEnd = {
+    [379] = moveEndTeleport(4416, 369),
+}

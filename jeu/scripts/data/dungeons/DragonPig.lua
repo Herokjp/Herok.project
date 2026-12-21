@@ -111,6 +111,7 @@ local mapInfos = {
 ---@param winners Fighter[]
 ---@param losers Fighter[]
 local function endFight8545(p, isWinner, winners, losers)
+    if not isWinner then return end
     -- Count how many mob 123 were killed
     local count = countFightersForMobId(losers, 123)
 

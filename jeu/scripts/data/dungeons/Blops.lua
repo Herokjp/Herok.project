@@ -119,13 +119,13 @@ local groupmulti = {
 }
 
 local mapInfos = {
-    [11879] = {groupCell = 150, group = group1, winDest = {11880, 433}},
+    [11879] = {groupCell = 150, group = group1, winDest = {11880, 165}},
     [11880] = {groupCell = 415, group = group2, winDest = {11881, 433}},
     [11881] = {groupCell = 393, group = group3, winDest = {11882, 433}},
-    [11882] = {groupCell = 417, group = group4, winDest = {11883, 433}},
-    [11883] = {groupCell = 382, group = group5, winDest = {11884, 433}},
+    [11882] = {groupCell = 417, group = group4, winDest = {11883, 104}},
+    [11883] = {groupCell = 382, group = group5, winDest = {11884, 104}},
     [11884] = {groupCell = 314, group = group6, winDest = {11885, 433}},
-    [11885] = {groupCell = 240, group = group7, winDest = {11886, 231}},
+    [11885] = {groupCell = 240, group = group7, winDest = {11886, 447}},
     [11887] = {groupCell = 163, group = groupcoco, winDest = {11891, 450}},
     [11888] = {groupCell = 403, group = groupcherry, winDest = {11891, 450}},
     [11889] = {groupCell = 308, group = groupindigo, winDest = {11891, 450}},

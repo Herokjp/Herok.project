@@ -27,4 +27,7 @@ map.allowedMobGrades = {
     {798, 5}
 }
 
-
+-- sortie de la fosse, base d'origine (on restait bloque)
+map.onMovementEnd = {
+    [393] = moveEndTeleport(9776, 422),
+}

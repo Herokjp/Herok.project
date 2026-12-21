@@ -20,7 +20,10 @@ map.onMovementEnd = {
     [216] = moveEndTeleport(11936, 307),
     [276] = moveEndTeleport(11934, 137),
     [440] = moveEndTeleport(11934, 242),
-    [454] = moveEndTeleport(11934, 242)
+    [454] = moveEndTeleport(11934, 242),
+    -- portes a dalles non gerees (cases 66 et 216 infranchissables) : on passe devant la porte
+    [80] = moveEndTeleport(11937, 321),
+    [230] = moveEndTeleport(11936, 321)
 }
 
 

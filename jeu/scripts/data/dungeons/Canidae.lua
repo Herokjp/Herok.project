@@ -103,7 +103,7 @@ local mapInfos = {
     [9657] = {groupCell = 267, group = group5, winDest = {9658, 408}},
     [9658] = {groupCell = 169, group = group6, winDest = {9659, 422}},
     [9659] = {groupCell = 212, group = group7, winDest = {9646, 408}},
-    [9647] = {groupCell = 242, group = group8, winDest = {9648, 145}},
+    [9647] = {groupCell = 242, group = group8, winDest = {9648, 144}},
     [9648] = {groupCell = 323, group = group9, winDest = {9649, 144}}
 }
 

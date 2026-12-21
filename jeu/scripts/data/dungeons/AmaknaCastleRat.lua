@@ -87,13 +87,13 @@ local group9 = {
 }
 
 local mapInfos = {
-    [10141] = {groupCell = 254, group = group1, winDest = {10142, 433}},
+    [10141] = {groupCell = 254, group = group1, winDest = {10142, 336}},
     [10142] = {groupCell = 237, group = group2, winDest = {10143, 433}},
-    [10143] = {groupCell = 284, group = group3, winDest = {10144, 433}},
+    [10143] = {groupCell = 284, group = group3, winDest = {10144, 438}},
     [10144] = {groupCell = 228, group = group4, winDest = {10145, 433}},
-    [10145] = {groupCell = 298, group = group5, winDest = {10146, 433}},
-    [10146] = {groupCell = 183, group = group6, winDest = {10147, 433}},
-    [10147] = {groupCell = 183, group = group7, winDest = {10148, 231}},
+    [10145] = {groupCell = 298, group = group5, winDest = {10146, 339}},
+    [10146] = {groupCell = 183, group = group6, winDest = {10147, 179}},
+    [10147] = {groupCell = 183, group = group7, winDest = {10148, 83}},
     [10148] = {groupCell = 224, group = group8, winDest = {10149, 273}},
     [10149] = {groupCell = 297, group = group9, winDest = {10150, 436}}
 }

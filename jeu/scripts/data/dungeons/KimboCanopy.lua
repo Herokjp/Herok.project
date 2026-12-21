@@ -66,7 +66,7 @@ local mapInfos = {
     [11121] = {groupCell = 252, group = group5, winDest = {11127, 421}},
     [11127] = {groupCell = 313, group = group6, winDest = {11128, 421}},
     [11128] = {groupCell = 282, group = group7, winDest = {11133, 247}},
-    [11133] = {groupCell = 283, group = group8, winDest = {11518, 216}}
+    [11133] = {groupCell = 283, group = group8, winDest = {11518, 326}}
 }
 
 for k, v in pairs(mapInfos) do

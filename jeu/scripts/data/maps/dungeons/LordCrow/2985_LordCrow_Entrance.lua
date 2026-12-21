@@ -25,9 +25,8 @@ map.allowedMobGrades = {
 }
 
 map.onMovementEnd = {
-    [392] = moveEndTeleport(1126, 303),
-    [456] = moveEndTeleport(1152, 35),
-    [231] = moveEndTeleport(1129, 291)
+    -- avant : sorties de l'entree des Forgerons (copie) ; base d'origine : une seule sortie
+    [456] = moveEndTeleport(2986, 36)
 }
 
 

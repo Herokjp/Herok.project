@@ -24,7 +24,7 @@ function npc:onTalk(p, answer)
         elseif answer == 4586 then
             p:ask(5476)
         end
-    elseif p:mapID() == 111942 then
+    elseif p:mapID() == 11942 then
         if answer == 0 then
             p:ask(5489, {7635})
         elseif answer == 7635 then

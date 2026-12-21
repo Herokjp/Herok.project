@@ -34,7 +34,13 @@ function npc:onTalk(p, answer)
         local hasItems = hasDungeonKey
         local showKeyResponse = 3674
         if answer == 0 then
-            local responses = hasItems and {showKeyResponse} or {}
+            if not hasItems then
+                -- sans la clef on restait enferme : retour a l'entree, sans les cadeaux
+                p:teleport(10509, 311)
+                p:endDialog()
+                return
+            end
+            local responses = {showKeyResponse}
             p:ask(4201, responses)
         elseif answer == showKeyResponse then
             if not useKeyChainFor(p, dungeonKeyId) and not p:consumeItem(dungeonKeyId, 1) then
