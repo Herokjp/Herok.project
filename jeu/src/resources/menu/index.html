@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="jeton" content="@@JETON@@">
+<title>Menu du serveur</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23e39a45'/%3E%3Cpath d='M4 5h8M4 8h8M4 11h5' stroke='%23221a12' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/menu.css">
+<script src="/menu.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="perso">
+    <label for="perso">Personnage</label>
+    <select id="perso" disabled><option>Chargement…</option></select>
+  </div>
+  <dl id="resume" hidden>
+    <div><dt>Vie</dt><dd id="r-vie"></dd></div>
+    <div><dt>Énergie</dt><dd id="r-energie"></dd></div>
+    <div><dt>Kamas</dt><dd id="r-kamas"></dd></div>
+    <div><dt>Pods</dt><dd id="r-pods"></dd></div>
+    <div class="large"><dt>Lieu</dt><dd id="r-lieu"></dd></div>
+  </dl>
+  <p id="avis" class="avis" role="status" hidden></p>
+</header>
+
+<nav role="tablist" aria-label="Rubriques">
+  <button role="tab" id="t-objets" aria-controls="p-objets" aria-selected="true">Objets</button>
+  <button role="tab" id="t-perso" aria-controls="p-perso" aria-selected="false" tabindex="-1">Personnage</button>
+  <button role="tab" id="t-tp" aria-controls="p-tp" aria-selected="false" tabindex="-1">Téléportation</button>
+  <button role="tab" id="t-serveur" aria-controls="p-serveur" aria-selected="false" tabindex="-1">Serveur</button>
+</nav>
+
+<main>
+<section role="tabpanel" id="p-objets" aria-labelledby="t-objets">
+  <form id="f-objets" class="barre">
+    <label class="grand">Nom ou numéro de l'objet
+      <input id="o-q" type="search" maxlength="60" autocomplete="off" placeholder="gelano, bois de frêne, 2469…"></label>
+    <label class="moyen">Type <select id="o-type"><option value="-1">Tous les types</option></select></label>
+    <label>Niveau min. <input id="o-min" type="number" min="0" max="1000" inputmode="numeric"></label>
+    <label>Niveau max. <input id="o-max" type="number" min="0" max="1000" inputmode="numeric"></label>
+  </form>
+  <div class="don">
+    <label>Quantité <input id="o-qte" type="number" min="1" value="1" inputmode="numeric"></label>
+    <div class="raccourcis" role="group" aria-label="Quantités rapides">
+      <button type="button" data-qte="1">1</button><button type="button" data-qte="10">10</button><button type="button" data-qte="100">100</button>
+    </div>
+    <label class="case"><input id="o-parfait" type="checkbox" checked> Jets parfaits</label>
+  </div>
+  <p id="o-total" class="discret" role="status"></p>
+  <ul id="o-liste" class="liste"></ul>
+  <button id="o-plus" type="button" class="second" hidden>Afficher la suite</button>
+</section>
+
+<section role="tabpanel" id="p-perso" aria-labelledby="t-perso" hidden>
+  <h2>Niveau et expérience</h2>
+  <p id="p-xp" class="discret"></p>
+  <progress id="p-barre" max="1" value="0" aria-label="Progression dans le niveau"></progress>
+  <div class="grille">
+    <form data-action="/api/niveau" data-champ="niveau"><label>Monter au niveau <input type="number" id="p-niveau" min="2" required inputmode="numeric"></label><button>Monter</button></form>
+    <form data-action="/api/xp" data-champ="montant"><label>Expérience à ajouter <input type="number" min="1" max="10000000000" required inputmode="numeric"></label><button>Ajouter</button></form>
+  </div>
+
+  <h2>Kamas</h2>
+  <form id="f-kamas" class="ligne">
+    <label>Montant <input type="number" id="p-kamas" min="1" max="1000000000" required inputmode="numeric" value="100000"></label>
+    <button name="sens" value="1">Ajouter</button><button name="sens" value="-1" class="second">Retirer</button>
+  </form>
+
+  <h2>Points et état</h2>
+  <div class="grille">
+    <form data-action="/api/caracteristiques" data-champ="points"><label>Points de caractéristiques <span id="p-capital" class="discret"></span><input type="number" min="1" max="10000" value="100" required inputmode="numeric"></label><button>Ajouter</button></form>
+    <form data-action="/api/points-sorts" data-champ="points"><label>Points de sorts <span id="p-sorts" class="discret"></span><input type="number" min="1" max="1000" value="50" required inputmode="numeric"></label><button>Ajouter</button></form>
+  </div>
+  <div class="boutons">
+    <button type="button" data-direct="/api/vie">Vie pleine</button>
+    <button type="button" data-direct="/api/energie">Énergie pleine</button>
+  </div>
+
+  <h2>Sorts</h2>
+  <div class="boutons"><button type="button" data-direct="/api/sorts-max">Monter mes sorts au maximum</button></div>
+  <form id="f-sort" class="ligne">
+    <label class="grand">Apprendre un sort de parchemin <select id="p-sort"></select></label><button>Apprendre</button>
+  </form>
+
+  <h2>Métiers</h2>
+  <p class="discret">Trois métiers et trois spécialités de forgemagie au maximum.</p>
+  <ul id="p-metiers" class="liste"></ul>
+  <form id="f-metier" class="ligne">
+    <label class="grand">Métier <select id="p-metier"></select></label>
+    <label>Niveau <input id="p-metier-niveau" type="number" min="1" max="100" value="100" required inputmode="numeric"></label>
+    <button>Apprendre ou monter</button>
+  </form>
+</section>
+
+<section role="tabpanel" id="p-tp" aria-labelledby="t-tp" hidden>
+  <div class="barre">
+    <label class="grand">Chercher un lieu <input id="l-q" type="search" maxlength="60" autocomplete="off" placeholder="astrub, bouftou, pandala…"></label>
+  </div>
+  <div class="raccourcis filtres" role="group" aria-label="Genre de lieu">
+    <button type="button" data-groupe="" aria-pressed="true">Tous</button><button type="button" data-groupe="ville" aria-pressed="false">Villes</button><button type="button" data-groupe="zaap" aria-pressed="false">Zaaps</button><button type="button" data-groupe="donjon" aria-pressed="false">Donjons</button>
+  </div>
+  <ul id="l-liste" class="liste haute"></ul>
+  <p id="l-vide" class="discret" hidden>Aucun lieu ne correspond. Essaie les coordonnées ci-dessous.</p>
+
+  <h2>Par coordonnées</h2>
+  <form id="f-coord" class="ligne">
+    <label>X <input id="l-x" type="number" min="-500" max="500" required></label>
+    <label>Y <input id="l-y" type="number" min="-500" max="500" required></label>
+    <button class="second">Voir les cartes</button>
+  </form>
+  <ul id="l-cartes" class="liste"></ul>
+  <p id="l-cartes-info" class="discret" role="status"></p>
+
+  <h2>Par numéro de carte</h2>
+  <form id="f-carte" class="ligne">
+    <label>Carte <input id="l-carte" type="number" min="1" required inputmode="numeric"></label>
+    <label>Cellule (facultatif) <input id="l-cellule" type="number" min="0" inputmode="numeric"></label>
+    <button>Y aller</button>
+  </form>
+</section>
+
+<section role="tabpanel" id="p-serveur" aria-labelledby="t-serveur" hidden>
+  <h2>Taux</h2>
+  <p class="discret">1 correspond au jeu normal. Avec 10, les gains sont multipliés par 10. Le taux de forgemagie augmente les chances de réussite.</p>
+  <form id="f-taux">
+    <div id="s-taux" class="grille taux"></div>
+    <label class="case"><input id="s-zaaps" type="checkbox"> Tous les zaaps connus par tous les personnages</label>
+    <p id="s-zaaps-info" class="discret"></p>
+    <div class="boutons">
+      <button name="garder" value="non" class="second">Appliquer jusqu'au redémarrage</button>
+      <button name="garder" value="oui">Appliquer et enregistrer</button>
+    </div>
+    <p id="s-etat" class="discret" role="status"></p>
+  </form>
+
+  <h2>Zaaps du personnage</h2>
+  <div class="boutons"><button type="button" class="second" data-direct="/api/zaaps">Débloquer tous les zaaps</button></div>
+
+  <h2>Sauvegarde</h2>
+  <p class="discret">Le serveur sauvegarde déjà tout seul toutes les 20 minutes.</p>
+  <div class="boutons"><button type="button" id="s-sauver">Sauvegarder maintenant</button></div>
+</section>
+</main>
+<div id="message" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

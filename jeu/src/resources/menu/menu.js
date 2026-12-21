@@ -1,0 +1,301 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const nombre = new Intl.NumberFormat('fr-FR');
+const jeton = document.querySelector('meta[name=jeton]').content;
+const TAUX = {xp: 'Expérience', drop: 'Butin', kamas: 'Kamas', job: 'Métiers', fm: 'Forgemagie', honor: 'Honneur'};
+let catalogue = null, etat = null, perso = null, groupe = '', tauxTouches = false, minuterie;
+
+function normal(texte) {
+  return texte.toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+// Tout texte venu du serveur passe par textContent, jamais par du HTML.
+function noeud(balise, texte, attributs = {}) {
+  const n = document.createElement(balise);
+  if (texte !== undefined) n.textContent = texte;
+  Object.assign(n, attributs);
+  return n;
+}
+const vider = (cible, ...enfants) => cible.replaceChildren(...enfants);
+const ecrire = (id, texte) => { if ($(id).textContent !== texte) $(id).textContent = texte; };
+
+function message(texte, erreur = false) {
+  const m = $('message');
+  clearTimeout(minuterie);
+  m.className = erreur ? 'erreur' : '';
+  m.textContent = texte;
+  m.hidden = false;
+  minuterie = setTimeout(() => { m.hidden = true; }, erreur ? 9000 : 5000);
+}
+
+async function appel(chemin, corps) {
+  const options = {headers: {'X-Menu-Jeton': jeton}, cache: 'no-store'};
+  if (corps) {
+    options.method = 'POST';
+    options.headers['Content-Type'] = 'application/json';
+    options.body = JSON.stringify(corps);
+  }
+  let reponse, contenu;
+  try {
+    reponse = await fetch(chemin, options);
+    contenu = await reponse.json();
+  } catch (e) {
+    throw new Error('Le serveur de jeu ne répond pas. Vérifie qu\'il est lancé.');
+  }
+  if (!reponse.ok) throw Object.assign(new Error(contenu.message), {code: reponse.status});
+  return contenu;
+}
+
+async function agir(chemin, corps, bouton) {
+  if (bouton) bouton.disabled = true;
+  try {
+    message((await appel(chemin, corps)).message);
+    return true;
+  } catch (e) {
+    message(e.message, true);
+    return false;
+  } finally {
+    if (bouton) bouton.disabled = false;
+    actualiser();
+  }
+}
+
+function surPerso(chemin, corps, bouton) {
+  if (!perso) return message('Aucun personnage connecté. Entre en jeu avec ton personnage, puis recommence.', true);
+  return agir(chemin, {perso: perso.id, ...corps}, bouton);
+}
+
+/* Etat du serveur et du personnage */
+async function actualiser() {
+  try {
+    if (!catalogue) preparer(await appel('/api/catalogue'));
+    etat = await appel('/api/etat');
+  } catch (e) {
+    if (e.code === 401 && !dejaRecharge()) return location.reload();
+    avis(e.message);
+    return;
+  }
+  const choix = $('perso'), ancien = Number(choix.value);
+  const ids = etat.persos.map(p => p.id + p.nom + p.niveau).join();
+  if (choix.dataset.ids !== ids) {
+    choix.dataset.ids = ids;
+    vider(choix, ...(etat.persos.length
+      ? etat.persos.map(p => noeud('option', `${p.nom}, ${p.classe} niveau ${p.niveau}`, {value: p.id}))
+      : [noeud('option', 'Aucun personnage connecté', {value: ''})]));
+    if (etat.persos.some(p => p.id === ancien)) choix.value = ancien;
+    choix.disabled = !etat.persos.length;
+  }
+  montrerPerso();
+  montrerTaux();
+}
+
+// Un seul rechargement automatique quand le jeton a change (serveur redemarre), pour ne jamais boucler.
+function dejaRecharge() {
+  try {
+    const dernier = Number(sessionStorage.getItem('recharge') || 0);
+    sessionStorage.setItem('recharge', Date.now());
+    return Date.now() - dernier < 20000;
+  } catch (e) {
+    return true;
+  }
+}
+
+function avis(texte) {
+  $('avis').hidden = !texte;
+  ecrire('avis', texte || '');
+}
+
+function montrerPerso() {
+  perso = etat.persos.find(p => p.id === Number($('perso').value)) || null;
+  $('resume').hidden = !perso;
+  if (!perso) {
+    avis('Connecte-toi au jeu avec un personnage : il apparaîtra ici tout seul.');
+    for (const id of ['p-xp', 'p-capital', 'p-sorts']) ecrire(id, '');
+    $('p-barre').value = 0;
+    vider($('p-metiers'));
+    delete $('p-metiers').dataset.vu;
+    return;
+  }
+  avis(perso.occupe && `${perso.nom} ${perso.occupe}`);
+  ecrire('r-kamas', nombre.format(perso.kamas));
+  ecrire('r-energie', nombre.format(perso.energie));
+  ecrire('r-lieu', `${perso.zone} [${perso.x},${perso.y}]`);
+  ecrire('p-capital', `(${nombre.format(perso.capital)} en réserve)`);
+  ecrire('p-sorts', `(${nombre.format(perso.pointsSorts)} en réserve)`);
+  const max = perso.niveau >= catalogue.niveauMax;
+  ecrire('p-xp', max ? `Niveau ${perso.niveau}, le maximum.`
+    : `Niveau ${perso.niveau}. Encore ${nombre.format(perso.xpFin - perso.xp)} points d'expérience avant le suivant.`);
+  $('p-barre').value = max ? 1 : (perso.xp - perso.xpDebut) / Math.max(1, perso.xpFin - perso.xpDebut);
+  if (perso.vie === undefined) return;
+  ecrire('r-vie', `${nombre.format(perso.vie)} / ${nombre.format(perso.vieMax)}`);
+  ecrire('r-pods', `${nombre.format(perso.pods)} / ${nombre.format(perso.podsMax)}`);
+  const vu = perso.id + JSON.stringify(perso.metiers);
+  if ($('p-metiers').dataset.vu !== vu) {
+    $('p-metiers').dataset.vu = vu;
+    vider($('p-metiers'), ...catalogue.metiers.filter(m => perso.metiers[m.id]).map(m => ligne(m.nom, `Niveau ${perso.metiers[m.id]}`,
+      'Oublier', b => confirm(`Oublier le métier ${m.nom} ? Son niveau sera perdu.`) && surPerso('/api/metier-oublier', {id: m.id}, b), 'second')));
+  }
+}
+
+function ligne(titre, detail, texte, action, classe = '') {
+  const li = noeud('li'), bloc = noeud('div', titre), bouton = noeud('button', texte, {type: 'button', className: classe});
+  bloc.append(noeud('small', detail));
+  bouton.setAttribute('aria-label', `${texte} : ${titre}`);
+  bouton.addEventListener('click', () => action(bouton));
+  li.append(bloc, bouton);
+  return li;
+}
+
+/* Preparation unique des listes */
+function preparer(donnees) {
+  catalogue = donnees;
+  const familles = {};
+  for (const t of catalogue.types) (familles[t.famille] ??= []).push(t);
+  for (const nom of ['Équipement', 'Armes et outils', 'Consommables', 'Ressources', 'Divers']) {
+    if (!familles[nom]) continue;
+    const g = noeud('optgroup', undefined, {label: nom});
+    g.append(...familles[nom].sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).map(t => noeud('option', t.nom, {value: t.id})));
+    $('o-type').append(g);
+  }
+  $('o-qte').max = catalogue.quantiteMax;
+  $('p-niveau').max = $('p-niveau').value = catalogue.niveauMax;
+  $('p-metier-niveau').max = $('p-metier-niveau').value = catalogue.metierMax;
+  for (const [mage, nom] of [[false, 'Métiers'], [true, 'Forgemagie']]) {
+    const g = noeud('optgroup', undefined, {label: nom});
+    g.append(...catalogue.metiers.filter(m => m.mage === mage).sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).map(m => noeud('option', m.nom, {value: m.id})));
+    $('p-metier').append(g);
+  }
+  $('p-sort').append(...catalogue.sorts.sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).map(s => noeud('option', s.nom, {value: s.id})));
+  for (const [cle, nom] of Object.entries(TAUX)) {
+    const l = noeud('label', nom), i = noeud('input', undefined, {type: 'number', min: 1, max: catalogue.tauxMax, required: true, id: 's-' + cle});
+    i.addEventListener('input', () => { tauxTouches = true; });
+    l.append(i);
+    $('s-taux').append(l);
+  }
+  chercherObjets();
+  montrerLieux();
+}
+
+/* Objets */
+let recherche = 0, objetsVus = 0, attente;
+async function chercherObjets(suite = false) {
+  const numero = ++recherche;
+  const p = new URLSearchParams({q: $('o-q').value, type: $('o-type').value, min: $('o-min').value, max: $('o-max').value, debut: suite ? objetsVus : 0});
+  try {
+    const r = await appel('/api/objets?' + p);
+    if (numero !== recherche) return;
+    const lignes = r.objets.map(o => ligne(o.nom, `${o.type}, niveau ${o.niveau}, ${o.pods} pod${o.pods > 1 ? 's' : ''}, n° ${o.id}`, 'Donner', b => {
+      const quantite = Number($('o-qte').value);
+      surPerso('/api/objet', {id: o.id, quantite, parfait: $('o-parfait').checked}, b);
+    }));
+    if (suite) $('o-liste').append(...lignes); else vider($('o-liste'), ...lignes);
+    objetsVus = (suite ? objetsVus : 0) + lignes.length;
+    ecrire('o-total', r.total ? `${nombre.format(r.total)} objet${r.total > 1 ? 's' : ''}` : 'Aucun objet ne correspond. Essaie un autre mot ou enlève un filtre.');
+    $('o-plus').hidden = objetsVus >= r.total;
+  } catch (e) {
+    if (numero === recherche) message(e.message, true);
+  }
+}
+$('f-objets').addEventListener('input', () => { clearTimeout(attente); attente = setTimeout(chercherObjets, 200); });
+$('f-objets').addEventListener('submit', e => { e.preventDefault(); chercherObjets(); });
+$('o-plus').addEventListener('click', () => chercherObjets(true));
+for (const b of document.querySelectorAll('[data-qte]')) b.addEventListener('click', () => { $('o-qte').value = b.dataset.qte; });
+
+/* Personnage */
+for (const f of document.querySelectorAll('form[data-action]')) f.addEventListener('submit', e => {
+  e.preventDefault();
+  surPerso(f.dataset.action, {[f.dataset.champ]: Number(f.querySelector('input').value)}, e.submitter);
+});
+for (const b of document.querySelectorAll('[data-direct]')) b.addEventListener('click', () => surPerso(b.dataset.direct, {}, b));
+$('f-kamas').addEventListener('submit', e => {
+  e.preventDefault();
+  surPerso('/api/kamas', {montant: Number($('p-kamas').value) * Number(e.submitter?.value || 1)}, e.submitter);
+});
+$('f-sort').addEventListener('submit', e => { e.preventDefault(); surPerso('/api/sort', {id: Number($('p-sort').value)}, e.submitter); });
+$('f-metier').addEventListener('submit', e => {
+  e.preventDefault();
+  surPerso('/api/metier', {id: Number($('p-metier').value), niveau: Number($('p-metier-niveau').value)}, e.submitter);
+});
+$('perso').addEventListener('change', montrerPerso);
+
+/* Teleportation */
+function montrerLieux() {
+  const mots = normal($('l-q').value).split(' ').filter(Boolean);
+  const lieux = catalogue.lieux.filter(l => (!groupe || l.groupe === groupe) && mots.every(m => normal(l.nom).includes(m)));
+  const genres = {ville: 'Ville', zaap: 'Zaap', donjon: 'Donjon'};
+  vider($('l-liste'), ...lieux.map(l => ligne(l.nom, `${genres[l.groupe]}, [${l.x},${l.y}], carte ${l.carte}`, 'Y aller', b => surPerso('/api/teleport', {lieu: l.cle}, b))));
+  $('l-liste').hidden = !lieux.length;
+  $('l-vide').hidden = lieux.length > 0;
+}
+$('l-q').addEventListener('input', () => catalogue && montrerLieux());
+for (const b of document.querySelectorAll('[data-groupe]')) b.addEventListener('click', () => {
+  groupe = b.dataset.groupe;
+  for (const autre of document.querySelectorAll('[data-groupe]')) autre.setAttribute('aria-pressed', autre === b);
+  if (catalogue) montrerLieux();
+});
+$('f-coord').addEventListener('submit', async e => {
+  e.preventDefault();
+  const x = Number($('l-x').value), y = Number($('l-y').value);
+  try {
+    const {cartes} = await appel(`/api/cartes?x=${x}&y=${y}`);
+    vider($('l-cartes'), ...cartes.map(c => ligne(c.zone, `[${x},${y}], carte ${c.carte}`, 'Y aller', b => surPerso('/api/teleport', {carte: c.carte}, b))));
+    ecrire('l-cartes-info', !cartes.length ? `Aucune carte en [${x},${y}].`
+      : cartes.length > 1 ? 'Plusieurs cartes ont ces coordonnées : extérieur, maisons, souterrains.' : '');
+  } catch (erreur) {
+    message(erreur.message, true);
+  }
+});
+$('f-carte').addEventListener('submit', e => {
+  e.preventDefault();
+  const corps = {carte: Number($('l-carte').value)};
+  if ($('l-cellule').value !== '') corps.cellule = Number($('l-cellule').value);
+  surPerso('/api/teleport', corps, e.submitter);
+});
+
+/* Serveur */
+$('s-zaaps').addEventListener('change', () => { tauxTouches = true; });
+function montrerTaux() {
+  if (!tauxTouches) {
+    for (const cle in TAUX) if (document.activeElement !== $('s-' + cle)) $('s-' + cle).value = etat.taux[cle];
+    $('s-zaaps').checked = etat.taux.zaaps;
+  }
+  ecrire('s-zaaps-info', 'Décocher n\'enlève pas les zaaps déjà débloqués.');
+  const e = etat.enregistre;
+  if (e.xp === undefined) return ecrire('s-etat', 'Le fichier de configuration n\'est pas lisible.');
+  const ecarts = Object.keys(TAUX).filter(c => String(etat.taux[c]) !== String(e[c])).map(c => `${TAUX[c]} ${e[c]}`);
+  if (etat.taux.zaaps !== e.zaaps) ecarts.push(`tous les zaaps : ${e.zaaps ? 'oui' : 'non'}`);
+  ecrire('s-etat', ecarts.length ? `En ce moment, certains réglages sont temporaires. Au redémarrage, le serveur reprendra : ${ecarts.join(', ')}.`
+    : 'Les réglages en cours sont ceux enregistrés.');
+}
+$('f-taux').addEventListener('submit', async e => {
+  e.preventDefault();
+  const corps = {zaaps: $('s-zaaps').checked, garder: e.submitter?.value === 'oui'};
+  for (const cle in TAUX) corps[cle] = Number($('s-' + cle).value);
+  if (await agir('/api/taux', corps, e.submitter)) tauxTouches = false;
+});
+$('s-sauver').addEventListener('click', e => agir('/api/sauver', {}, e.currentTarget));
+
+/* Onglets */
+const onglets = [...document.querySelectorAll('[role=tab]')];
+function ouvrir(onglet) {
+  for (const o of onglets) {
+    const actif = o === onglet;
+    o.setAttribute('aria-selected', actif);
+    o.tabIndex = actif ? 0 : -1;
+    $(o.getAttribute('aria-controls')).hidden = !actif;
+  }
+}
+onglets.forEach((o, i) => {
+  o.addEventListener('click', () => ouvrir(o));
+  o.addEventListener('keydown', e => {
+    const pas = {ArrowRight: 1, ArrowLeft: -1}[e.key];
+    if (!pas) return;
+    const suivant = onglets[(i + pas + onglets.length) % onglets.length];
+    ouvrir(suivant);
+    suivant.focus();
+  });
+});
+
+actualiser();
+setInterval(() => { if (!document.hidden) actualiser(); }, 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) actualiser(); });
