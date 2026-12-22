@@ -114,6 +114,7 @@ public class Config {
             Config.modeHeroic = Boolean.parseBoolean(properties.getProperty(Params.MODE_HEROIC.toString())); i++;
             Config.modeEvent = Boolean.parseBoolean(properties.getProperty(Params.MODE_EVENT.toString())); i++;
             Config.timeBetweenEvent = Integer.parseInt(properties.getProperty(Params.TIME_BETWEEN_EVENT.toString()));
+            org.starloco.locos.module.Modules.load(properties);
         } catch(Exception e) {
             Main.logger.error(" > Config : not found or invalid parameters! (line " + i + ")");
             verify(name);
