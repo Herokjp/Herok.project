@@ -14,6 +14,8 @@ import org.starloco.locos.job.maging.Rune;
 import org.starloco.locos.kernel.Config;
 import org.starloco.locos.kernel.Constant;
 import org.starloco.locos.kernel.Logging;
+import org.starloco.locos.module.Forgemagie;
+import org.starloco.locos.module.Modules;
 import org.starloco.locos.object.GameObject;
 import org.starloco.locos.object.ObjectTemplate;
 import org.starloco.locos.util.RandomStats;
@@ -3232,6 +3234,13 @@ public class JobAction {
                 return;
             }
 
+            final String refusal = Modules.FORGEMAGIE ? Forgemagie.refusal(gameObject, runeTemplate) : null;
+            if (refusal != null) {
+                this.player.sendMessage(refusal);
+                this.rejectMagingAttempt(isReapeat);
+                return;
+            }
+
             GameObject sourceGameObject = gameObject;
             gameObject = createDetachedMagingCopy(sourceGameObject);
             if (gameObject == null) {
@@ -3360,12 +3369,12 @@ public class JobAction {
                     neutralSuccess = 0;
                     criticFail = 99;
                 }
-                if(PWRexotique >= 101) {
+                if(PWRexotique >= 101 && !Modules.FORGEMAGIE) {
                     criticSuccess = 0;
                     neutralSuccess = 0;
                     criticFail = 100;
                 }
-            } else if(PWRactual + PWGRune > PWRmax && PWRactual + PWGRune < 101) {
+            } else if(PWRactual + PWGRune > PWRmax && (Modules.FORGEMAGIE || PWRactual + PWGRune < 101)) {
                 // CAS OVERMAX
                 factorJet = 60;
                 factorObject = 54;
@@ -3443,12 +3452,19 @@ public class JobAction {
                     criticFail = 35;
                 }
             }
-            if(PWRactual + PWGRune > PWRmax && PWRactual + PWGRune >= 101) {
+            if(!Modules.FORGEMAGIE && PWRactual + PWGRune > PWRmax && PWRactual + PWGRune >= 101) {
                 criticSuccess = 0;
                 neutralSuccess = 0;
                 criticFail = 100;
             }
             //endregion
+
+            byte[] moduleChances = Modules.FORGEMAGIE ? Forgemagie.chances(gameObject, runeTemplate) : null;
+            if (moduleChances != null) {
+                criticSuccess = moduleChances[0];
+                neutralSuccess = moduleChances[1];
+                criticFail = (byte) (100 - criticSuccess - neutralSuccess);
+            }
 
             RandomStats<Byte> randomStats = new RandomStats<>();
             randomStats.add((int) criticSuccess, (byte) 0);
@@ -3522,6 +3538,11 @@ public class JobAction {
             int previousWell = puit;
             puit = remainingMagingWell(previousWell, PWGLoose);
             PWGLoose = Math.max(0, PWGLoose - previousWell);
+            if (Modules.FORGEMAGIE) { // pertes du module : les boucles de pertes ci-dessous n'ont plus rien a retirer
+                PWGLoose = 0;
+                puit = result == 2 || actualObjectSplitStats.length > 1
+                        ? Forgemagie.applyLosses(gameObject, runeTemplate, result == 1, previousWell) : previousWell;
+            }
 
             if(this.player.getGroup() != null)
                 player.sendMessage("Puit after : " + puit);
