@@ -531,6 +531,7 @@ public class SPlayer extends DefaultUserdata<Player> {
     private static SItem getItem(Player p, ArgumentIterator args) {
         int itemID = args.nextInt();
         int quantity = args.nextOptionalInt(1);
+        if (itemID == org.starloco.locos.module.Trousseau.TEMPLATE) org.starloco.locos.module.Trousseau.check(p);
         GameObject item = p.getItemTemplate(itemID, quantity);
         if(item == null) {
             // No item return null

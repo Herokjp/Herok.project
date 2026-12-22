@@ -1927,6 +1927,7 @@ public class Player implements Scripted<SPlayer>, Actor {
             this.sendMessage(this.getLang().trans("client.player.event.start.join", manager.getCurrentEvent().getEventName()));
 
         World.world.logger.info("The player " + this.getName() + " come to connect.");
+        org.starloco.locos.module.Trousseau.check(this);
 
         if(this.isMorph())
             this.send("AR3K");

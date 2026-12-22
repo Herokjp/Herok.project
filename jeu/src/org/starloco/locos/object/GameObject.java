@@ -360,6 +360,8 @@ public class GameObject {
     public String encodeStats() {
         if (this.getTemplate().getType() == 83) //Si c'est une pierre d'�me vide
             return this.getTemplate().getStrTemplate();
+        if (this.getTemplate().getId() == org.starloco.locos.module.Trousseau.TEMPLATE)
+            return org.starloco.locos.module.Trousseau.encode(this);
 
         final StringBuilder stats = new StringBuilder();
         boolean isFirst = true;
