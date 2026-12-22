@@ -144,6 +144,9 @@ public class Player implements Scripted<SPlayer>, Actor {
     private GameCase curCell;
     private boolean ready = false;
     private boolean isOnline = false;
+    /** Module heros : client de ce personnage s'il n'est pas celui de son compte, et son equipe (null sinon). */
+    public volatile GameClient heroClient;
+    public volatile org.starloco.locos.module.Heros.Equipe equipe;
     private Party party;
     private int duelId = -1;
     private Map<Integer, SpellEffect> buffs = new HashMap<>();
@@ -1175,6 +1178,7 @@ public class Player implements Scripted<SPlayer>, Actor {
     }
 
     public void setFight(Fight fight) {
+        if (fight == null && this.fight != null && this.equipe != null) org.starloco.locos.module.Heros.leaveFight(this);
         this.setSitted(false);
         if (this.fight != fight)
             this.regenTime = System.currentTimeMillis();
@@ -1789,13 +1793,13 @@ public class Player implements Scripted<SPlayer>, Actor {
     }
 
     public void OnJoinGame() {
-        getAccount().setCurrentPlayer(this);
+        if (heroClient == null) getAccount().setCurrentPlayer(this);
         this.setOnline(true);
 
-        if (getAccount().getGameClient() == null)
+        if (getGameClient() == null)
             return;
 
-        GameClient client = getAccount().getGameClient();
+        GameClient client = getGameClient();
 
         if(Config.modeHeroic) {
             this.alignment = 0;
@@ -1849,7 +1853,7 @@ public class Player implements Scripted<SPlayer>, Actor {
             if (obj != null)
                 for (JobStat sm : list)
                     if (sm.getTemplate().isValidTool(obj.getTemplate().getId()))
-                        SocketManager.GAME_SEND_OT_PACKET(getAccount().getGameClient(), sm.getTemplate().getId());
+                        SocketManager.GAME_SEND_OT_PACKET(getGameClient(), sm.getTemplate().getId());
         }
 
         SocketManager.GAME_SEND_ALIGNEMENT(client, alignment);
@@ -1863,7 +1867,7 @@ public class Player implements Scripted<SPlayer>, Actor {
         SocketManager.GAME_SEND_Ow_PACKET(this);
         SocketManager.GAME_SEND_SEE_FRIEND_CONNEXION(client, _showFriendConnection);
         SocketManager.GAME_SEND_SPELL_LIST(this);
-        getAccount().sendOnline();
+        if (heroClient == null) getAccount().sendOnline();
 
         //Messages de bienvenue
         SocketManager.GAME_SEND_Im_PACKET(this, "189");
@@ -1943,12 +1947,12 @@ public class Player implements Scripted<SPlayer>, Actor {
 
     public void sendGameCreate() {
         this.setOnline(true);
-        getAccount().setCurrentPlayer(this);
+        if (heroClient == null) getAccount().setCurrentPlayer(this);
 
-        if (getAccount().getGameClient() == null)
+        if (getGameClient() == null)
             return;
 
-        GameClient client = getAccount().getGameClient();
+        GameClient client = getGameClient();
         SocketManager.GAME_SEND_GAME_CREATE(client, this.getName());
         SocketManager.GAME_SEND_STATS_PACKET(this);
         DatabaseManager.get(PlayerData.class).updateLogged(this.id, 1);
@@ -2786,7 +2790,7 @@ public class Player implements Scripted<SPlayer>, Actor {
             up = levelUp(true, false);
         if (isOnline) {
             if (up)
-                SocketManager.GAME_SEND_NEW_LVL_PACKET(getAccount().getGameClient(), this.getLevel());
+                SocketManager.GAME_SEND_NEW_LVL_PACKET(getGameClient(), this.getLevel());
             SocketManager.GAME_SEND_STATS_PACKET(this);
         }
         return up;
@@ -2947,7 +2951,7 @@ public class Player implements Scripted<SPlayer>, Actor {
             GameObject obj = getObjetByPos(Constant.ITEM_POS_ARME);
             if (obj != null)
                 if (sm.getTemplate().isValidTool(obj.getTemplate().getId()))
-                    SocketManager.GAME_SEND_OT_PACKET(getAccount().getGameClient(), m.getId());
+                    SocketManager.GAME_SEND_OT_PACKET(getGameClient(), m.getId());
         }
         return pos;
     }
@@ -3309,8 +3313,8 @@ public class Player implements Scripted<SPlayer>, Actor {
     public void teleport(GameMap map, int cell) {
         if (this.getFight() != null) return;
         GameClient PW = null;
-        if (getAccount().getGameClient() != null)
-            PW = getAccount().getGameClient();
+        if (getGameClient() != null)
+            PW = getGameClient();
         if (map == null)
             return;
         if (map.getCase(cell) == null)
@@ -3384,6 +3388,7 @@ public class Player implements Scripted<SPlayer>, Actor {
     }
 
     public void disconnectInFight() {
+        org.starloco.locos.module.Heros.beforeDisconnect(this);
         //Si en groupe
         if (getParty() != null)
             getParty().leave(this);
@@ -3487,7 +3492,7 @@ public class Player implements Scripted<SPlayer>, Actor {
         SocketManager.send(this, "ILS" + 2000);
         this.regenRate = 2000;
         this.curMap.addPlayer(this);
-        if (getAccount().getGameClient() != null)
+        if (getGameClient() != null)
             SocketManager.GAME_SEND_STATS_PACKET(this);
     }
 
@@ -5561,8 +5566,8 @@ public class Player implements Scripted<SPlayer>, Actor {
     public void teleportWithoutBlocked(int newMapID, int newCellID)//Aucune condition genre <<en_prison>> etc
     {
         GameClient PW = null;
-        if (getAccount().getGameClient() != null) {
-            PW = getAccount().getGameClient();
+        if (getGameClient() != null) {
+            PW = getGameClient();
         }
         if (World.world.getMap(newMapID) == null) {
             GameServer.a();
@@ -5815,6 +5820,8 @@ public class Player implements Scripted<SPlayer>, Actor {
     }
 
     public GameClient getGameClient() {
+        GameClient hero = this.heroClient;
+        if (hero != null) return hero;
         return this.getAccount() != null ? this.getAccount().getGameClient() : null;
     }
 

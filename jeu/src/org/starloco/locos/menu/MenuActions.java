@@ -44,10 +44,10 @@ import java.util.function.Supplier;
  * qu'un paquet envoye par ce personnage.
  */
 final class MenuActions {
-    static final Set<String> READS = Set.of("/api/catalogue", "/api/etat", "/api/objets", "/api/cartes");
+    static final Set<String> READS = Set.of("/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros");
     static final Set<String> ACTIONS = Set.of("/api/objet", "/api/xp", "/api/niveau", "/api/kamas", "/api/caracteristiques",
             "/api/points-sorts", "/api/vie", "/api/energie", "/api/sort", "/api/sorts-max", "/api/metier", "/api/metier-oublier",
-            "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver", "/api/autopilote");
+            "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver", "/api/autopilote", "/api/heros-action");
 
     private static final long MAX_KAMAS = 1_000_000_000L; // meme plafond que la commande admin KAMAS
     private static final int MAX_QUANTITY = 10_000, MAX_STACK = 1_000_000, MAX_SINGLE = 10, MAX_LINES = 3_000;
@@ -82,6 +82,9 @@ final class MenuActions {
                 return items(query);
             case "/api/cartes":
                 return maps(queryInt(query, "x", 0, -500, 500), queryInt(query, "y", 0, -500, 500));
+            case "/api/heros":
+                return org.starloco.locos.module.CommandesHeros.menu(connected().stream()
+                        .filter(player -> player.getId() == queryInt(query, "perso", 0, 0, Integer.MAX_VALUE)).findFirst().orElse(null));
             default:
                 throw new MenuException(404, "Action inconnue.");
         }
@@ -293,6 +296,14 @@ final class MenuActions {
                 return teleport(body);
             case "/api/autopilote":
                 return autopilot(body);
+            case "/api/heros-action": {
+                String action = body.path("action").asText(), name = body.path("nom").asText();
+                return with(body, player -> {
+                    String[] answer = org.starloco.locos.module.CommandesHeros.menuAction(player, action, name);
+                    if (answer[0] != null) throw new MenuException(answer[0]);
+                    return answer[1];
+                });
+            }
             default:
                 throw new MenuException(404, "Action inconnue.");
         }

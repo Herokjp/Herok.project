@@ -117,6 +117,14 @@ public class GameClient {
         return session;
     }
 
+    /** Module heros : ce client devient celui d'un autre personnage. */
+    public void attach(Player player) {
+        this.actions.clear();
+        this.walk = false;
+        this.player = player;
+        this.account = player.getAccount();
+    }
+
     public Player getPlayer() {
         return this.player;
     }
@@ -179,6 +187,7 @@ public class GameClient {
             }
         }
         if(packet.length() < 2) return;
+        if (this.player != null && this.player.equipe != null && org.starloco.locos.module.Heros.intercept(this, this.player, packet)) return;
 
         switch (packet.charAt(0)) {
             case 'ù':
@@ -782,7 +791,7 @@ public class GameClient {
         this.account.setGameClient(this);
         for (Player player : this.account.getPlayers().values()) {
             if (player != null)
-                if (player.getFight() != null && player.getFight().getFighterByPerso(player) != null) {
+                if (player.getFight() != null && !org.starloco.locos.module.Heros.isHero(player) && player.getFight().getFighterByPerso(player) != null) {
                     this.player = player;
                     this.player.OnJoinGame();
                     return;
@@ -813,8 +822,10 @@ public class GameClient {
             if (this.player != null) {
                 if(this.player.isDead() == 1 && Config.modeHeroic)
                     this.getSession().write("BN");
-                else
+                else {
+                    org.starloco.locos.module.Heros.takeBack(this.player);
                     this.player.OnJoinGame();
+                }
                 return;
             }
         }
@@ -1544,7 +1555,7 @@ public class GameClient {
         final Party party = this.player.getParty();
 
         if(party != null && this.player.getFight() == null && party.getMaster() != null && party.getMaster().getName().equals(this.player.getName())) {
-            TimerWaiter.addNext(() -> party.getPlayers().stream().filter((follower1) -> party.isWithTheMaster(follower1, false, false))
+            TimerWaiter.addNext(() -> party.getPlayers().stream().filter((follower1) -> party.isWithTheMaster(follower1, false, false) && !org.starloco.locos.module.Heros.isHeadless(follower1))
                     .forEach(follower -> follower.getGameClient().parseDialogPacket(packet)), 0, TimeUnit.SECONDS);
         }
     }
@@ -7807,7 +7818,7 @@ public class GameClient {
             final Party party = this.player.getParty();
 
             if(party != null && this.player.getFight() == null && party.getMaster() != null && party.getMaster().getName().equals(this.player.getName())) {
-                party.getPlayers().stream().filter((follower1) -> party.isWithTheMaster(follower1, false, false) && follower1.getExchangeAction() == null).forEach(follower -> {
+                party.getPlayers().stream().filter((follower1) -> party.isWithTheMaster(follower1, false, false) && !org.starloco.locos.module.Heros.isHeadless(follower1) && follower1.getExchangeAction() == null).forEach(follower -> {
                     follower.setExchangeAction(new ExchangeAction<>(ExchangeAction.IN_ZAAPING, null));
                     follower.useZaap(id);
                 });
@@ -7827,7 +7838,7 @@ public class GameClient {
         final Party party = this.player.getParty();
 
         if(party != null && this.player.getFight() == null && party.getMaster() != null && party.getMaster().getName().equals(this.player.getName())) {
-            party.getPlayers().stream().filter((follower1) -> party.isWithTheMaster(follower1, false, false) && follower1.getExchangeAction() == null).forEach(follower -> {
+            party.getPlayers().stream().filter((follower1) -> party.isWithTheMaster(follower1, false, false) && !org.starloco.locos.module.Heros.isHeadless(follower1) && follower1.getExchangeAction() == null).forEach(follower -> {
                 follower.setExchangeAction(new ExchangeAction<>(ExchangeAction.IN_ZAPPI, null));
                 follower.getGameClient().zaapiUse(packet);
             });
@@ -7899,6 +7910,7 @@ public class GameClient {
     }
 
     public void disconnect() {
+        org.starloco.locos.module.Heros.windowClosed(this);
         if (this.account != null && this.player != null)
             this.account.disconnect(this.player);
     }

@@ -1868,6 +1868,7 @@ public class Fight {
             return;
         }
 
+        final boolean nobody = org.starloco.locos.module.Heros.startTurn(this, current);
         int duration = Constant.TIME_BY_TURN;
 
         SocketManager.GAME_SEND_GAMETURNSTART_PACKET_TO_FIGHT(this, 7, current.getId(), duration, this.totalTurns);
@@ -1914,7 +1915,7 @@ public class Fight {
             }
         }
 
-        if (current.hasBuff(140)) {
+        if (current.hasBuff(140) || nobody) {
             this.endTurn(false, current);
             return;
         }
@@ -3696,6 +3697,7 @@ public class Fight {
                         "GDC" + glyph.getCell().getId() + ";Haaaaaaaaa3005;");
             }
         }
+        org.starloco.locos.module.Heros.windowBack(player);
         return true;
     }
 

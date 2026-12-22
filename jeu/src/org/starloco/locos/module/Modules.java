@@ -11,7 +11,7 @@ public final class Modules {
     private static final String PREFIX = "system.server.game.module.";
 
     public static boolean ARCHIMONSTRES = true, DROPS = true, ETOILES = true, MAITRE = true,
-            FORGEMAGIE = true, TROUSSEAU = true, AUTOPILOTE = true;
+            FORGEMAGIE = true, TROUSSEAU = true, AUTOPILOTE = true, COFFRE = true, HEROS = false;
 
     private Modules() {
     }
@@ -24,11 +24,17 @@ public final class Modules {
         FORGEMAGIE = active(properties, "forgemagie");
         TROUSSEAU = active(properties, "trousseau");
         AUTOPILOTE = active(properties, "autopilote");
+        HEROS = active(properties, "heros", false);
+        COFFRE = active(properties, "coffre");
     }
 
     static boolean active(Properties properties, String name) {
+        return active(properties, name, true);
+    }
+
+    static boolean active(Properties properties, String name, boolean absent) {
         String value = properties.getProperty(PREFIX + name);
-        if (value == null) return true;
+        if (value == null) return absent;
         switch (value.trim().toLowerCase(Locale.ROOT)) {
             case "false":
             case "0":

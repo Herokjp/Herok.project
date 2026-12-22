@@ -31,6 +31,7 @@
   <button role="tab" id="t-perso" aria-controls="p-perso" aria-selected="false" tabindex="-1">Personnage</button>
   <button role="tab" id="t-tp" aria-controls="p-tp" aria-selected="false" tabindex="-1">Téléportation</button>
   <button role="tab" id="t-auto" aria-controls="p-auto" aria-selected="false" tabindex="-1">Autopilote</button>
+  <button role="tab" id="t-heros" aria-controls="p-heros" aria-selected="false" tabindex="-1">Coffre et héros</button>
   <button role="tab" id="t-serveur" aria-controls="p-serveur" aria-selected="false" tabindex="-1">Serveur</button>
 </nav>
 
@@ -139,6 +140,16 @@
   </div>
   <ul id="a-liste" class="liste haute"></ul>
   <p id="a-vide" class="discret" hidden>Aucun lieu ne correspond.</p>
+</section>
+
+<section role="tabpanel" id="p-heros" aria-labelledby="t-heros" hidden>
+  <p class="discret">Joue plusieurs de tes personnages dans une seule fenêtre du jeu : ils te suivent, entrent dans tes combats, et la fenêtre passe à chacun quand vient son tour.</p>
+  <div class="boutons"><button type="button" id="h-coffre">Ouvrir le coffre partagé dans le jeu</button></div>
+  <h2>Dans cette fenêtre</h2>
+  <ul id="h-equipe" class="liste"></ul>
+  <h2>Peuvent venir</h2>
+  <ul id="h-autres" class="liste"></ul>
+  <p id="h-vide" class="discret" hidden>Aucun autre personnage. Un compte apparaît ici après avoir été joué une fois depuis ce PC.</p>
 </section>
 
 <section role="tabpanel" id="p-serveur" aria-labelledby="t-serveur" hidden>

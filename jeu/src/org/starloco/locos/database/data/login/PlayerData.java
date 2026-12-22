@@ -19,7 +19,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Objects;
 
 public class PlayerData extends FunctionDAO<Player> {
@@ -305,7 +307,7 @@ public class PlayerData extends FunctionDAO<Player> {
                 while (result.next()) {
                     Player p = World.world.getPlayer(result.getInt("id"));
                     if (p != null) {
-                        if (p.getFight() != null) {
+                        if (p.getFight() != null || p.equipe != null) {
                             continue;
                         }
                     }
@@ -438,6 +440,38 @@ public class PlayerData extends FunctionDAO<Player> {
         } finally {
             close(p);
         }
+    }
+
+    /** Personnage qu'une fenetre peut appeler comme heros. */
+    public static final class Known {
+        public final int id, account, level, breed;
+        public final String name;
+
+        Known(ResultSet result) throws SQLException {
+            this.id = result.getInt("id");
+            this.name = result.getString("name");
+            this.account = result.getInt("account");
+            this.level = result.getInt("level");
+            this.breed = result.getInt("class");
+        }
+    }
+
+    /** Personnages du compte, et des comptes deja joues depuis la meme adresse. */
+    public List<Known> knownCharacters(Account account) {
+        List<Known> known = new ArrayList<>();
+        try (Connection connection = getConnection(); PreparedStatement p = connection.prepareStatement(
+                "SELECT p.`id`, p.`name`, p.`account`, p.`level`, p.`class` FROM " + getTableName() + " p JOIN `world_accounts` a ON a.`guid` = p.`account`"
+                        + " WHERE p.`server` = ? AND a.`banned` = 0 AND (a.`guid` = ? OR a.`lastIP` = ? AND a.`lastIP` <> '') ORDER BY p.`level` DESC, p.`name` LIMIT 100")) {
+            p.setInt(1, Config.gameServerId);
+            p.setInt(2, account.getId());
+            p.setString(3, account.getCurrentIp());
+            try (ResultSet result = p.executeQuery()) {
+                while (result.next()) known.add(new Known(result));
+            }
+        } catch (SQLException e) {
+            super.sendError(e);
+        }
+        return known;
     }
 
     public boolean exist(String name) {
