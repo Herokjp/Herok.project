@@ -74,6 +74,11 @@ public final class CoffrePartage extends Trunk {
 
     private synchronized void move(int guid, int wanted, Player player, boolean deposit) {
         if (wanted <= 0 || !isOpenBy(player)) return;
+        GameObject asked = World.world.getGameObject(guid);
+        if (deposit && asked != null && asked.getTemplate().getId() == Trousseau.TEMPLATE) {
+            player.sendMessage("Le trousseau de clefs est personnel : il ne va pas dans le coffre partagé.");
+            return;
+        }
         PlayerData playerData = DatabaseManager.get(PlayerData.class);
         ObjectData objectData = DatabaseManager.get(ObjectData.class);
         Map<Integer, GameObject> bag = player.getItems(), chest = getObject();

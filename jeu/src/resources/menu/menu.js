@@ -87,6 +87,7 @@ async function actualiser() {
   }
   montrerPerso();
   montrerTaux();
+  montrerHeros();
 }
 
 // Un seul rechargement automatique quand le jeton a change (serveur redemarre), pour ne jamais boucler.
@@ -176,6 +177,40 @@ function preparer(donnees) {
   montrerLieux();
 }
 
+/* Heros et coffre partage */
+async function montrerHeros() {
+  if ($('p-heros').hidden) return;
+  let h;
+  try {
+    h = await appel('/api/heros?perso=' + (perso ? perso.id : 0));
+  } catch (e) {
+    return;
+  }
+  const vu = JSON.stringify(h);
+  if ($('h-equipe').dataset.vu === vu) return;
+  $('h-equipe').dataset.vu = vu;
+  const faire = (action, nom) => b => surPerso('/api/heros-action', {action, nom}, b);
+  vider($('h-equipe'), ...h.equipe.map(p => {
+    if (p.joue) {
+      const li = noeud('li'), bloc = noeud('div', p.nom);
+      bloc.append(noeud('small', `Niveau ${p.niveau}, dans ta fenêtre du jeu`));
+      li.append(bloc);
+      return li;
+    }
+    const li = ligne(p.nom, `Niveau ${p.niveau}` + (p.passe ? ', passe ses tours' : ''), 'Jouer', faire('jouer', p.nom));
+    for (const [texte, action] of [[p.passe ? 'Rejouer ses tours' : 'Passer ses tours', 'passer'], ['Déconnecter', 'deconnecter']]) {
+      const b = noeud('button', texte, {type: 'button', className: 'second'});
+      b.setAttribute('aria-label', `${texte} : ${p.nom}`);
+      b.addEventListener('click', () => faire(action, p.nom)(b));
+      li.append(b);
+    }
+    return li;
+  }));
+  vider($('h-autres'), ...h.autres.map(p => ligne(p.nom, `Niveau ${p.niveau}`, 'Connecter', faire('connecter', p.nom))));
+  $('h-vide').hidden = h.autres.length > 0;
+  $('h-coffre').hidden = !h.coffre;
+}
+
 /* Objets */
 let recherche = 0, objetsVus = 0, attente;
 async function chercherObjets(suite = false) {
@@ -216,7 +251,9 @@ $('f-metier').addEventListener('submit', e => {
   e.preventDefault();
   surPerso('/api/metier', {id: Number($('p-metier').value), niveau: Number($('p-metier-niveau').value)}, e.submitter);
 });
-$('perso').addEventListener('change', montrerPerso);
+$('perso').addEventListener('change', () => { montrerPerso(); montrerHeros(); });
+$('t-heros').addEventListener('click', () => setTimeout(montrerHeros));
+$('h-coffre').addEventListener('click', e => surPerso('/api/heros-action', {action: 'coffre', nom: ''}, e.currentTarget));
 
 /* Teleportation */
 function montrerLieux() {

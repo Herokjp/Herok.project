@@ -5,7 +5,9 @@ import org.starloco.locos.client.other.Party;
 import org.starloco.locos.database.DatabaseManager;
 import org.starloco.locos.database.data.login.PlayerData;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /** Commandes .coffre, .heros, .connecter Nom, .deconnecter Nom|tous, .jouer [Nom] et .passer Nom. */
@@ -53,6 +55,45 @@ public final class CommandesHeros {
                         + (passes(member) ? " (passe ses tours)" : "")).collect(Collectors.joining(", "))
                 + "\n<b>Peuvent venir</b> : " + (others.isEmpty() ? "personne" : others)
                 + "\n.connecter Nom, .deconnecter Nom (ou tous), .jouer Nom, .passer Nom, .coffre";
+    }
+
+    /** Rubrique « Heros » du menu web. */
+    public static Map<String, Object> menu(Player player) {
+        List<Object> team = new ArrayList<>(), others = new ArrayList<>();
+        if (player != null && Modules.HEROS) {
+            List<Player> members = Heros.members(player);
+            for (Player member : members)
+                team.add(Map.of("nom", member.getName(), "niveau", member.getLevel(), "joue", member == player, "passe", passes(member)));
+            for (PlayerData.Known known : DatabaseManager.get(PlayerData.class).knownCharacters(player.getAccount()))
+                if (members.stream().noneMatch(member -> member.getId() == known.id))
+                    others.add(Map.of("nom", known.name, "niveau", known.level));
+        }
+        return Map.of("equipe", team, "autres", others, "coffre", Modules.COFFRE && player != null);
+    }
+
+    /** {refus, reponse} : l'un des deux est null. */
+    public static String[] menuAction(Player player, String action, String name) {
+        String answer;
+        if (action.equals("coffre") && Modules.COFFRE) {
+            answer = CoffrePartage.open(player);
+            return new String[]{answer, "Coffre ouvert dans le jeu."};
+        }
+        if (!Modules.HEROS) return new String[]{"Le mode héros est désactivé.", null};
+        int before = Heros.members(player).size();
+        switch (action) {
+            case "connecter":
+                answer = Heros.connect(player, name);
+                return Heros.members(player).size() > before ? new String[]{null, answer} : new String[]{answer, null};
+            case "deconnecter":
+                answer = Heros.disconnect(player, name);
+                return Heros.members(player).size() < before ? new String[]{null, answer} : new String[]{answer, null};
+            case "jouer":
+                return new String[]{Heros.play(player, name), "Tu joues maintenant " + name + "."};
+            case "passer":
+                return new String[]{null, pass(player, name)};
+            default:
+                return new String[]{"Action inconnue.", null};
+        }
     }
 
     private static Party.MasterOption option(Player member) {
