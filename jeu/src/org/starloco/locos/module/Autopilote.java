@@ -13,6 +13,8 @@ import org.starloco.locos.util.TimerWaiter;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -488,7 +490,10 @@ public final class Autopilote {
         synchronized (Autopilote.class) {
             if (sorties != null) return sorties;
             Map<Integer, List<int[]>> lu = new HashMap<>();
-            try (Stream<Path> fichiers = Files.walk(Paths.get("scripts", "data", "maps"))) {
+            // Comme ScriptVM : l'archive maps.zip si elle existe (serveur installe), sinon le dossier.
+            Path dossier = Paths.get("scripts", "data", "maps"), archive = Paths.get("scripts", "data", "maps.zip");
+            try (FileSystem zip = Files.exists(archive) ? FileSystems.newFileSystem(archive) : null;
+                 Stream<Path> fichiers = Files.walk(zip == null ? dossier : zip.getPath("/"))) {
                 fichiers.filter(f -> f.toString().endsWith(".lua")).forEach(f -> lire(f, lu));
             } catch (IOException e) {
                 throw new IllegalStateException("scripts des cartes illisibles", e);
