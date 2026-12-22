@@ -234,6 +234,7 @@ public final class Autopilote {
             } else if (cellule == t.sortie) {
                 t.marche = false;
                 t.exclus.add(passage(t.carte, t.suivante)); // sortie fermee : on cherche ailleurs
+                World.world.logger.info("Autopilote : sortie " + t.sortie + " de la carte " + t.carte + " sans effet");
             } else {
                 fin(t, "Autopilote arrêté : déplacement interrompu.");
                 return;
@@ -264,8 +265,13 @@ public final class Autopilote {
             t.reste = route.size();
             int suivante = route.get(0)[1];
             Set<Integer> cases = new HashSet<>();
-            for (int[] s : sorties().get(ici))
-                if (s[1] == suivante && zoneArrivee(s[1], s[2]) == route.get(0)[3]) cases.add(s[0]);
+            boolean piege = false;
+            for (int[] s : sorties().get(ici)) {
+                if (s[1] != suivante || zoneArrivee(s[1], s[2]) != route.get(0)[3]) continue;
+                if (t.buts.contains(s[1]) || !coince(p, s[1], s[2])) cases.add(s[0]);
+                else piege = true;
+            }
+            if (piege && cases.isEmpty()) t.groupe = true;
             boolean surSortie = cases.remove(cellule) && cases.isEmpty(); // deja sur la sortie : s'ecarter puis revenir
             IntPredicate passe = c -> libre(map, c);
             IntPredicate sansGroupe = passe.and(c -> !map.isAggroByMob(p, c));
@@ -275,6 +281,8 @@ public final class Autopilote {
             if (chemin == null) {
                 if (!surSortie && chemin(map.data.width, cellule, passe, cases::contains) != null) t.groupe = true;
                 t.exclus.add(passage(ici, suivante));
+                World.world.logger.info("Autopilote : passage " + ici + " -> " + suivante + " écarté depuis la case "
+                        + cellule + " (" + (t.groupe ? "groupe" : "pas de chemin") + ")");
                 continue;
             }
             t.suivante = suivante;
@@ -293,6 +301,15 @@ public final class Autopilote {
     // endregion
 
     // region Chemin sur une carte
+
+    /** En arrivant la, un groupe agressif empecherait de rejoindre la moindre sortie : on n'y entre pas. */
+    private static boolean coince(Player p, int carte, int arrivee) {
+        GameMap map = World.world.getMap(carte);
+        Set<Integer> portes = new HashSet<>();
+        for (int[] s : sorties().getOrDefault(carte, List.of())) portes.add(s[0]);
+        portes.remove(arrivee);
+        return chemin(map.data.width, arrivee, c -> libre(map, c) && !map.isAggroAt(p, c), portes::contains) == null;
+    }
 
     /** Case ou l'on peut passer sans rien declencher. */
     private static boolean libre(GameMap map, int c) {
@@ -421,7 +438,8 @@ public final class Autopilote {
         int width = World.world.getMapData(carte).orElseThrow(IllegalStateException::new).width;
         for (int[] d : DIRS) {
             int n = voisine(width, zone.length, sortie, d[0], d[1]);
-            if (n >= 0 && zonesDepart.contains(zone[n])) return true;
+            if (n >= 0 && zonesDepart.contains(zone[n])
+                    && pasSur(width, zone.length, sortie, d, c -> zone[c] != 0)) return true;
         }
         return false;
     }

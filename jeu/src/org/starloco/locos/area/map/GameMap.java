@@ -600,7 +600,12 @@ public class GameMap {
     public boolean isAggroByMob(Player player, int cell) {
         if (data.places.size() < 2) return false;
 
-        if (player.getCurMap().data.id != data.id || !player.canAggro())
+        return player.getCurMap().data.id == data.id && isAggroAt(player, cell);
+    }
+
+    /** Comme isAggroByMob, pour une carte ou le joueur n'est pas encore (autopilote). */
+    public boolean isAggroAt(Player player, int cell) {
+        if (data.places.size() < 2 || !player.canAggro())
             return false;
         for (MonsterGroup group : this.mobGroups.values()) {
             if (player.getAlignment() == 0 && group.getAlignement() > 0)
