@@ -268,7 +268,7 @@ public final class Autopilote {
             boolean piege = false;
             for (int[] s : sorties().get(ici)) {
                 if (s[1] != suivante || zoneArrivee(s[1], s[2]) != route.get(0)[3]) continue;
-                if (t.buts.contains(s[1]) || !coince(p, s[1], s[2])) cases.add(s[0]);
+                if (t.buts.contains(s[1]) || !coince(p, ici, s[1], s[2])) cases.add(s[0]);
                 else piege = true;
             }
             if (piege && cases.isEmpty()) t.groupe = true;
@@ -302,11 +302,11 @@ public final class Autopilote {
 
     // region Chemin sur une carte
 
-    /** En arrivant la, un groupe agressif empecherait de rejoindre la moindre sortie : on n'y entre pas. */
-    private static boolean coince(Player p, int carte, int arrivee) {
+    /** En arrivant la, un groupe agressif ne laisserait au mieux que le demi-tour : on n'y entre pas. */
+    private static boolean coince(Player p, int origine, int carte, int arrivee) {
         GameMap map = World.world.getMap(carte);
         Set<Integer> portes = new HashSet<>();
-        for (int[] s : sorties().getOrDefault(carte, List.of())) portes.add(s[0]);
+        for (int[] s : sorties().getOrDefault(carte, List.of())) if (s[1] != origine) portes.add(s[0]);
         portes.remove(arrivee);
         return chemin(map.data.width, arrivee, c -> libre(map, c) && !map.isAggroAt(p, c), portes::contains) == null;
     }
