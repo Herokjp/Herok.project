@@ -49,6 +49,12 @@ public final class ModuleChecks {
                 + (now - 5) + "\n2332 " + (now + 90_000_000_000L) + "\n2331 " + (now + 60_000) + "\n\0\0", now);
         check("fichier abime", dead.keySet().equals(Set.of(2436, 2331)), dead);
 
+        // Objets mal decrits en base
+        for (String text : new String[]{"3d7#-1", "62#10#19#0#1d10+15,3d7#-1", "64#12#1b#0#1d10+17,,3d7#258#1#ca"})
+            check("mal decrit : " + text, Butin.malformed(text), "");
+        for (String text : new String[]{"", "76#1#a#0#1d10+0", "65#1#0#0#0d0+1,3d7#258#1#64,", "d5#1#0#0#0d0+1"})
+            check("bien decrit : « " + text + " »", !Butin.malformed(text), "");
+
         // Etoiles : groupe vide dont on recule l'heure d'apparition
         java.lang.reflect.Field birth = MonsterGroup.class.getDeclaredField("birth");
         birth.setAccessible(true);

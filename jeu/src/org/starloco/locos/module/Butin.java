@@ -38,9 +38,21 @@ public final class Butin {
         return loaded ? 0 : Config.rateProspectThreshold;
     }
 
+    /**
+     * Effets mal ecrits en base (effet vide au milieu, ou moins de quatre champs, comme « 3d7#-1 ») : un tel objet
+     * dans l'inventaire peut empecher le personnage de se reconnecter. Couvre les 82 objets que le menu refuse.
+     */
+    static boolean malformed(String effects) {
+        if (effects == null || effects.isEmpty()) return false;
+        for (String effect : effects.split(","))
+            if (effect.split("#", -1).length < 4) return true;
+        return false;
+    }
+
     /** Faux pour un objet que ce module ne doit jamais donner. */
     public static boolean allowed(ObjectTemplate template) {
         if (template == null) return false;
+        if (malformed(template.getStrTemplate())) return false;
         int type = template.getType();
         if (BLOCKED_TYPES.contains(type) || template.getId() == FRAGMENT) return false;
         if (type == Constant.ITEM_TYPE_FAMILIER) return World.world.getPets(template.getId()) != null;

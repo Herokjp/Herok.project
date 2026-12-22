@@ -5165,6 +5165,8 @@ public class Fight {
                             for (Entry<ObjectTemplate, Integer> entry : dropsToAttribute.entrySet()) {
                                 ObjectTemplate template = entry.getKey();
                                 final Player owner = personal.contains(template.getId()) ? looter : target;
+                                // Le butin des suiveurs et celui du maitre arrivent dans le meme sac, depuis plusieurs threads.
+                                synchronized (owner.getItems()) {
                                 if (template.getType() == 32) {
                                     if (player != null) player.setMascotte(template.getId());
                                 } else if (template.getType() == Constant.ITEM_TYPE_FAMILIER && Config.maxPets) {
@@ -5192,6 +5194,7 @@ public class Fight {
                                     } else {
                                         SocketManager.GAME_SEND_UPDATE_OBJECT_DISPLAY_PACKET(owner, newObj);
                                     }
+                                }
                                 }
                             }
                         }, 1000);
