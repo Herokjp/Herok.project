@@ -27,7 +27,8 @@ public class CommandPlayer {
     public static boolean analyse(Player player, String msg) {
         msg = msg.replace("|", "");
         if (msg.charAt(0) == '.') {
-            if (org.starloco.locos.module.CommandesForgemagie.handle(player, msg)) {
+            if (org.starloco.locos.module.CommandesForgemagie.handle(player, msg)
+                    || org.starloco.locos.module.CommandesHeros.handle(player, msg)) {
                 return true;
             } else if(command(msg, "help")) {
                 return commandHelp(player, msg);

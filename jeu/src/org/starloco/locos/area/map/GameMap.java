@@ -514,6 +514,7 @@ public class GameMap {
     public void addPlayer(Player perso) {
         SocketManager.GAME_SEND_ADD_PLAYER_TO_MAP(this, perso);	
         perso.getCurCell().addPlayer(perso);
+        if (perso.equipe != null) org.starloco.locos.module.Heros.follow(perso);
         if (perso.getEnergy() > 0) {
             if (perso.getEnergy() >= Player.maxEnergy)
                 return;

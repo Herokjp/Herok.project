@@ -11,7 +11,7 @@ public final class Modules {
     private static final String PREFIX = "system.server.game.module.";
 
     public static boolean ARCHIMONSTRES = true, DROPS = true, ETOILES = true, MAITRE = true,
-            FORGEMAGIE = true, TROUSSEAU = true;
+            FORGEMAGIE = true, TROUSSEAU = true, HEROS = true, COFFRE = true;
 
     private Modules() {
     }
@@ -23,6 +23,8 @@ public final class Modules {
         MAITRE = active(properties, "maitre");
         FORGEMAGIE = active(properties, "forgemagie");
         TROUSSEAU = active(properties, "trousseau");
+        HEROS = active(properties, "heros");
+        COFFRE = active(properties, "coffre");
     }
 
     static boolean active(Properties properties, String name) {

@@ -108,6 +108,7 @@ public class GameServer {
     public void kickAll(boolean kickGm) {
         for (Player player : new ArrayList<>(World.world.getOnlinePlayers())) {
             if (player != null && player.getGameClient() != null) {
+                if (org.starloco.locos.module.Heros.isHeadless(player)) continue; // part avec sa fenetre
                 if (player.getGroup() != null && !player.getGroup().isPlayer() && kickGm)
                     continue;
                 player.send("M04");

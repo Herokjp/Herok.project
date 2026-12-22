@@ -480,6 +480,7 @@ public class Account {
     }
 
     public void disconnect(Player player) {
+        org.starloco.locos.module.Heros.beforeDisconnect(player);
         DatabaseManager.get(AccountData.class).setLogged(this.id, 0);
 
         if (player.getExchangeAction() != null)
