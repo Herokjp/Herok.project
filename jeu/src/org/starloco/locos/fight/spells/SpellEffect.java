@@ -13,6 +13,7 @@ import org.starloco.locos.fight.traps.Glyph;
 import org.starloco.locos.fight.traps.Trap;
 import org.starloco.locos.game.GameServer;
 import org.starloco.locos.game.world.World;
+import org.starloco.locos.module.ZoneDegats;
 import org.starloco.locos.kernel.Constant;
 import org.starloco.locos.util.TimerWaiter;
 
@@ -32,6 +33,7 @@ public class SpellEffect implements Cloneable {
 	private int spellLvl = 1;
 	private boolean debuffable = true;
 	private GameCase cell = null;
+	private GameCase centreZone = null; // module zonedegats : pose par Spell, null = pas de reduction
 
 	static int percentageOf(int hitPoints, int percentage) {
 		long result = (long) hitPoints * percentage / 100L;
@@ -411,6 +413,10 @@ public class SpellEffect implements Cloneable {
 		cell = Cell;
 		Collections.reverse(targets);
 		applyToFight(fight, perso, targets, false);
+	}
+
+	public void setCentreZone(GameCase centre) {
+		centreZone = centre;
 	}
 
 	public Fighter getCaster() {
@@ -2191,7 +2197,9 @@ public class SpellEffect implements Cloneable {
 		} else if (turns <= 0) {
 			if (caster.isHidden())
 				caster.unHide(spell);
+			final GameCase centre = centreZone;
 			for (Fighter target : targets) {
+				final GameCase visee = target.getCell(); // avant sacrifice (echange de cases) et renvoi
 				if (spell != 946 && caster.getMob() != null && (caster.getTeam2() == target.getTeam2()) && !caster.isInvocation())
 					continue; // Les monstres de s'entretuent pas
 
@@ -2228,6 +2236,7 @@ public class SpellEffect implements Cloneable {
 				}
 
 				int finalDommage = Formulas.calculFinalDommage(fight, caster, target, Constant.ELEMENT_EAU, dmg, false, false, spell);
+				finalDommage = ZoneDegats.reduire(fight.getMap(), centre, visee, finalDommage);
 
 				finalDommage = applyOnHitBuffs(finalDommage, target, caster, fight, Constant.ELEMENT_EAU);//S'il y a des buffs sp�ciaux
 
@@ -2320,7 +2329,9 @@ public class SpellEffect implements Cloneable {
 		} else if (turns <= 0) {
 			if (caster.isHidden())
 				caster.unHide(spell);
+			final GameCase centre = centreZone;
 			for (Fighter target : targets) {
+				final GameCase visee = target.getCell(); // avant sacrifice (echange de cases) et renvoi
 				if (spell != 946 &&caster.getMob() != null && (caster.getTeam2() == target.getTeam2()) && !caster.isInvocation())
 					continue; // Les monstres de s'entretuent pas
 
@@ -2364,6 +2375,7 @@ public class SpellEffect implements Cloneable {
 				}
 
 				int finalDommage = Formulas.calculFinalDommage(fight, caster, target, Constant.ELEMENT_TERRE, dmg, false, false, spell);
+				finalDommage = ZoneDegats.reduire(fight.getMap(), centre, visee, finalDommage);
 				finalDommage = applyOnHitBuffs(finalDommage, target, caster, fight, Constant.ELEMENT_TERRE);//S'il y a des buffs sp�ciaux
 				if (finalDommage > target.getPdv())
 					finalDommage = target.getPdv();//Target va mourrir
@@ -2462,7 +2474,9 @@ public class SpellEffect implements Cloneable {
 		} else if (turns <= 0) {
 			if (caster.isHidden())
 				caster.unHide(spell);
+			final GameCase centre = centreZone;
 			for (Fighter target : targets) {
+				final GameCase visee = target.getCell(); // avant sacrifice (echange de cases) et renvoi
 				if (spell != 946 &&caster.getMob() != null && (caster.getTeam2() == target.getTeam2()) && !caster.isInvocation())
 					continue; // Les monstres de s'entretuent pas
 
@@ -2499,6 +2513,7 @@ public class SpellEffect implements Cloneable {
 				}
 
 				int finalDommage = Formulas.calculFinalDommage(fight, caster, target, Constant.ELEMENT_AIR, dmg, false, false, spell);
+				finalDommage = ZoneDegats.reduire(fight.getMap(), centre, visee, finalDommage);
 
 				finalDommage = applyOnHitBuffs(finalDommage, target, caster, fight, Constant.ELEMENT_AIR);//S'il y a des buffs sp�ciaux
 
@@ -2590,7 +2605,9 @@ public class SpellEffect implements Cloneable {
 				}
 			}
 		} else if (turns <= 0) {
+			final GameCase centre = centreZone;
 			for (Fighter target : targets) {
+				final GameCase visee = target.getCell(); // avant sacrifice (echange de cases) et renvoi
 				if (spell != 946 && caster.getMob() != null && (caster.getTeam2() == target.getTeam2()) && !caster.isInvocation())
 					continue; // Les monstres de s'entretuent pas
 				if (spell == 36 && target == caster)//Frappe du Craqueleur ne tape pas l'osa
@@ -2631,6 +2648,7 @@ public class SpellEffect implements Cloneable {
 				}
 
 				int finalDommage = Formulas.calculFinalDommage(fight, caster, target, Constant.ELEMENT_FEU, dmg, false, false, spell);
+				finalDommage = ZoneDegats.reduire(fight.getMap(), centre, visee, finalDommage);
 
 				finalDommage = applyOnHitBuffs(finalDommage, target, caster, fight, Constant.ELEMENT_FEU);//S'il y a des buffs sp�ciaux
 
@@ -2721,7 +2739,9 @@ public class SpellEffect implements Cloneable {
 				}
 			}
 		} else if (turns <= 0) {
+			final GameCase centre = centreZone;
 			for (Fighter target : targets) {
+				final GameCase visee = target.getCell(); // avant sacrifice (echange de cases) et renvoi
 				if (spell != 946 && caster.getMob() != null && (caster.getTeam2() == target.getTeam2()) && !caster.isInvocation())
 					continue; // Les monstres de s'entretuent pas
 
@@ -2758,6 +2778,7 @@ public class SpellEffect implements Cloneable {
 				}
 
 				int finalDommage = Formulas.calculFinalDommage(fight, caster, target, Constant.ELEMENT_NEUTRE, dmg, false, false, spell);
+				finalDommage = ZoneDegats.reduire(fight.getMap(), centre, visee, finalDommage);
 
 				finalDommage = applyOnHitBuffs(finalDommage, target, caster, fight, Constant.ELEMENT_NEUTRE);//S'il y a des buffs sp�ciaux
 

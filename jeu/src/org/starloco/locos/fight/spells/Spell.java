@@ -10,6 +10,8 @@ import org.starloco.locos.fight.Fighter;
 import org.starloco.locos.game.world.World;
 import org.starloco.locos.kernel.Constant;
 import org.starloco.locos.kernel.Main;
+import org.starloco.locos.module.Modules;
+import org.starloco.locos.module.ZoneDegats;
 
 import java.util.*;
 import java.util.Map.Entry;
@@ -339,6 +341,8 @@ public class Spell {
                         c.getValue().onFightersAttacked(targets, fighter, effect, this.getSpellID(), true);
                     }
                 }
+                // Piege : le lanceur factice est pose au centre du piege
+                effect.setCentreZone(cells.size() > 1 && Modules.ZONEDEGATS ? fighter.getCell() : null);
                 effect.applyToFight(fight, fighter, cell, targets);
             }
         }
@@ -450,6 +454,7 @@ public class Spell {
                             c.getValue().onFightersAttacked(cibles, perso, SE, this.getSpellID(), isTrap);
                         }
                     }
+                    SE.setCentreZone(ZoneDegats.centre(porteeType, POnum, TE, cell));
                     SE.applyToFight(fight, perso, cell, cibles);
                     num++;
                 } catch (Exception e) {
