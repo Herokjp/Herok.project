@@ -63,6 +63,24 @@ public final class Autopilote {
     private Autopilote() {
     }
 
+    /** Au demarrage : le graphe est calcule a part, pour que le premier trajet ne fige pas le jeu. */
+    public static void preparer() {
+        if (!Modules.AUTOPILOTE) return;
+        Thread fil = new Thread(() -> {
+            long debut = System.currentTimeMillis();
+            try {
+                sorties().keySet().forEach(Autopilote::zones);
+                World.world.logger.info("Autopilote : graphe prêt, " + sorties().size() + " cartes en "
+                        + (System.currentTimeMillis() - debut) + " ms");
+            } catch (Exception e) {
+                World.world.logger.error("Autopilote : graphe impossible à préparer", e);
+            }
+        }, "Autopilote-graphe");
+        fil.setDaemon(true);
+        fil.setPriority(Thread.MIN_PRIORITY);
+        fil.start();
+    }
+
     // region Commande et menu
 
     /** .auto, .auto stop, .auto 4 -19, .auto astrub */
@@ -119,7 +137,9 @@ public final class Autopilote {
         t.client = p.getGameClient();
         t.nom = nom;
         t.carte = t.chargee = p.getCurMap().getId();
+        long debut = System.currentTimeMillis();
         List<int[]> route = route(t.carte, p.getCurCell().getId(), new HashSet<>(candidats), t.exclus);
+        World.world.logger.info("Autopilote : trajet vers " + nom + " calculé en " + (System.currentTimeMillis() - debut) + " ms");
         if (route == null) return "Autopilote : aucun chemin à pied jusqu'à " + nom + ".";
         int arrivee = route.get(route.size() - 1)[1];
         t.buts = Set.of(arrivee); // la carte exterieure a cette position, pas une cave qui a les memes coordonnees
@@ -395,7 +415,9 @@ public final class Autopilote {
         return ZONES.computeIfAbsent(carte, id -> {
             ScriptMapData d = World.world.getMapData(id).orElseThrow(IllegalStateException::new);
             int count = d.cellsData.cellCount();
-            IntPredicate passe = c -> marchable(d, c) && !d.cellHasMoveEndActions(c);
+            Set<Integer> portes = new HashSet<>(); // sorties du graphe : bien plus rapide que d'interroger Lua case par case
+            for (int[] s : sorties().getOrDefault(id, List.of())) portes.add(s[0]);
+            IntPredicate passe = c -> marchable(d, c) && !portes.contains(c);
             int[] zone = new int[count];
             int numero = 0;
             for (int depart = 0; depart < count; depart++) {

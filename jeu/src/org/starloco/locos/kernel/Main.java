@@ -82,6 +82,7 @@ public class Main {
             new GameServer().initialize();
             new ExchangeClient().initialize();
             MenuServer.start();
+            org.starloco.locos.module.Autopilote.preparer();
 
 
             Main.logger.info("The server is ready ! Waiting for connection..\n");
