@@ -18,6 +18,8 @@ import org.starloco.locos.game.scheduler.entity.WorldSave;
 import org.starloco.locos.game.world.World;
 import org.starloco.locos.job.JobStat;
 import org.starloco.locos.kernel.Config;
+import org.starloco.locos.module.Animations;
+import org.starloco.locos.module.Modules;
 import org.starloco.locos.kernel.Constant;
 import org.starloco.locos.kernel.Main;
 import org.starloco.locos.object.GameObject;
@@ -45,7 +47,7 @@ final class MenuActions {
     static final Set<String> READS = Set.of("/api/catalogue", "/api/etat", "/api/objets", "/api/cartes");
     static final Set<String> ACTIONS = Set.of("/api/objet", "/api/xp", "/api/niveau", "/api/kamas", "/api/caracteristiques",
             "/api/points-sorts", "/api/vie", "/api/energie", "/api/sort", "/api/sorts-max", "/api/metier", "/api/metier-oublier",
-            "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver");
+            "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver", "/api/animations");
 
     private static final long MAX_KAMAS = 1_000_000_000L; // meme plafond que la commande admin KAMAS
     private static final int MAX_QUANTITY = 10_000, MAX_STACK = 1_000_000, MAX_SINGLE = 10, MAX_LINES = 3_000;
@@ -127,6 +129,10 @@ final class MenuActions {
         Map<String, Object> info = new LinkedHashMap<>();
         info.put("id", player.getId());
         info.put("nom", player.getName());
+        if (Modules.ANIMATIONS) {
+            info.put("sansSorts", Animations.off(player.getId(), false));
+            info.put("sansMorts", Animations.off(player.getId(), true));
+        }
         GameClient client = player.getGameClient();
         boolean locked = false;
         try {
@@ -279,6 +285,17 @@ final class MenuActions {
                     SocketManager.GAME_SEND_Ow_PACKET(player);
                     return "Métier oublié : " + jobName(id) + ".";
                 });
+            }
+            case "/api/animations": {
+                // Aucun objet ni caracteristique en jeu : permis en combat, sans passer par with().
+                if (!Modules.ANIMATIONS) throw new MenuException("Le module animations est désactivé.");
+                boolean spells = flag(body, "sorts"), deaths = flag(body, "morts");
+                Player player = find(body);
+                boolean saved = Animations.set(player.getId(), false, !spells)
+                        & Animations.set(player.getId(), true, !deaths);
+                return "Animations de " + player.getName() + " : sorts " + (spells ? "coupées" : "affichées")
+                        + ", morts " + (deaths ? "coupées" : "affichées")
+                        + (saved ? "." : ". Non enregistré : valable jusqu'au redémarrage.");
             }
             case "/api/zaaps":
                 return with(body, player -> {

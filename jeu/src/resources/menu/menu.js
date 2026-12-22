@@ -108,6 +108,11 @@ function avis(texte) {
 function montrerPerso() {
   perso = etat.persos.find(p => p.id === Number($('perso').value)) || null;
   $('resume').hidden = !perso;
+  $('p-anim').hidden = !perso || perso.sansSorts === undefined;
+  if (!$('p-anim').hidden) {
+    $('p-anim-sorts').checked = perso.sansSorts;
+    $('p-anim-morts').checked = perso.sansMorts;
+  }
   if (!perso) {
     avis('Connecte-toi au jeu avec un personnage : il apparaîtra ici tout seul.');
     for (const id of ['p-xp', 'p-capital', 'p-sorts']) ecrire(id, '');
@@ -217,6 +222,8 @@ $('f-metier').addEventListener('submit', e => {
   surPerso('/api/metier', {id: Number($('p-metier').value), niveau: Number($('p-metier-niveau').value)}, e.submitter);
 });
 $('perso').addEventListener('change', montrerPerso);
+for (const c of [$('p-anim-sorts'), $('p-anim-morts')]) c.addEventListener('change', () =>
+  surPerso('/api/animations', {sorts: $('p-anim-sorts').checked, morts: $('p-anim-morts').checked}, c));
 
 /* Teleportation */
 function montrerLieux() {

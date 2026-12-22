@@ -2767,7 +2767,7 @@ public class Fight {
                 fighter.addLaunchedSort(Cell.getFirstFighter(), spell, fighter);
 
             if (isEc && spell.isEcEndTurn()) {
-                TimerWaiter.addNext(() -> this.setCurAction(""), 500);
+                TimerWaiter.addNext(() -> this.setCurAction(""), org.starloco.locos.module.Animations.pause(this, 500));
 
                 if (fighter.getMob() != null || fighter.isInvocation()) {
                     return 5;
@@ -2777,7 +2777,7 @@ public class Fight {
                 }
             }
         } else if (fighter.getMob() != null || fighter.isInvocation()) {
-            TimerWaiter.addNext(() -> this.setCurAction(""), 600);
+            TimerWaiter.addNext(() -> this.setCurAction(""), org.starloco.locos.module.Animations.pause(this, 600));
             return 10;
         }
 
@@ -2788,7 +2788,7 @@ public class Fight {
             if (fighter.getPlayer() != null) {
                 SocketManager.GAME_SEND_GA_PACKET_TO_FIGHT(this, 7, 102, fighter.getId() + "", fighter.getId() + ",-0");
             }
-        }, 1000);
+        }, org.starloco.locos.module.Animations.pause(this, 1000));
         return 0;
     }
 
@@ -2835,7 +2835,7 @@ public class Fight {
             fighter.addLaunchedSort(Cell.getFirstFighter(), spell, fighter);
 
         if (isEc && spell.isEcEndTurn()) {
-            TimerWaiter.addNext(() -> this.setCurAction(""), 500);
+            TimerWaiter.addNext(() -> this.setCurAction(""), org.starloco.locos.module.Animations.pause(this, 500));
 
             if (fighter.getMob() != null || fighter.isInvocation()) {
                 return;
@@ -2852,7 +2852,7 @@ public class Fight {
             if (fighter.getPlayer() != null) {
                 SocketManager.GAME_SEND_GA_PACKET_TO_FIGHT(this, 7, 102, fighter.getId() + "", fighter.getId() + ",-0");
             }
-        }, 1000);
+        }, org.starloco.locos.module.Animations.pause(this, 1000));
     }
 
     public boolean canCastSpell1(Fighter caster, SortStats spell, GameCase cell, int targetCell) {
@@ -3261,6 +3261,7 @@ public class Fight {
             target.getCell().removeFighter(target);
 
             if (target.haveState(Constant.ETAT_PORTEUR)) {
+                org.starloco.locos.module.Animations.carrierDied(this, target);
                 Fighter f = target.getIsHolding();
                 f.setCell(f.getCell());
                 f.getCell().addFighter(f);// Le bug venait par manque de ceci, il ni avait plus de firstFighter
