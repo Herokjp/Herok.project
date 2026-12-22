@@ -9,6 +9,7 @@ import org.starloco.locos.fight.CloneFighter;
 import org.starloco.locos.game.world.World;
 import org.starloco.locos.kernel.Config;
 import org.starloco.locos.kernel.Constant;
+import org.starloco.locos.module.Modules;
 
 import java.util.ArrayList;
 
@@ -98,7 +99,7 @@ public class FormuleOfficiel {
                 else if (nvGrpMonster > 1)
                     nvGrpMonster = 1;
 
-                long total = (long) (((1 + (sagesse / 100)) * (1 + (challenge / 100)) * (1 + (star / 100))
+                long total = (long) (((1 + (sagesse / 100)) * (1 + (challenge / 100)) * (Modules.ETOILES ? 1 + star / 100.0 : 1 + (star / 100))
                         * (bonus + rapport) * (nvGrpMonster) * (groupXp / sizeGroupe))
                         * (player.getLevel() != 199 ? Config.rateXp : 1) * World.world.getConquestBonus(fighter.getPlayer()));
 

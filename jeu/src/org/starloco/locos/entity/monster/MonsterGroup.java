@@ -5,6 +5,8 @@ import org.starloco.locos.common.Formulas;
 import org.starloco.locos.game.world.World;
 import org.starloco.locos.kernel.Config;
 import org.starloco.locos.kernel.Constant;
+import org.starloco.locos.module.Archimonstres;
+import org.starloco.locos.module.Modules;
 import org.starloco.locos.object.GameObject;
 import org.starloco.locos.util.Pair;
 
@@ -17,6 +19,7 @@ public class MonsterGroup {
     private int orientation = 2;
     private int alignment;
     private short starBonus;
+    private final long birth = System.currentTimeMillis();
     private int aggroDistance = 0;
     private int subarea = -1;
     private boolean changeAgro = false, isFix = false;
@@ -59,6 +62,10 @@ public class MonsterGroup {
                 this.aggroDistance = Mob.getTemplate().getAggroDistance();
             guid--;
         }
+
+        MonsterGrade archMonster = Archimonstres.replace(this, this.mobs, extra);
+        if (archMonster != null)
+            this.aggroDistance = Math.max(this.aggroDistance, archMonster.getTemplate().getAggroDistance());
 
         this.cellId = (cell == -1 ? map.getRandomFreeCellId() : cell);
         while (map.containsForbiddenCellSpawn(this.cellId))
@@ -271,11 +278,15 @@ public class MonsterGroup {
     }
 
     public void addStarBonus() {
+        if (Modules.ETOILES) return; // le module compte les heures depuis l'apparition du groupe, voir getStarBonus
         this.starBonus = (short)Math.min(150, this.starBonus+5);
     }
 
     public int getStarBonus() {
-        return this.starBonus == -1 ? 0 : this.starBonus;
+        if (this.starBonus == -1) return 0;
+        if (!Modules.ETOILES) return this.starBonus;
+        // Une etoile (+10 % d'experience et de butin) par heure, 150 % au plus.
+        return (int) Math.min(150, this.starBonus + 10 * ((System.currentTimeMillis() - this.birth) / 3_600_000L));
     }
 
     public void setStarBonus(short starBonus) {

@@ -466,6 +466,8 @@ public class World implements Scripted<SWorld> {
     public void loadExtraMonster() {
         for (Entry<Integer, Map<String, Map<String, Integer>>> monster : extraMonstre.entrySet()) {
             int monsterId = monster.getKey();
+            // Module archimonstres : ils n'apparaissent que par remplacement, un exemplaire a la fois.
+            if (org.starloco.locos.module.Archimonstres.managed(getMonstre(monsterId))) continue;
             try {
                 Set<GameMap> possibleMaps = new LinkedHashSet<>();
                 Map<String, Map<String, Integer>> placements = monster.getValue();
