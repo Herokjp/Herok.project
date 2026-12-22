@@ -177,6 +177,11 @@ public class DatabaseManager {
         return null;
     }
 
+    /** Connexion a la base du jeu, pour les tables des modules. */
+    public static Connection gameConnection() throws SQLException {
+        return instance.game.getConnection();
+    }
+
     public static DatabaseManager getInstance() {
         return instance;
     }

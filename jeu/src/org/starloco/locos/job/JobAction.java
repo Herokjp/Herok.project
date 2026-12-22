@@ -3499,6 +3499,7 @@ public class JobAction {
                     this.rejectMagingAttempt(isReapeat);
                     return;
                 }
+                org.starloco.locos.module.FenetreForge.noter(this.player, sourceGameObject, newObject, runeObject, result, criticSuccess, neutralSuccess);
                 if (winXP > 0)
                     this.SM.addXp(this.player, winXP);
                 this.player.send("JX|" + this.SM.getTemplate().getId() + ";"
@@ -3656,6 +3657,7 @@ public class JobAction {
                 this.rejectMagingAttempt(isReapeat);
                 return;
             }
+            org.starloco.locos.module.FenetreForge.noter(this.player, sourceGameObject, newObject, runeObject, result, criticSuccess, neutralSuccess);
             if (pendingXp > 0)
                 this.SM.addXp(this.player, pendingXp);
             this.player.send(result == 1 ? "Im0194" : "Im0117");

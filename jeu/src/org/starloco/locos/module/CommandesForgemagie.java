@@ -18,7 +18,7 @@ import java.util.*;
 public final class CommandesForgemagie {
     /** Nom tape par le joueur -> {rune simple, Pa, Ra}, 0 si elle n'existe pas. */
     private static final Map<String, int[]> RUNES = new HashMap<>();
-    private static final Map<Integer, String> NAMES = new HashMap<>();
+    static final Map<Integer, String> NAMES = new HashMap<>();
 
     static {
         rune(1519, 1545, 1551, "fo force terre");
@@ -91,19 +91,19 @@ public final class CommandesForgemagie {
         }
     }
 
-    private static JobAction workshop(Player player) {
+    static JobAction workshop(Player player) {
         ExchangeAction<?> action = player.getExchangeAction();
         if (action == null || action.getType() != ExchangeAction.CRAFTING || !(action.getValue() instanceof JobAction)) return null;
         JobAction job = (JobAction) action.getValue();
         return job.isMaging() ? job : null;
     }
 
-    private static boolean isRune(GameObject object) {
+    static boolean isRune(GameObject object) {
         return object.getTemplate().getType() == Constant.ITEM_TYPE_RUNE_FORGEMAGIE;
     }
 
     /** Objet a forgemager pose dans l'atelier, ou null. */
-    private static GameObject placed(Player player, JobAction job) {
+    static GameObject placed(Player player, JobAction job) {
         for (int guid : new ArrayList<>(job.ingredients.keySet())) {
             GameObject object = player.getItems().get(guid);
             if (object != null && !isRune(object) && object.getTemplate().getType() != Constant.ITEM_TYPE_FM_POTION
@@ -230,18 +230,24 @@ public final class CommandesForgemagie {
             if (ids[size] == 0) return "Cette rune n'existe pas en " + (size == 1 ? "Pa." : "Ra.");
         }
         JobAction job = workshop(player);
+        return fuse(player, ids[size]);
+    }
+
+    /** Aussi appele par la page du menu : meme fusion que .rune et que la fenetre du jeu. */
+    static String fuse(Player player, int runeId) {
+        JobAction job = workshop(player);
         if (job == null || placed(player, job) == null) return "Ouvre un atelier de forgemagie et pose l'objet d'abord.";
         if (job.getJobCraft() != null) return "Attends la fin de la fusion en cours.";
 
-        GameObject rune = player.getItemTemplate(ids[size], 1);
+        GameObject rune = player.getItemTemplate(runeId, 1);
         if (rune == null) {
             for (GameObject object : new ArrayList<>(player.getAccount().getBank()))
-                if (object != null && object.getTemplate().getId() == ids[size]) {
+                if (object != null && object.getTemplate().getId() == runeId) {
                     toBag(player, object, 1);
                     saved(player);
                     break;
                 }
-            rune = player.getItemTemplate(ids[size], 1);
+            rune = player.getItemTemplate(runeId, 1);
         }
         if (rune == null) return "Tu n'as pas cette rune, ni sur toi ni en banque.";
 

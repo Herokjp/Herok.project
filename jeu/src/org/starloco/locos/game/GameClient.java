@@ -256,6 +256,9 @@ public class GameClient {
             case 'W':
                 parseWaypointPacket(packet);
                 break;
+            case 't': // classeur de cartes
+                org.starloco.locos.module.Classeur.paquet(this.player, packet);
+                break;
             case 'Y':
                 if (packet.length() > 1 && packet.charAt(1) == 'd') {
                     rollDice(packet);
@@ -355,7 +358,8 @@ public class GameClient {
         }
     }
 
-    private void mimibiote(String packet) {
+    /** Aussi appele par le module apparat : "AEi1|garde|absorbe" ou "AEi0|objet". */
+    public void mimibiote(String packet) {
         //TODO: Implement
         if (packet.charAt(2) == 'i') {
             if (packet.charAt(3) == '1') {
@@ -383,7 +387,7 @@ public class GameClient {
         if(idItemToKeep == idItemToDelete) return;
 
         synchronized(this.player.getItems()) {
-            if(this.player.getFight() != null) return;
+            if(this.player.getFight() != null || this.player.getExchangeAction() != null) return;
 
             final GameObject mimibiote = this.player.getItemTemplate(Constant.ID_TEMPLATE_MIMIBIOTE);
             if(mimibiote == null) return;
@@ -393,7 +397,10 @@ public class GameClient {
 
             if(itemToKeep == null || itemToDelete == null) return;
             if(!this.player.hasItemGuid(idItemToKeep) || !this.player.hasItemGuid(idItemToDelete)) return;
-            if(itemToDelete.getPosition() != Constant.ITEM_POS_NO_EQUIPED || itemToKeep.getPosition() != Constant.ITEM_POS_NO_EQUIPED) return;
+            // Le module apparat accepte un objet porte. Une pile est refusee : ses copies partageraient le meme apparat.
+            if(itemToDelete.getPosition() != Constant.ITEM_POS_NO_EQUIPED || itemToDelete.isAttach()) return;
+            if(itemToKeep.getPosition() != Constant.ITEM_POS_NO_EQUIPED && !org.starloco.locos.module.Modules.APPARAT) return;
+            if(itemToKeep.getQuantity() != 1) return;
             if(itemToKeep.isMimibiote() || itemToDelete.isMimibiote()) return;
             if(itemToKeep.getTemplate().getLevel() < itemToDelete.getTemplate().getLevel()) return;
             if(itemToKeep.getTemplate().getType() != itemToDelete.getTemplate().getType()) return;
@@ -412,6 +419,9 @@ public class GameClient {
             SocketManager.GAME_SEND_UPDATE_ITEM(player, itemToKeep);
             SocketManager.GAME_SEND_Im_PACKET(this.player, "022;" + 1 + "~" + itemToDelete.getTemplate().getId());
             SocketManager.GAME_SEND_Im_PACKET(this.player, "022;" + 1 + "~" + mimibiote.getTemplate().getId());
+            if(itemToKeep.getPosition() != Constant.ITEM_POS_NO_EQUIPED)
+                SocketManager.GAME_SEND_ON_EQUIP_ITEM(this.player.getCurMap(), this.player);
+            org.starloco.locos.module.Apparat.enregistrer(this.player, itemToKeep, itemToDelete, storedApparat);
         }
 
     }
@@ -498,7 +508,7 @@ public class GameClient {
         }
 
         synchronized(this.player.getItems()) {
-            if(this.player.getFight() != null) return;
+            if(this.player.getFight() != null || this.player.getExchangeAction() != null) return;
 
             final GameObject item = World.world.getGameObject(idItem);
             if(item == null || !this.player.hasItemGuid(idItem) || !item.isMimibiote()) return;
@@ -572,6 +582,7 @@ public class GameClient {
 
             SocketManager.GAME_SEND_Im_PACKET(this.player, "021;" + 1 + "~" + reference.templateId);
             SocketManager.GAME_SEND_Im_PACKET(this.player, "021;" + 1 + "~" + mimibiote.getTemplate().getId());
+            org.starloco.locos.module.Apparat.enregistrer(this.player, item, returnedApparat);
         }
     }
 
@@ -7069,6 +7080,8 @@ public class GameClient {
         if (obj == null)
             return;
         ObjectTemplate T = obj.getTemplate();
+        if (org.starloco.locos.module.Classeur.utiliser(this.player, obj, quantity))
+            return;
         if (T.getLevel() > this.player.getLevel() || (!obj.getTemplate().getConditions().equalsIgnoreCase("") && !World.world.getConditionManager().validConditions(this.player, obj.getTemplate().getConditions()))) {
             SocketManager.GAME_SEND_Im_PACKET(this.player, "119|43");
             return;

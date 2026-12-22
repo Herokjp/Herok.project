@@ -38,7 +38,8 @@ public final class MenuServer {
     private static final Map<String, String[]> FILES = Map.of(
             "/", new String[]{"index.html", "text/html; charset=utf-8"},
             "/menu.css", new String[]{"menu.css", "text/css; charset=utf-8"},
-            "/menu.js", new String[]{"menu.js", "text/javascript; charset=utf-8"});
+            "/menu.js", new String[]{"menu.js", "text/javascript; charset=utf-8"},
+            "/modules.js", new String[]{"modules.js", "text/javascript; charset=utf-8"});
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final String token;
