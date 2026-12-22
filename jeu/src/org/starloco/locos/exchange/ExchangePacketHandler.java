@@ -88,8 +88,14 @@ class ExchangePacketHandler {
                                 if (account != null) {
                                     GameClient client;
                                     if ((client = account.getGameClient()) != null) {
-                                        client.disconnect();
-                                        client.kick();
+                                        if (client.getSession().isConnected()) {
+                                            client.disconnect();
+                                            client.getSession().setAttribute("client", null); // deja deconnecte : ne pas compter deux fois
+                                            client.kick();
+                                        }
+                                        // Coupure en plein combat : le joueur doit pouvoir revenir dedans
+                                        for (org.starloco.locos.client.Player character : account.getPlayers().values())
+                                            DatabaseManager.get(PlayerData.class).updateLogged(character.getId(), 0);
                                     }
                                 }
                                 break;
