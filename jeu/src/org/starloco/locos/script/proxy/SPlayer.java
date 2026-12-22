@@ -1,5 +1,6 @@
 package org.starloco.locos.script.proxy;
 
+import org.starloco.locos.module.XpMetiers;
 import org.classdump.luna.ByteString;
 import org.classdump.luna.Table;
 import org.classdump.luna.impl.DefaultUserdata;
@@ -689,7 +690,7 @@ public class SPlayer extends DefaultUserdata<Player> {
 
         JobStat js = p.getMetierByID(jobID);
         if(js == null) return false;
-        js.addXp(p, xpDelta);
+        js.addXp(p, XpMetiers.recolte(xpDelta));
 
         SocketManager.GAME_SEND_JX_PACKET(p, Collections.singletonList(js));
         return true;
