@@ -4,7 +4,7 @@ npc.colors = {6247763, 6247763, 6247763}
 npc.accessories = {0, 8829, 0, 0, 0}
 
 local dungeonKeyId = 8971
-local enterDungeonDest = {10360, 364}
+local enterDungeonDest = {11067, 245} -- avant : donjon d'Incarnam
 
 ---@param p Player
 ---@param answer number
@@ -34,7 +34,13 @@ function npc:onTalk(p, answer)
         local hasItems = hasDungeonKey
         local showKeyResponse = 3679
         if answer == 0 then
-            local responses = hasItems and {showKeyResponse} or {}
+            if not hasItems then
+                -- sans la clef on restait enferme : retour a l'entree, sans les cadeaux
+                p:teleport(11066, 293)
+                p:endDialog()
+                return
+            end
+            local responses = {showKeyResponse}
             p:ask(4196, responses)
         elseif answer == showKeyResponse then
             if not useKeyChainFor(p, dungeonKeyId) and not p:consumeItem(dungeonKeyId, 1) then

@@ -10,7 +10,7 @@ local map = MapDef(
         125
 )
 
-map.positions = "bfbsbtbubHbIbJbWbXb_co|bnbBbCbQbRb5c2dedfdtdZebeceqereF"
+map.positions = "cAc2c3c4dsdtdudUdVdWekelemeO|aUbkblbmbObPbQcgchcicKcLcMdc" -- cases de placement de la base d'origine (marchables)
 map.capabilities = 46
 
 

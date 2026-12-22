@@ -16,4 +16,30 @@ map.npcs = {
     [784] = {313, 1}
 }
 
-
+-- dalles vers les salles du labyrinthe (base d'origine ; les 8 du centre deduites de la grille 5x5)
+map.onMovementEnd = {
+    [255] = moveEndTeleport(9384, 351),
+    [240] = moveEndTeleport(9378, 82),
+    [225] = moveEndTeleport(9382, 366),
+    [210] = moveEndTeleport(9391, 162),
+    [195] = moveEndTeleport(9385, 141),
+    [209] = moveEndTeleport(9372, 92),
+    [223] = moveEndTeleport(9373, 141),
+    [237] = moveEndTeleport(9374, 155),
+    [251] = moveEndTeleport(9371, 92),
+    [266] = moveEndTeleport(9386, 141),
+    [281] = moveEndTeleport(9376, 82),
+    [296] = moveEndTeleport(9388, 322),
+    [311] = moveEndTeleport(9393, 352),
+    [297] = moveEndTeleport(9379, 82),
+    [283] = moveEndTeleport(9389, 307),
+    [269] = moveEndTeleport(9394, 352),
+    [224] = moveEndTeleport(9380, 52),
+    [239] = moveEndTeleport(9387, 78),
+    [254] = moveEndTeleport(9383, 292),
+    [268] = moveEndTeleport(9377, 244),
+    [282] = moveEndTeleport(9392, 201),
+    [267] = moveEndTeleport(9381, 292),
+    [252] = moveEndTeleport(9390, 79),
+    [238] = moveEndTeleport(9375, 64),
+}

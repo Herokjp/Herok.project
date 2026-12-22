@@ -53,6 +53,7 @@ map.onMovementEnd = {
 	[131] = moveEndTeleport(1184, 332),
 	[231] = moveEndTeleport(1188, 175),
 	[295] = moveEndTeleport(2109, 133),
+	[281] = moveEndTeleport(2109, 133), -- la porte (case 295) est infranchissable
 	[456] = moveEndTeleport(1174, 34),
 }
 

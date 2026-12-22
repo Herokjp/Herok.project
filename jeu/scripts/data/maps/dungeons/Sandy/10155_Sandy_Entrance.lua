@@ -50,4 +50,8 @@ map.allowedMobGrades = {
     {927, 5}
 }
 
-
+-- sorties de la base d'origine (on restait bloque)
+map.onMovementEnd = {
+    [218] = moveEndTeleport(10170, 187),
+    [451] = moveEndTeleport(10171, 31),
+}

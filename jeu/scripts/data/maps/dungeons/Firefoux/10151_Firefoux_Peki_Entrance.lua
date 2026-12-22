@@ -18,7 +18,6 @@ map.npcs = {
 -- '0;0;0;0;0;0;0' forbiddens -> capabilities ? Or script ?
 
 map.onMovementEnd = {
-    [311] = moveEndTeleport(8357, 407),
     [451] = moveEndTeleport(8344, 288)
 }
 

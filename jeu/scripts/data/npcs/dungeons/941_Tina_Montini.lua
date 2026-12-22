@@ -5,7 +5,7 @@ npc.colors = {1754595, 16600321, 11664131}
 npc.accessories = {0, 8848, 0, 0, 0}
 
 local dungeonKeyId = 8917
-local enterDungeonDest = {10360, 364}
+local enterDungeonDest = {10814, 436} -- avant : donjon d'Incarnam
 
 ---@param p Player
 ---@param answer number
@@ -25,7 +25,7 @@ function npc:onTalk(p, answer)
                 table.insert(responses, showKeyResponse2)
             end
             p:ask(4190, responses)
-        elseif answer == showKeyResponse or showKeyResponse2 then
+        elseif (answer == showKeyResponse and hasDungeonKey) or (answer == showKeyResponse2 and hasKeyChain) then
             p:teleport(enterDungeonDest[1], enterDungeonDest[2])
             p:endDialog()
         end
@@ -33,7 +33,13 @@ function npc:onTalk(p, answer)
         local hasItems = hasDungeonKey or hasKeyChain
         local showKeyResponse = 3669
         if answer == 0 then
-            local responses = hasItems and {showKeyResponse} or {}
+            if not hasItems then
+                -- sans la clef on restait enferme : retour a l'entree, sans les cadeaux
+                p:teleport(10722, 329)
+                p:endDialog()
+                return
+            end
+            local responses = {showKeyResponse}
             p:ask(4191, responses)
         elseif answer == showKeyResponse then
             if not useKeyChainFor(p, dungeonKeyId) and not p:consumeItem(dungeonKeyId, 1) then

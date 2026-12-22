@@ -64,7 +64,7 @@ map.allowedMobGrades = {
 map.onMovementEnd = {
     [22] = moveEndTeleport(342, 444),
     [276] = moveEndTeleport(351, 245),
-    [459] = moveEndTeleport(351, 245)
+    [459] = moveEndTeleport(362, 37) -- base d'origine : 5 salles etaient inaccessibles
 }
 
 

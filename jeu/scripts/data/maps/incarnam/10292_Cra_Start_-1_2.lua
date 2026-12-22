@@ -21,7 +21,6 @@ map.npcs = {
 
 map.onMovementEnd = {
 	[392] = moveEndTeleport(10326, 448),
-	[430] = moveEndTeleport(11095, 695),
 }
 
 

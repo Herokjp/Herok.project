@@ -32,6 +32,12 @@ function npc:onTalk(p, answer)
         local showKeyResponse = 3686
         local showKeyChainResponse = 6627
         if answer == 0 then
+            if not hasKey and not hasKeyChain then
+                -- sans la clef on restait enferme : retour a l'entree, sans les cadeaux
+                p:teleport(11136, 280)
+                p:endDialog()
+                return
+            end
             local responses = {}
             if hasKey then
                 table.insert(responses, showKeyResponse)

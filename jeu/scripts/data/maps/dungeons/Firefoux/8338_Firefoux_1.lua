@@ -53,7 +53,7 @@ map.allowedMobGrades = {
 
 map.onMovementEnd = {
     [21] = moveEndTeleport(8340, 442),
-    [73] = moveEndTeleport(8279, 100),
+    [73] = moveEndTeleport(8279, 408),
     [231] = moveEndTeleport(8344, 233),
     [456] = moveEndTeleport(8342, 36)
 }
