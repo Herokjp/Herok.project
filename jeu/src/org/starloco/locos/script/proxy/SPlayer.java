@@ -1,5 +1,6 @@
 package org.starloco.locos.script.proxy;
 
+import org.starloco.locos.module.Recolte;
 import org.starloco.locos.module.XpMetiers;
 import org.classdump.luna.ByteString;
 import org.classdump.luna.Table;
@@ -763,6 +764,13 @@ public class SPlayer extends DefaultUserdata<Player> {
     //endregion
 
     //region Other
+    @SuppressWarnings("unused")
+    private static void agressionRecolte(Player player, ArgumentIterator args) {
+        int jobID = args.nextInt();
+        int itemID = args.nextInt();
+        Recolte.agression(player, jobID, itemID);
+    }
+
     @SuppressWarnings("unused")
     private static void forceFight(Player player, ArgumentIterator args) {
         MobGroupDef def = MobGroupDef.Mapper.get().from(args.nextTable());
