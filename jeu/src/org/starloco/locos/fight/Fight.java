@@ -49,6 +49,9 @@ import org.starloco.locos.guild.Guild;
 import org.starloco.locos.job.JobConstant;
 import org.starloco.locos.kernel.Config;
 import org.starloco.locos.kernel.Constant;
+import org.starloco.locos.module.Archimonstres;
+import org.starloco.locos.module.Butin;
+import org.starloco.locos.module.Maitre;
 import org.starloco.locos.object.GameObject;
 import org.starloco.locos.object.ObjectTemplate;
 import org.starloco.locos.object.entity.SoulStone;
@@ -4476,6 +4479,9 @@ public class Fight {
         }
         //endregion
 
+        if (getType() == Constant.FIGHT_TYPE_PVM)
+            Archimonstres.fightEnd(getMobGroup(), new ArrayList<>(this.team1.values()), win == 1);
+
         try {
             /* Var heroic mod **/
             boolean team = false;
@@ -4708,7 +4714,7 @@ public class Fight {
                                 dropsMeats.add(drop);
                                 break;
                             default:
-                                if (drop1.getCeil() * Config.rateProspectThreshold <= fTotalProspecting && fighter.getMob() != null) {
+                                if (drop1.getCeil() * Butin.threshold() <= fTotalProspecting && fighter.getMob() != null) {
                                     drop = drop1.copy(fighter.getMob().getGrade());
                                     if (drop == null) break;
                                     dropsPlayers.add(drop);
@@ -5126,7 +5132,12 @@ public class Fight {
                             }
                         }
 
-                        Player target = player != null ? player : i.getInvocator().getPlayer();
+                        final Player looter = player != null ? player : i.getInvocator().getPlayer();
+                        final Player target = Maitre.receiver(looter, winners);
+                        // Objets « un par personnage » : ils restent a celui qui les gagne.
+                        final Set<Integer> personal = new HashSet<>();
+                        for (Drop drop : dropsPlayers)
+                            if (drop.getAction() == 5 || drop.getAction() == 7) personal.add(drop.getObjectId());
 
                         final Map<ObjectTemplate, Integer> dropsToAttribute = new HashMap<>();
                         for (Entry<Integer, Integer> entry : objectsWon.entrySet()) {
@@ -5153,32 +5164,33 @@ public class Fight {
                         TimerWaiter.addNext(() -> {
                             for (Entry<ObjectTemplate, Integer> entry : dropsToAttribute.entrySet()) {
                                 ObjectTemplate template = entry.getKey();
-                                if (template.getType() == 32 && player != null) {
-                                    player.setMascotte(template.getId());
+                                final Player owner = personal.contains(template.getId()) ? looter : target;
+                                if (template.getType() == 32) {
+                                    if (player != null) player.setMascotte(template.getId());
                                 } else if (template.getType() == Constant.ITEM_TYPE_FAMILIER && Config.maxPets) {
                                     GameObject obj = template.createNewItem(1, false);
-                                    if (target.addItem(obj, true, false))//Si le joueur n'avait pas d'item similaire
+                                    if (owner.addItem(obj, true, false))//Si le joueur n'avait pas d'item similaire
                                         World.world.addGameObject(obj);
-                                    SocketManager.GAME_SEND_Ow_PACKET(target);
+                                    SocketManager.GAME_SEND_Ow_PACKET(owner);
                                 } else {
-                                    GameObject newObj = World.world.getObjTemplate(template.getId()).createNewItemWithoutDuplication(target.getItems().values(), entry.getValue(), false);
+                                    GameObject newObj = World.world.getObjTemplate(template.getId()).createNewItemWithoutDuplication(owner.getItems().values(), entry.getValue(), false);
                                     if (newObj == null)
                                         continue;
                                     if (World.world.getObjTemplate(template.getId()).getType() == Constant.ITEM_TYPE_CERTIF_MONTURE) {
                                         //obj.setMountStats(this.getPlayer(), null);
-                                        Mount mount = new Mount(Constant.getMountColorByParchoTemplate(newObj.getTemplate().getId()), target.getId(), false);
+                                        Mount mount = new Mount(Constant.getMountColorByParchoTemplate(newObj.getTemplate().getId()), owner.getId(), false);
                                         newObj.clearStats();
                                         newObj.getStats().addOneStat(995, mount.getId());
-                                        newObj.getTxtStat().put(996, target.getName());
+                                        newObj.getTxtStat().put(996, owner.getName());
                                         newObj.getTxtStat().put(997, mount.getName());
                                         mount.setToMax();
                                     }
 
-                                    if (newObj != null && target.getItems().get(newObj.getGuid()) == null) {
-                                        if (target.addItem(newObj, true, false))
+                                    if (newObj != null && owner.getItems().get(newObj.getGuid()) == null) {
+                                        if (owner.addItem(newObj, true, false))
                                             World.world.addGameObject(newObj);
                                     } else {
-                                        SocketManager.GAME_SEND_UPDATE_OBJECT_DISPLAY_PACKET(target, newObj);
+                                        SocketManager.GAME_SEND_UPDATE_OBJECT_DISPLAY_PACKET(owner, newObj);
                                     }
                                 }
                             }
@@ -5274,12 +5286,12 @@ public class Fight {
                             }
 
                             if (winKamas != 0)
-                                player.addKamas(winKamas);
+                                Maitre.receiver(player, winners).addKamas(winKamas);
                             if (xpGuild > 0 && player.getGuildMember() != null)
                                 player.getGuildMember().giveXpToGuild(xpGuild);
                         }
                         if (winKamas != 0 && i.isInvocation() && !(i instanceof CloneFighter) && i.getInvocator().getPlayer() != null)
-                            i.getInvocator().getPlayer().addKamas(winKamas);
+                            Maitre.receiver(i.getInvocator().getPlayer(), winners).addKamas(winKamas);
                     }
 
                     StringBuilder p = new StringBuilder();

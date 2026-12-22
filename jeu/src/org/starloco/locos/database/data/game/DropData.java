@@ -5,6 +5,8 @@ import org.apache.commons.lang.NotImplementedException;
 import org.starloco.locos.database.data.FunctionDAO;
 import org.starloco.locos.entity.monster.Monster;
 import org.starloco.locos.game.world.World;
+import org.starloco.locos.module.Butin;
+import org.starloco.locos.module.Modules;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -20,7 +22,9 @@ public class DropData extends FunctionDAO<World.Drop> {
     public void loadFully() {
         try {
             World.world.getMonstres().forEach(monster -> monster.getDrops().clear());
-            getData("SELECT * FROM " + getTableName() + ";", result -> {
+            final boolean module = Modules.DROPS && hasModuleTable();
+            Butin.setLoaded(module);
+            getData("SELECT * FROM " + (module ? "`" + Butin.TABLE + "`" : getTableName()) + ";", result -> {
                 while (result.next()) {
                     int monsterId = result.getInt("monsterId");
                     int objectId = result.getInt("objectId");
@@ -39,6 +43,7 @@ public class DropData extends FunctionDAO<World.Drop> {
                     if (!isLoadableDrop(World.world.getObjTemplate(objectId) != null, MT != null, monsterId)) {
                         continue;
                     }
+                    if (module && !Butin.allowed(World.world.getObjTemplate(objectId))) continue;
 
                     World.Drop drop = new World.Drop(objectId, percents, result.getInt("ceil"), Integer.parseInt(action), level, condition);
                     if (MT != null) {
@@ -51,6 +56,15 @@ public class DropData extends FunctionDAO<World.Drop> {
         } catch (SQLException e) {
             super.sendError(e);
         }
+    }
+
+    /** La migration SQL du module a-t-elle ete appliquee ? Sinon la table d'origine sert, sans erreur. */
+    private boolean hasModuleTable() throws SQLException {
+        boolean[] present = {false};
+        getData("SHOW TABLES LIKE '" + Butin.TABLE + "';", result -> { present[0] = result.next(); });
+        if (present[0]) getData("SELECT COUNT(*) FROM `" + Butin.TABLE + "`;", result -> { present[0] = result.next() && result.getInt(1) > 0; });
+        if (!present[0]) World.world.logger.info("Module drops : table module_drops absente, table drops d'origine gardee.");
+        return present[0];
     }
 
     static boolean isLoadableDrop(boolean itemTemplateExists, boolean monsterExists, int monsterId) {
