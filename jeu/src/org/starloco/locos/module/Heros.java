@@ -48,6 +48,7 @@ public final class Heros {
         volatile GameClient fenetre;
         /** Demandes « GC1 » a ignorer : le client en envoie une apres chaque ASK. */
         private int ignored;
+        private volatile long shownAt;
         private volatile boolean leaving;
 
         Equipe(Player principal) {
@@ -131,6 +132,8 @@ public final class Heros {
         if (!sameAccount) account.setCurrentIp(player.getAccount().getCurrentIp());
         try {
             hero.OnJoinGame();
+            // Le compte d'un heros n'est pas « en jeu » : le joueur doit pouvoir s'y connecter dans une vraie fenetre.
+            if (!sameAccount) DatabaseManager.get(AccountData.class).setLogged(account.getId(), 0);
             hero.setCurMap(player.getCurMap());
             hero.setCurCell(player.getCurCell());
             hero.sendGameCreate();
@@ -311,6 +314,7 @@ public final class Heros {
             if (team.fenetre == null || team.joue == next) return;
             handOver(team, next);
             team.ignored++;
+            team.shownAt = System.currentTimeMillis();
         }
         GameClient window = team.fenetre;
         SocketManager.GAME_SEND_ASK(window, next);
@@ -341,6 +345,8 @@ public final class Heros {
             }
         }
         Fight fight = player.getFight();
+        // Double clic sur « fin de tour » : le second ne doit pas faire passer le tour du heros suivant.
+        if (packet.equals("Gt") && System.currentTimeMillis() - team.shownAt < 700) return true;
         if (packet.startsWith("GR") && fight != null && fight.getState() == Constant.FIGHT_STATE_PLACE) {
             // « Pret » vaut pour toute l'equipe ; un heros pas encore entre entre maintenant.
             if (packet.equals("GR1")) for (Player member : team.membres)
