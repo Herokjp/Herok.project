@@ -17,7 +17,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /** Listes affichees par le menu. Construites une fois le monde charge, puis en lecture seule. */
-final class MenuCatalog {
+public final class MenuCatalog {
     record Item(int id, String name, String search, int type, int level, int pod) {
     }
 
@@ -111,6 +111,30 @@ final class MenuCatalog {
     final List<Item> items;
     final Map<String, Place> places = new LinkedHashMap<>();
     final Map<Integer, String> spells = new LinkedHashMap<>();
+
+    private static MenuCatalog shared;
+
+    public record Destination(int carte, String nom) {
+    }
+
+    static synchronized MenuCatalog get() {
+        if (shared == null) shared = new MenuCatalog();
+        return shared;
+    }
+
+    /** Lieux dont le nom contient tous les mots ; un nom exact l'emporte, une carte n'est citee qu'une fois. */
+    public static List<Destination> destinations(String query) {
+        String text = normalize(query);
+        if (text.isEmpty()) return List.of();
+        List<Place> all = new ArrayList<>(get().places.values());
+        List<Place> found = all.stream().filter(p -> normalize(p.name()).equals(text)).collect(Collectors.toList());
+        if (found.isEmpty())
+            found = all.stream().filter(p -> Arrays.stream(text.split(" ")).allMatch(normalize(p.name())::contains))
+                    .collect(Collectors.toList());
+        Map<Integer, Destination> byMap = new LinkedHashMap<>();
+        for (Place p : found) byMap.putIfAbsent(p.map(), new Destination(p.map(), p.name()));
+        return new ArrayList<>(byMap.values());
+    }
 
     MenuCatalog() {
         List<Item> items = new ArrayList<>();

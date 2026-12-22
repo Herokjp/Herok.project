@@ -1338,14 +1338,21 @@ public class GameClient {
 
     // T?l?portation de MJ
     private void goToMap(String packet) {
-        if (this.player.getGroup() == null)
-            return;
-        if (this.player.getGroup().isPlayer())
+        // Double-clic sur la carte du monde : teleportation pour le staff, autopilote pour un joueur.
+        boolean staff = this.player.getGroup() != null && !this.player.getGroup().isPlayer();
+        if (!staff && !org.starloco.locos.module.Modules.AUTOPILOTE)
             return;
 
         String datas = packet.substring(3);
         if (datas.isEmpty())
             return;
+        if (!staff) {
+            String[] xy = datas.split(",");
+            if (xy.length >= 2 && xy[0].matches("-?\\d{1,3}") && xy[1].matches("-?\\d{1,3}"))
+                this.player.sendMessage(org.starloco.locos.module.Autopilote.aller(this.player,
+                        Integer.parseInt(xy[0]), Integer.parseInt(xy[1])));
+            return;
+        }
         int MapX = Integer.parseInt(datas.split(",")[0]);
         int MapY = Integer.parseInt(datas.split(",")[1]);
         int sa = Optional.ofNullable(this.player.getCurMap()).map(GameMap::getArea).map(Area::getSuperArea).orElse(-1);
@@ -4268,8 +4275,10 @@ public class GameClient {
         char c = packet.charAt(1);
         switch (c) {
             case 'A':
-                if (this.player != null)
+                if (this.player != null) {
+                    org.starloco.locos.module.Autopilote.manuel(this.player);
                     parseAction(packet);
+                }
                 break;
             case 'C':
                 if (this.player != null)
@@ -4314,6 +4323,11 @@ public class GameClient {
                 }
                 break;
         }
+    }
+
+    /** Deplacement decide par le serveur (autopilote) : memes controles et memes effets qu'un clic du joueur. */
+    public void autoWalk(String path) {
+        parseAction("GA001" + path);
     }
 
     private synchronized void parseAction(String packet) {
@@ -5064,6 +5078,7 @@ public class GameClient {
                 player.setLastFightForEndFightAction(null);
             }
             sendExtraInformations();
+            org.starloco.locos.module.Autopilote.carteChargee(this.player);
 
         } catch (Exception e) {
             Main.logger.error("getExtraInformations", e);
@@ -5207,6 +5222,7 @@ public class GameClient {
                     }
                 } else {
                     //Si le joueur s'arrete sur une case
+                    org.starloco.locos.module.Autopilote.manuel(this.player);
                     int newCellID = -1;
                     try {
                         newCellID = Integer.parseInt(infos[1]);

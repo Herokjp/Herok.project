@@ -57,7 +57,7 @@ public final class MenuServer {
         }
         contents.computeIfPresent("/", (path, html) -> new String(html, StandardCharsets.UTF_8)
                 .replace("@@JETON@@", token).getBytes(StandardCharsets.UTF_8));
-        this.actions = new MenuActions(new MenuCatalog());
+        this.actions = new MenuActions(MenuCatalog.get());
     }
 
     /** Ne lance jamais d'exception : le jeu doit tourner meme si le menu ne peut pas s'ouvrir. */

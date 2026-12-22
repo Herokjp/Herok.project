@@ -107,6 +107,7 @@ function avis(texte) {
 
 function montrerPerso() {
   perso = etat.persos.find(p => p.id === Number($('perso').value)) || null;
+  ecrire('a-etat', perso?.auto || '');
   $('resume').hidden = !perso;
   if (!perso) {
     avis('Connecte-toi au jeu avec un personnage : il apparaîtra ici tout seul.');
@@ -174,6 +175,7 @@ function preparer(donnees) {
   }
   chercherObjets();
   montrerLieux();
+  montrerDestinations();
 }
 
 /* Objets */
@@ -232,6 +234,20 @@ for (const b of document.querySelectorAll('[data-groupe]')) b.addEventListener('
   groupe = b.dataset.groupe;
   for (const autre of document.querySelectorAll('[data-groupe]')) autre.setAttribute('aria-pressed', autre === b);
   if (catalogue) montrerLieux();
+});
+function montrerDestinations() {
+  const mots = normal($('a-q').value).split(/\s+/).filter(Boolean);
+  const genres = {ville: 'Ville', zaap: 'Zaap', donjon: 'Donjon'};
+  const lieux = catalogue.lieux.filter(l => mots.every(m => normal(l.nom).includes(m)));
+  vider($('a-liste'), ...lieux.map(l => ligne(l.nom, `${genres[l.groupe]}, [${l.x},${l.y}]`, 'Y aller à pied', b => surPerso('/api/autopilote', {lieu: l.cle}, b))));
+  $('a-liste').hidden = !lieux.length;
+  $('a-vide').hidden = lieux.length > 0;
+}
+$('a-q').addEventListener('input', () => catalogue && montrerDestinations());
+$('a-stop').addEventListener('click', e => surPerso('/api/autopilote', {stop: true}, e.currentTarget));
+$('f-auto').addEventListener('submit', e => {
+  e.preventDefault();
+  surPerso('/api/autopilote', {x: Number($('a-x').value), y: Number($('a-y').value)}, e.submitter);
 });
 $('f-coord').addEventListener('submit', async e => {
   e.preventDefault();

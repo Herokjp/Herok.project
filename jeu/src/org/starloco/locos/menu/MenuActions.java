@@ -20,6 +20,8 @@ import org.starloco.locos.job.JobStat;
 import org.starloco.locos.kernel.Config;
 import org.starloco.locos.kernel.Constant;
 import org.starloco.locos.kernel.Main;
+import org.starloco.locos.module.Autopilote;
+import org.starloco.locos.module.Modules;
 import org.starloco.locos.object.GameObject;
 import org.starloco.locos.object.ObjectTemplate;
 
@@ -45,7 +47,7 @@ final class MenuActions {
     static final Set<String> READS = Set.of("/api/catalogue", "/api/etat", "/api/objets", "/api/cartes");
     static final Set<String> ACTIONS = Set.of("/api/objet", "/api/xp", "/api/niveau", "/api/kamas", "/api/caracteristiques",
             "/api/points-sorts", "/api/vie", "/api/energie", "/api/sort", "/api/sorts-max", "/api/metier", "/api/metier-oublier",
-            "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver");
+            "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver", "/api/autopilote");
 
     private static final long MAX_KAMAS = 1_000_000_000L; // meme plafond que la commande admin KAMAS
     private static final int MAX_QUANTITY = 10_000, MAX_STACK = 1_000_000, MAX_SINGLE = 10, MAX_LINES = 3_000;
@@ -148,6 +150,7 @@ final class MenuActions {
             info.put("y", player.getCurMap().getY());
             info.put("zone", MenuCatalog.zoneName(player.getCurMap().getId()));
             info.put("occupe", Optional.ofNullable(busy(player)).orElse(""));
+            info.put("auto", Autopilote.etat(player));
             if (locked) {
                 info.put("vie", player.getCurPdv());
                 info.put("vieMax", player.getMaxPdv());
@@ -288,6 +291,8 @@ final class MenuActions {
                 });
             case "/api/teleport":
                 return teleport(body);
+            case "/api/autopilote":
+                return autopilot(body);
             default:
                 throw new MenuException(404, "Action inconnue.");
         }
@@ -484,6 +489,22 @@ final class MenuActions {
             return player.getName() + " est arrivé. " + (name != null ? name : MenuCatalog.zoneName(mapId))
                     + " [" + data.x + "," + data.y + "].";
         });
+    }
+
+    private String autopilot(JsonNode body) {
+        if (!Modules.AUTOPILOTE) throw new MenuException("Le module Autopilote est désactivé.");
+        if (flag(body, "stop")) {
+            Player player = find(body);
+            if (!Autopilote.arreter(player, "Autopilote arrêté depuis le menu.")) return "Aucun trajet en cours.";
+            return "Autopilote arrêté pour " + player.getName() + ".";
+        }
+        if (body.hasNonNull("lieu")) {
+            MenuCatalog.Place place = catalog.places.get(body.get("lieu").asText());
+            if (place == null) throw new MenuException(400, "Ce lieu n'existe pas.");
+            return with(body, player -> Autopilote.aller(player, place.map(), place.name()));
+        }
+        int x = number(body, "x", -500, 500, "X"), y = number(body, "y", -500, 500, "Y");
+        return with(body, player -> Autopilote.aller(player, x, y));
     }
 
     /** Laisse finir le deplacement en cours (une traversee de carte dure quelques secondes). */
