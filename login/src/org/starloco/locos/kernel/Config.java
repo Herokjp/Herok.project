@@ -24,6 +24,8 @@ public class Config {
     public static String exchangeIp, version;
     public static int loginPort, exchangePort;
     public static String exchangeKey;
+    /** Double-clic sur la carte du monde : le client ne l'envoie que s'il se croit autorise (AlK1). Aucun droit cote serveur. */
+    public static boolean mapDoubleClick = true;
 
     public static void verify(String name) {
         if(new File(name).exists()) load(name);
@@ -61,6 +63,7 @@ public class Config {
             Config.exchangeKey = properties.getProperty(Params.EXCHANGE_KEY.toString()); i = 6;
             Config.loginPort = Integer.parseInt(properties.getProperty(Params.PORT.toString())); i++;
             Config.version = properties.getProperty(Params.VERSION.toString()); i = 12;
+            Config.mapDoubleClick = !"false".equalsIgnoreCase(properties.getProperty("system.server.login.doubleClicCarte", "true").trim());
             Config.databaseHost = properties.getProperty(Params.LOGIN_DB_HOST.toString()); i++;
             Config.databasePort = Integer.parseInt(properties.getProperty(Params.LOGIN_DB_PORT.toString())); i++;
             Config.databaseUser = properties.getProperty(Params.LOGIN_DB_USER.toString()); i++;

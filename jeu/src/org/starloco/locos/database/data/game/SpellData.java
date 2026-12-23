@@ -9,6 +9,7 @@ import org.starloco.locos.fight.spells.Spell;
 import org.starloco.locos.fight.spells.Spell.SortStats;
 import org.starloco.locos.game.world.World;
 import org.starloco.locos.kernel.Main;
+import org.starloco.locos.module.SortsAbrak;
 
 import java.sql.SQLException;
 
@@ -27,12 +28,12 @@ public class SpellData extends FunctionDAO<Spell> {
                     int id = result.getInt("id");
                     Spell spell = World.world.getSort(id);
 
-                    SortStats l1 = parseSortStats(id, 1, result.getString("lvl1")), l2 = parseSortStats(id, 2, result.getString("lvl2")),
-                            l3 = parseSortStats(id, 3, result.getString("lvl3")), l4 = parseSortStats(id, 4, result.getString("lvl4")), l5 = null, l6 = null;
+                    SortStats l1 = parseSortStats(id, 1, SortsAbrak.niveau(id, 1, result.getString("lvl1"))), l2 = parseSortStats(id, 2, SortsAbrak.niveau(id, 2, result.getString("lvl2"))),
+                            l3 = parseSortStats(id, 3, SortsAbrak.niveau(id, 3, result.getString("lvl3"))), l4 = parseSortStats(id, 4, SortsAbrak.niveau(id, 4, result.getString("lvl4"))), l5 = null, l6 = null;
                     if (!result.getString("lvl5").equalsIgnoreCase("-1"))
-                        l5 = parseSortStats(id, 5, result.getString("lvl5"));
+                        l5 = parseSortStats(id, 5, SortsAbrak.niveau(id, 5, result.getString("lvl5")));
                     if (!result.getString("lvl6").equalsIgnoreCase("-1"))
-                        l6 = parseSortStats(id, 6, result.getString("lvl6"));
+                        l6 = parseSortStats(id, 6, SortsAbrak.niveau(id, 6, result.getString("lvl6")));
 
 
                     if (spell != null) {

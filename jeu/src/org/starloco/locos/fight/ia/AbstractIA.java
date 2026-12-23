@@ -56,6 +56,6 @@ public abstract class AbstractIA implements IA {
     }
 
     public void addNext(Runnable runnable, Integer time) {
-        executor.schedule(TimerWaiter.catchRunnable(runnable),time,TimeUnit.MILLISECONDS);
+        executor.schedule(TimerWaiter.catchRunnable(runnable),org.starloco.locos.module.Animations.aiPause(this.fight, time),TimeUnit.MILLISECONDS);
     }
 }

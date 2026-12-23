@@ -19,6 +19,14 @@ class AccountQueue {
      * AlEf : Connection refused. Account or password invalid.
      */
 
+    /** Pour ce PC seulement. account.isMj() ne change pas : aucune commande d'administration n'est ouverte. */
+    private static boolean showsMapDoubleClick(LoginClient client) {
+        java.net.SocketAddress address = client.getIoSession().getRemoteAddress();
+        return Config.mapDoubleClick && address instanceof java.net.InetSocketAddress
+                && ((java.net.InetSocketAddress) address).getAddress() != null
+                && ((java.net.InetSocketAddress) address).getAddress().isLoopbackAddress();
+    }
+
     static void verify(final LoginClient client) {
         final Account account = client.getAccount(), recentLoad = Main.database.getAccountData().load(account.getName());
         byte state = recentLoad.getState();
@@ -161,7 +169,7 @@ class AccountQueue {
         client.send("Ad" + account.getPseudo());
         client.send("Ac0");
         client.send(Server.getHostList());
-        client.send("AlK" + (account.isMj() ? 1 : 0)); // packet mj ou non ! :)
+        client.send("AlK" + (account.isMj() || showsMapDoubleClick(client) ? 1 : 0)); // affichage du client seulement, voir Config.mapDoubleClick
         client.send("AQ" + account.getQuestion());
 
         if (account.isMj())

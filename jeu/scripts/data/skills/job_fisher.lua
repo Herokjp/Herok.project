@@ -60,6 +60,7 @@ local rewardForSkill = function(sk)
 
         gatherSkillAddItem(p, itemID, quantity)
         p:addJobXP(jobID, sk.xp)
+        protecteurApresRecolte(p, jobID, itemID)
     end
 end
 

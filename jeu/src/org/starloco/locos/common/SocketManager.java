@@ -78,7 +78,7 @@ public class SocketManager {
 
     private static void sendToFight(Fight fight, int teams, String packet) {
         for (Player recipient : getFightPacketRecipients(fight, teams))
-            send(recipient, packet);
+            org.starloco.locos.module.Animations.send(fight, recipient, packet);
     }
 
     private static void sendToFightViewers(Fight fight, int teams, String packet) {
@@ -793,6 +793,7 @@ public class SocketManager {
 
     public static void GAME_SEND_GTR_PACKET_TO_FIGHT(Fight fight, int teams, int guid) {
         String packet = "GTR" + guid;
+        fight.onClientsAsked();
         sendToFight(fight, teams, packet);
     }
 

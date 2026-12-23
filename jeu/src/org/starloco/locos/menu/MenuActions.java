@@ -18,9 +18,13 @@ import org.starloco.locos.game.scheduler.entity.WorldSave;
 import org.starloco.locos.game.world.World;
 import org.starloco.locos.job.JobStat;
 import org.starloco.locos.kernel.Config;
+import org.starloco.locos.module.Animations;
+import org.starloco.locos.module.Modules;
 import org.starloco.locos.kernel.Constant;
 import org.starloco.locos.kernel.Main;
 import org.starloco.locos.module.Autopilote;
+import org.starloco.locos.module.Apparat;
+import org.starloco.locos.module.FenetreForge;
 import org.starloco.locos.module.Modules;
 import org.starloco.locos.object.GameObject;
 import org.starloco.locos.object.ObjectTemplate;
@@ -44,10 +48,10 @@ import java.util.function.Supplier;
  * qu'un paquet envoye par ce personnage.
  */
 final class MenuActions {
-    static final Set<String> READS = Set.of("/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros");
+    static final Set<String> READS = Set.of("/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros", "/api/forge", "/api/apparats");
     static final Set<String> ACTIONS = Set.of("/api/objet", "/api/xp", "/api/niveau", "/api/kamas", "/api/caracteristiques",
             "/api/points-sorts", "/api/vie", "/api/energie", "/api/sort", "/api/sorts-max", "/api/metier", "/api/metier-oublier",
-            "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver", "/api/autopilote", "/api/heros-action");
+            "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver", "/api/autopilote", "/api/heros-action", "/api/animations", "/api/forge-rune", "/api/apparat", "/api/apparat-retirer");
 
     private static final long MAX_KAMAS = 1_000_000_000L; // meme plafond que la commande admin KAMAS
     private static final int MAX_QUANTITY = 10_000, MAX_STACK = 1_000_000, MAX_SINGLE = 10, MAX_LINES = 3_000;
@@ -85,6 +89,10 @@ final class MenuActions {
             case "/api/heros":
                 return org.starloco.locos.module.CommandesHeros.menu(connected().stream()
                         .filter(player -> player.getId() == queryInt(query, "perso", 0, 0, Integer.MAX_VALUE)).findFirst().orElse(null));
+            case "/api/forge":
+                return locked(queryInt(query, "perso", 0, 1, Integer.MAX_VALUE), FenetreForge::etat);
+            case "/api/apparats":
+                return locked(queryInt(query, "perso", 0, 1, Integer.MAX_VALUE), Apparat::etat);
             default:
                 throw new MenuException(404, "Action inconnue.");
         }
@@ -105,7 +113,8 @@ final class MenuActions {
         return Map.of("types", types, "metiers", jobs, "sorts", spells, "lieux", places,
                 "niveauMax", World.world.getExperiences().players.maxLevel(),
                 "metierMax", World.world.getExperiences().jobs.maxLevel(),
-                "quantiteMax", MAX_QUANTITY, "tauxMax", MAX_RATE);
+                "quantiteMax", MAX_QUANTITY, "tauxMax", MAX_RATE,
+                "modules", Map.of("forge", Modules.FORGEMAGIE && Modules.FMFENETRE, "apparat", Modules.APPARAT));
     }
 
     private Map<String, Object> state() {
@@ -132,6 +141,10 @@ final class MenuActions {
         Map<String, Object> info = new LinkedHashMap<>();
         info.put("id", player.getId());
         info.put("nom", player.getName());
+        if (Modules.ANIMATIONS) {
+            info.put("sansSorts", Animations.off(player.getId(), false));
+            info.put("sansMorts", Animations.off(player.getId(), true));
+        }
         GameClient client = player.getGameClient();
         boolean locked = false;
         try {
@@ -286,6 +299,17 @@ final class MenuActions {
                     return "Métier oublié : " + jobName(id) + ".";
                 });
             }
+            case "/api/animations": {
+                // Aucun objet ni caracteristique en jeu : permis en combat, sans passer par with().
+                if (!Modules.ANIMATIONS) throw new MenuException("Le module animations est désactivé.");
+                boolean spells = flag(body, "sorts"), deaths = flag(body, "morts");
+                Player player = find(body);
+                boolean saved = Animations.set(player.getId(), false, !spells)
+                        & Animations.set(player.getId(), true, !deaths);
+                return "Animations de " + player.getName() + " : sorts " + (spells ? "coupées" : "affichées")
+                        + ", morts " + (deaths ? "coupées" : "affichées")
+                        + (saved ? "." : ". Non enregistré : valable jusqu'au redémarrage.");
+            }
             case "/api/zaaps":
                 return with(body, player -> {
                     int added = player.learnAllZaaps();
@@ -303,6 +327,20 @@ final class MenuActions {
                     if (answer[0] != null) throw new MenuException(answer[0]);
                     return answer[1];
                 });
+            }
+            case "/api/forge-rune": {
+                int rune = number(body, "rune", 1, Integer.MAX_VALUE, "La rune");
+                // L'atelier doit etre ouvert : pas de controle « personnage libre » ici, FenetreForge verifie.
+                return withPlayer(find(body), player -> FenetreForge.fusionner(player, rune), false);
+            }
+            case "/api/apparat": {
+                String slot = text(body, "case");
+                int source = number(body, "source", 1, Integer.MAX_VALUE, "L'objet");
+                return with(body, player -> Apparat.poser(player, slot, source));
+            }
+            case "/api/apparat-retirer": {
+                String slot = text(body, "case");
+                return with(body, player -> Apparat.retirer(player, slot));
             }
             default:
                 throw new MenuException(404, "Action inconnue.");
@@ -609,6 +647,31 @@ final class MenuActions {
         return players;
     }
 
+    /** Lecture d'un personnage connecte, avec son verrou. */
+    private static Object locked(int id, Function<Player, Object> reader) {
+        Player player = connected().stream().filter(p -> p.getId() == id).findFirst()
+                .orElseThrow(() -> new MenuException("Ce personnage n'est plus connecté."));
+        GameClient client = player.getGameClient();
+        if (client == null) throw new MenuException("Ce personnage n'est plus connecté.");
+        boolean locked = false;
+        try {
+            locked = client.actionLock.tryLock(3, TimeUnit.SECONDS);
+            if (!locked) throw new MenuException("Le jeu est occupé, réessaie dans un instant.");
+            return reader.apply(player);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new MenuException(500, "Action interrompue.");
+        } finally {
+            if (locked) client.actionLock.unlock();
+        }
+    }
+
+    private static String text(JsonNode body, String field) {
+        JsonNode node = body.get(field);
+        if (node == null || !node.isTextual()) throw new MenuException(400, "Demande illisible.");
+        return node.asText();
+    }
+
     private static Player find(JsonNode body) {
         List<Player> players = connected();
         if (players.isEmpty()) throw new MenuException("Aucun personnage connecté. Entre en jeu avec ton personnage, puis recommence.");
@@ -623,6 +686,10 @@ final class MenuActions {
 
     /** Execute une action sur un personnage libre, puis l'enregistre en base. */
     private static String withPlayer(Player player, Function<Player, String> action) {
+        return withPlayer(player, action, true);
+    }
+
+    private static String withPlayer(Player player, Function<Player, String> action, boolean mustBeFree) {
         GameClient client = player.getGameClient();
         if (client == null) throw new MenuException("Ce personnage n'est plus connecté.");
         return inGame(() -> {
@@ -632,7 +699,7 @@ final class MenuActions {
                 if (!locked) throw new MenuException("Le jeu est occupé, réessaie dans un instant.");
                 if (!player.isOnline() || player.getGameClient() != client || client.getPlayer() != player)
                     throw new MenuException("Ce personnage n'est plus connecté.");
-                String busy = busy(player);
+                String busy = mustBeFree ? busy(player) : null;
                 if (busy != null) throw new MenuException(player.getName() + " " + busy);
                 try {
                     return action.apply(player);

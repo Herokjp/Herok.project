@@ -101,6 +101,8 @@ public class Fight {
     private GameMap map, mapOld;
     private Fighter init0, init1;
     private Turn turn;
+    /** Nombre de reponses GT attendues de chaque client (une par GTR recu). */
+    private final Map<GameClient, Integer> readyPending = new ConcurrentHashMap<>();
 
     private int totalTurns = 0;
     private String defenders = "";
@@ -1974,7 +1976,50 @@ public class Fight {
         }
     }
 
+    /** Demande aux clients de repondre GT quand les animations de ce combattant sont finies. */
+    public void askClientsReady(Fighter fighter) {
+        try {
+            SocketManager.GAME_SEND_GTR_PACKET_TO_FIGHT(this, 3, fighter.getId());
+        } catch (ConcurrentModificationException ignored) {
+            // Un combattant sort au meme moment : l'attente habituelle suffit.
+        }
+    }
+
+    public void onClientsAsked() {
+        for (Fighter fighter : this.getFighters(3)) {
+            final GameClient client = getClient(fighter);
+            if (client != null) this.readyPending.merge(client, 1, Integer::sum);
+        }
+    }
+
+    public void onClientReady(GameClient client) {
+        this.readyPending.computeIfPresent(client, (c, n) -> n > 1 ? n - 1 : null);
+    }
+
+    /** Vrai si au moins un joueur est la et que tous ont fini leurs animations. */
+    public boolean areClientsReady() {
+        boolean someone = false;
+        try {
+            for (Fighter fighter : this.getFighters(3)) {
+                final GameClient client = getClient(fighter);
+                if (client == null) continue;
+                if (this.readyPending.containsKey(client)) return false;
+                someone = true;
+            }
+        } catch (ConcurrentModificationException e) {
+            return false; // Un combattant sort au meme moment : on regarde de nouveau dans un instant.
+        }
+        return someone;
+    }
+
+    private static GameClient getClient(Fighter fighter) {
+        final Player player = fighter.getPlayer();
+        return player != null && !fighter.hasLeft() && !fighter.isDeconnected() && player.isOnline() ? player.getGameClient() : null;
+    }
+
     private void newTurn(Fighter current) {
+        // Le joueur vient de jouer : une reponse encore attendue s'est perdue.
+        if (current.getPlayer() != null) this.readyPending.clear();
         // Si empoisonn� (Cr�er une fonction applyEndTurnbuff si
         // d'autres effets existent)
         for (SpellEffect SE : current.getBuffsByEffectID(131)) {
@@ -2768,7 +2813,7 @@ public class Fight {
                 fighter.addLaunchedSort(Cell.getFirstFighter(), spell, fighter);
 
             if (isEc && spell.isEcEndTurn()) {
-                TimerWaiter.addNext(() -> this.setCurAction(""), 500);
+                TimerWaiter.addNext(() -> this.setCurAction(""), org.starloco.locos.module.Animations.pause(this, 500));
 
                 if (fighter.getMob() != null || fighter.isInvocation()) {
                     return 5;
@@ -2778,7 +2823,7 @@ public class Fight {
                 }
             }
         } else if (fighter.getMob() != null || fighter.isInvocation()) {
-            TimerWaiter.addNext(() -> this.setCurAction(""), 600);
+            TimerWaiter.addNext(() -> this.setCurAction(""), org.starloco.locos.module.Animations.pause(this, 600));
             return 10;
         }
 
@@ -2789,7 +2834,7 @@ public class Fight {
             if (fighter.getPlayer() != null) {
                 SocketManager.GAME_SEND_GA_PACKET_TO_FIGHT(this, 7, 102, fighter.getId() + "", fighter.getId() + ",-0");
             }
-        }, 1000);
+        }, org.starloco.locos.module.Animations.pause(this, 1000));
         return 0;
     }
 
@@ -2836,7 +2881,7 @@ public class Fight {
             fighter.addLaunchedSort(Cell.getFirstFighter(), spell, fighter);
 
         if (isEc && spell.isEcEndTurn()) {
-            TimerWaiter.addNext(() -> this.setCurAction(""), 500);
+            TimerWaiter.addNext(() -> this.setCurAction(""), org.starloco.locos.module.Animations.pause(this, 500));
 
             if (fighter.getMob() != null || fighter.isInvocation()) {
                 return;
@@ -2853,7 +2898,7 @@ public class Fight {
             if (fighter.getPlayer() != null) {
                 SocketManager.GAME_SEND_GA_PACKET_TO_FIGHT(this, 7, 102, fighter.getId() + "", fighter.getId() + ",-0");
             }
-        }, 1000);
+        }, org.starloco.locos.module.Animations.pause(this, 1000));
     }
 
     public boolean canCastSpell1(Fighter caster, SortStats spell, GameCase cell, int targetCell) {
@@ -3262,6 +3307,7 @@ public class Fight {
             target.getCell().removeFighter(target);
 
             if (target.haveState(Constant.ETAT_PORTEUR)) {
+                org.starloco.locos.module.Animations.carrierDied(this, target);
                 Fighter f = target.getIsHolding();
                 f.setCell(f.getCell());
                 f.getCell().addFighter(f);// Le bug venait par manque de ceci, il ni avait plus de firstFighter

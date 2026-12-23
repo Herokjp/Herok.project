@@ -12,6 +12,7 @@ import org.starloco.locos.game.world.World;
 import org.starloco.locos.game.world.World.Couple;
 import org.starloco.locos.job.maging.Rune;
 import org.starloco.locos.kernel.Config;
+import org.starloco.locos.module.XpMetiers;
 import org.starloco.locos.kernel.Constant;
 import org.starloco.locos.kernel.Logging;
 import org.starloco.locos.module.Forgemagie;
@@ -462,8 +463,8 @@ public class JobAction {
             World.world.addGameObject(result);
         }
 
-        long experience = (long) Formulas.calculXpWinCraft(jobStat.get_lvl(),
-                ingredientCount) * Config.rateJob;
+        long experience = (long) XpMetiers.gain(Formulas.calculXpWinCraft(jobStat.get_lvl(),
+                ingredientCount) * Config.rateJob);
         if (jobStat.getTemplate().getId() == 28 && experience == 1)
             experience = 10;
         CraftExecution committed = CraftExecution.completed(success, experience);
@@ -675,8 +676,8 @@ public class JobAction {
             persistQuantity(weapon);
         }
 
-        long experience = (long) Formulas.calculXpWinCraft(
-                jobStat.get_lvl(), 2) * Config.rateJob;
+        long experience = (long) XpMetiers.gain(Formulas.calculXpWinCraft(
+                jobStat.get_lvl(), 2) * Config.rateJob);
         CraftExecution committed = CraftExecution.completed(success, experience);
         this.lastPublicCommittedExecution = committed;
 
@@ -923,8 +924,8 @@ public class JobAction {
             }
 
             if (jobStat != null) {
-                int winXP = Formulas.calculXpWinCraft(jobStat.get_lvl(),
-                        recipeIngredientCount) * Config.rateJob;
+                int winXP = XpMetiers.gain(Formulas.calculXpWinCraft(jobStat.get_lvl(),
+                        recipeIngredientCount) * Config.rateJob);
                 if (winXP > 0) {
                     jobStat.addXp(this.player, winXP);
                     SocketManager.GAME_SEND_JX_PACKET(this.player,
@@ -1165,8 +1166,8 @@ public class JobAction {
                         this.player.getId(), "-" + weapon.getTemplate().getId());
         }
 
-        int winXP = Formulas.calculXpWinCraft(jobStat.get_lvl(), 2)
-                * Config.rateJob;
+        int winXP = XpMetiers.gain(Formulas.calculXpWinCraft(jobStat.get_lvl(), 2)
+                * Config.rateJob);
         if (winXP > 0) {
             jobStat.addXp(this.player, winXP);
             SocketManager.GAME_SEND_JX_PACKET(this.player,
@@ -1911,8 +1912,8 @@ public class JobAction {
                 successC = true;
 
         if (successC || successN) {
-            winXP = Formulas.calculXpWinFm(objectFm.getTemplate().getLevel(), poid)
-                    * Config.rateJob;
+            winXP = XpMetiers.gain(Formulas.calculXpWinFm(objectFm.getTemplate().getLevel(), poid)
+                    * Config.rateJob);
         }
         //endregion
 
@@ -3480,7 +3481,7 @@ public class JobAction {
             //region success critique
             if (result == 0) {
                 int newQuantity = this.ingredients.get(runeObject.getGuid()) - 1;
-                int winXP = Formulas.calculXpWinFm(gameObject.getTemplate().getLevel(), (int) Math.floor(runeTemplate.getWeight())) * Config.rateJob;
+                int winXP = XpMetiers.gain(Formulas.calculXpWinFm(gameObject.getTemplate().getLevel(), (int) Math.floor(runeTemplate.getWeight())) * Config.rateJob);
 
                 GameObject newObject = gameObject;
 
@@ -3499,6 +3500,10 @@ public class JobAction {
                     this.rejectMagingAttempt(isReapeat);
                     return;
                 }
+                // sans ces paquets, le client garde l'ancien objet et l'ancien nombre de runes
+                notifyMagingCommit(this.player, this.player, sourceGameObject, this.player, runeObject,
+                        signingObject == null ? null : this.player, signingObject, newObject);
+                org.starloco.locos.module.FenetreForge.noter(this.player, sourceGameObject, newObject, runeObject, result, criticSuccess, neutralSuccess);
                 if (winXP > 0)
                     this.SM.addXp(this.player, winXP);
                 this.player.send("JX|" + this.SM.getTemplate().getId() + ";"
@@ -3553,8 +3558,8 @@ public class JobAction {
                 if(actualObjectSplitStats.length == 1 && (actualObjectSplitStats[0].isEmpty() || Short.parseShort(actualObjectSplitStats[0].split("#")[0], 16) == runeTemplate.getCharacteristic()))
                     cancel = true;
 
-                pendingXp = Formulas.calculXpWinFm(gameObject.getTemplate().getLevel(),
-                        (int) Math.floor(runeTemplate.getWeight())) * Config.rateJob;
+                pendingXp = XpMetiers.gain(Formulas.calculXpWinFm(gameObject.getTemplate().getLevel(),
+                        (int) Math.floor(runeTemplate.getWeight())) * Config.rateJob);
 
                 if(!cancel) {
                     List<Short> blacklist = new ArrayList<>();
@@ -3656,6 +3661,10 @@ public class JobAction {
                 this.rejectMagingAttempt(isReapeat);
                 return;
             }
+            // sans ces paquets, le client garde l'ancien objet et l'ancien nombre de runes
+            notifyMagingCommit(this.player, this.player, sourceGameObject, this.player, runeObject,
+                    signingObject == null ? null : this.player, signingObject, newObject);
+            org.starloco.locos.module.FenetreForge.noter(this.player, sourceGameObject, newObject, runeObject, result, criticSuccess, neutralSuccess);
             if (pendingXp > 0)
                 this.SM.addXp(this.player, pendingXp);
             this.player.send(result == 1 ? "Im0194" : "Im0117");

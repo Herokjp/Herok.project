@@ -78,6 +78,12 @@ progress::-moz-progress-bar { background: var(--ambre); }
   nav { padding-inline: 4px; }
   nav button { font-size: .93rem; padding-inline: 3px; }
 }
+nav { overflow-x: auto; }
+.jets { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.jets th, .jets td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--trait); }
+.jets th:first-child, .jets td:first-child { text-align: left; }
+.jets th { color: var(--doux); font-weight: 550; font-size: .85rem; }
+.jets .au-dessus td { color: var(--ambre-vif); }
 
 .perso { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 8px; }
 .perso label { grid-column: 1 / -1; }
@@ -107,8 +113,8 @@ progress::-moz-progress-bar { background: var(--ambre); }
 .jeu dd { font-size: .92rem; }
 .jeu dl .large { min-width: 0; }
 .jeu dl .large dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.jeu nav { margin-top: 10px; padding-inline: 4px; }
-.jeu nav button { min-height: 38px; padding: 6px 2px; font-size: .9rem; border-radius: 0; }
+.jeu nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); overflow: visible; margin-top: 10px; padding-inline: 4px; }
+.jeu nav button { min-height: 32px; padding: 6px 2px; font-size: .9rem; border-radius: 0; }
 .jeu main { padding-top: 12px; }
 .jeu h2 { margin: 1.3rem 0 .4rem; padding-top: .8rem; font-size: 1rem; }
 .jeu .liste li { gap: 8px; padding: 6px 0; }
