@@ -62,7 +62,9 @@ final class Effets {
     /** Une stat en clair, ou null si elle n'est pas connue. */
     static String stat(int effet, int min, int max) {
         String texte = STATS.get(effet);
-        return texte == null ? null : texte.replace("#", valeur(min, max));
+        if (texte == null) return null;
+        if (max <= min && min == 1) texte = texte.replace("coups critiques", "coup critique").replace("échecs critiques", "échec critique").replace("invocations", "invocation");
+        return texte.replace("#", texte.startsWith("-") && max > min ? min + " à -" + max : valeur(min, max));
     }
 
     /** Lignes {texte, sorte} : sorte « degats », « bonus », « malus » ou « autre ». */
@@ -81,7 +83,7 @@ final class Effets {
             if (DEGATS.containsKey(effet)) lignes.add(List.of(DEGATS.get(effet).replace("#", valeur(min, max)), "degats"));
             else if (SORTS.containsKey(effet)) {
                 Spell sort = World.world.getSort(min);
-                lignes.add(List.of((sort == null ? "Sort n° " + min : MenuCatalog.clean(sort.getName())) + " : " + SORTS.get(effet).replace("#", String.valueOf(trois)), "bonus"));
+                lignes.add(List.of((sort == null ? "Sort n° " + min : MenuCatalog.clean(sort.getName())) + " : " + SORTS.get(effet).replace("#", String.valueOf(trois)).replace(" 1 tours", " 1 tour"), "bonus"));
             } else if (STATS.containsKey(effet)) {
                 if (min == 0 && max == 0) min = trois;
                 String texte = stat(effet, min, max);
