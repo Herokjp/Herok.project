@@ -161,7 +161,7 @@ def outils(moi):
                 this.etoile._xscale = 100 * Math.sin(f * Math.PI)
                 this.etoile._yscale = this.etoile._xscale
             m.onEnterFrame = brille
-        A.chiffre(m, tier)
+        A.chiffre(m.createEmptyMovieClip("chiffre", 2), tier)
     A.devant = devant
 
     # Moment de surprise, par-dessus tout le jeu ; aucun bouton : les clics passent au travers
@@ -294,6 +294,12 @@ def habiller(ou, dedans, profondeur, tier, x, y, l, h):
     f._xscale = l
     m._yscale = h
     f._yscale = h
+    # Petite case (ligne de butin) : le client en coupe le bas, le chiffre est plus gros et remonte
+    petit = l < 30
+    m.chiffre._xscale = 150 if petit else 100
+    m.chiffre._yscale = m.chiffre._xscale
+    m.chiffre._x = 0 - 2 if petit else 0
+    m.chiffre._y = 0 - 66 if petit else 0
 
 
 def installer(moi):

@@ -30,7 +30,7 @@ public final class Aura {
     /** A partir de ce tier, l'objet a droit a la surprise. */
     static final int SURPRISE = 3;
     private static final int ESSAIS = 5;
-    private static boolean pose;
+    private static boolean pose, echec;
 
     /** Ce que l'on sait du client d'un joueur ; une connexion = un etat. */
     public static final class Etat {
@@ -49,7 +49,7 @@ public final class Aura {
 
     /** Pose les fichiers (ou les retire si le module est coupe). Faux si le client de ce PC est introuvable. */
     public static synchronized boolean preparer() {
-        if (pose) return true;
+        if (pose || echec) return pose;
         Path clips = ImagesClient.dossier();
         if (clips == null) return false;
         try {
@@ -72,6 +72,7 @@ public final class Aura {
             pose = true;
             return true;
         } catch (IOException | RuntimeException e) {
+            echec = true; // un seul avertissement : sans ces fichiers, le jeu reste comme avant
             Main.logger.warn("Aura des tiers : fichiers non poses dans le client (" + e + ")");
             return false;
         }

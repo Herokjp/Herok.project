@@ -267,7 +267,7 @@ public final class Tiers {
 
     /** Un tier III ou plus est tres rare : trois lignes en couleur, et des rayons autour du personnage si le client sait les montrer. */
     private static void announce(Player owner, int tier, String text) {
-        String stars = "\u2605".repeat(tier), line = stars + " " + NAMES.get(tier).toUpperCase(Locale.ROOT) + " ! " + stars;
+        String line = "===== " + NAMES.get(tier).toUpperCase(Locale.ROOT) + " ! =====";
         owner.send("cs<font color='#C25A00'><b>" + line + "\n" + text + "\n" + line + "</b></font>");
         Aura.surprise(owner, tier);
     }
