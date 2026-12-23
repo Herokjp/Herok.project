@@ -13,6 +13,7 @@ ECRIRE = "\x11\x06"
 LARGEUR = "\x1d"            # __width, __height
 HAUTEUR = "\x0e\x06"
 MONTRER = "\x1a\x1e\x01"    # ItemViewer : affiche un objet
+TITRE = "\x1c\x1b\x0f"      # ItemViewer : libelle du nom
 EFFETS = "\x1e\x09\x0b"     # Item : effets tels que recus
 API = "\x16\x04\x04"
 RESEAU = "\x19\x06\x16"
@@ -25,6 +26,7 @@ def outils(moi):
     A = {}
     A.teintes = [0, 0xA8642A, 0x1E8FFF, 0xFFA200, 0xB44DFF, 0xFF3B2F]
     A.claires = [0, 0xE0A878, 0xBFE3FF, 0xFFF3B0, 0xEBCBFF, 0xFFD9A0]
+    A.noms = [0, 0, 0x6FC3FF, 0xFFE04A, 0xD9A0FF, 0xFF8A80]
     A.romains = ["", "I", "II", "III", "IV", "V"]
 
     def lueur(m, r, b, couleur, alpha):
@@ -49,45 +51,6 @@ def outils(moi):
             m.endFill()
             i += 1
     A.rayons = rayons
-
-    def pave(m, x, y, l, h, couleur):
-        m.beginFill(couleur, 100)
-        m.moveTo(x, y)
-        m.lineTo(x + l, y)
-        m.lineTo(x + l, y + h)
-        m.lineTo(x, y + h)
-        m.lineTo(x, y)
-        m.endFill()
-    A.pave = pave
-
-    # Chiffre romain, coin bas gauche en 0,0 : barres droites, contour presque noir arrondi (creux entre les barres : pas d'effet de case), puis couleur vive
-    def chiffre(m, tier):
-        c = A.claires[tier]
-        n = tier if tier < 4 else 5 - tier
-        i = 0
-        while i < n:
-            m.lineStyle(3, 0x0C0A08, 100)
-            m.moveTo(1.8 + i * 3.5, -6)
-            m.lineTo(1.8 + i * 3.5, -2)
-            m.lineStyle(undefined)
-            i += 1
-        if tier > 3:
-            x = n * 3.5 + 1.8
-            A.vet(m, x, 3.6, 0x0C0A08)
-            A.vet(m, x, 2.4, c)
-        i = 0
-        while i < n:
-            A.pave(m, 0.9 + i * 3.5, -7, 1.8, 6, c)
-            i += 1
-
-    def vet(m, x, epaisseur, couleur):
-        m.lineStyle(epaisseur, couleur, 100)
-        m.moveTo(x, -6)
-        m.lineTo(x + 2, -2)
-        m.lineTo(x + 4, -6)
-        m.lineStyle(undefined)
-    A.vet = vet
-    A.chiffre = chiffre
 
     def etoile(m, r):
         m.beginFill(0xFFFFFF, 100)
@@ -207,41 +170,51 @@ def lire(o):
     return 1 if _global.auraTiers.tier1[o.unicID] else 0
 
 
-def habiller(ou, profondeur, tier, x, y, l, h):
-    """Pose, change ou retire le fond leger (derriere l'image, sauf sur la fiche) et le petit chiffre en bas a gauche."""
-    if ou._mcAura.tier != tier:
-        ou._mcAura.removeMovieClip()
+def habiller(ou, tier, l, h):
+    """Pose, change ou retire le fond en degrade de la case, derriere l'image de l'objet."""
+    if ou._mcAuraFond.tier != tier:
         ou._mcAuraFond.removeMovieClip()
         if tier > 0:
-            if profondeur < 100:
-                f = ou.createEmptyMovieClip("_mcAuraFond", 15)
-                c = _global.auraTiers.teintes[tier]
-                # Degrade : presque rien en haut, la couleur en bas
-                f.beginGradientFill("linear", [c, c], [6 if tier == 2 else 16, 72 if tier == 2 else 90], [30, 255], {"matrixType": "box", "x": 0, "y": 0, "w": 100, "h": 100, "r": Math.PI / 2})
-                f.moveTo(0, 0)
-                f.lineTo(100, 0)
-                f.lineTo(100, 100)
-                f.lineTo(0, 100)
-                f.lineTo(0, 0)
-                f.endFill()
-            m = ou.createEmptyMovieClip("_mcAura", profondeur)
-            m.tier = tier
-            _global.auraTiers.chiffre(m, tier)
+            f = ou.createEmptyMovieClip("_mcAuraFond", 15)
+            f.tier = tier
+            c = _global.auraTiers.teintes[tier]
+            f.beginGradientFill("linear", [c, c], [0, 40] if tier == 1 else ([6, 72] if tier == 2 else [16, 90]), [30, 255], {"matrixType": "box", "x": 0, "y": 0, "w": 100, "h": 100, "r": Math.PI / 2})
+            f.moveTo(0, 0)
+            f.lineTo(100, 0)
+            f.lineTo(100, 100)
+            f.lineTo(0, 100)
+            f.lineTo(0, 0)
+            f.endFill()
     if not tier > 0:
         return
-    m = ou._mcAura
-    # Ligne de butin : petites cases, et le client en coupe le bas
-    m._xscale = 64 if l < 30 else 74
-    m._yscale = m._xscale
-    m._x = Math.round(x + 1)
-    m._y = Math.round(y + h - (l * 0.16 if l < 30 else 1))
-    # Butin : l'objet est dessine en haut a gauche de sa case, le fond suit
     f = ou._mcAuraFond
+    # Ligne de butin : petites cases, l'objet y est dessine en haut a gauche et le client coupe le bas
     d = 0 if l < 30 else 1
-    f._x = x + d
-    f._y = y + d
+    f._x = d
+    f._y = d
     f._xscale = l * 0.84 if l < 30 else l - 2
     f._yscale = h * 0.84 if l < 30 else h - 2
+
+
+def nommer(vue, o, tier):
+    """Fiche d'objet : le nom prend la couleur du tier et son chiffre ; rien sur l'image."""
+    vue._mcAuraNom.removeMovieClip()
+    titre = vue[TITRE]
+    if tier < 2 or titre._tText == undefined:
+        return
+    A = _global.auraTiers
+    titre.text = (o.name if o.auraNom == undefined else o.auraNom) + " " + A.romains[tier]
+    m = vue.createEmptyMovieClip("_mcAuraNom", 9000)
+    m.couleur = A.noms[tier]
+    m.titre = titre
+
+    def colorer():
+        # Le client remet sa couleur quand il redessine le titre
+        if this.titre._tText.textColor != this.couleur:
+            this.titre._tText.textColor = this.couleur
+    m.colorer = colorer
+    m.onEnterFrame = colorer
+    m.colorer()
 
 
 def installer(moi):
@@ -266,12 +239,12 @@ def installer(moi):
         t = lire(o)
         this.auraVu = t
         ecrire.call(this, o)
-        habiller(this, 40, t, 0, 0, this[LARGEUR], this[HAUTEUR])
+        habiller(this, t, this[LARGEUR], this[HAUTEUR])
 
     def retailler():
         taille.call(this)
         if this.auraVu > 0:
-            habiller(this, 40, this.auraVu, 0, 0, this[LARGEUR], this[HAUTEUR])
+            habiller(this, this.auraVu, this[LARGEUR], this[HAUTEUR])
     c.addProperty(CONTENU, c[LIRE], poser)
     c.size = retailler
     c.auraTiers = True
@@ -280,9 +253,7 @@ def installer(moi):
 
         def fiche(o):
             montrer.call(this, o)
-            i = this._ldrIcon
-            c = Math.min(i[LARGEUR], i[HAUTEUR])
-            habiller(this, 9000, lire(o), i._x + (i[LARGEUR] - c) / 2, i._y + (i[HAUTEUR] - c) / 2, c, c)
+            nommer(this, o, lire(o))
         v[MONTRER] = fiche
     return True
 

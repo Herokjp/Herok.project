@@ -1,8 +1,9 @@
 AURA DES ÉQUIPEMENTS TIER
 
 CE QUI SE VOIT (sac, équipement porté, fiche d'objet, coffre, banque, échange, ligne de butin, menu F9)
-  Un petit chiffre romain en bas à gauche de l'objet, sans cadre ni lueur :
-  Tier I bronze, Tier II bleu, Tier III or
+  Case du sac, de l’équipement porté, du coffre et du butin : fond en dégradé, sans rien sur l’image.
+  Fiche d’objet : le nom prend la couleur du tier et son chiffre (« Amulette du Bouftou II »).
+  Tier II bleu, Tier III or
   (IV violet et V rouge sont prêts, inutilisés tant que le jeu s'arrête au tier III)
   Un équipement ordinaire EST un Tier I : il n'est pas marqué, pour que les II et III ressortent.
 Butin : les tiers II et III passent en tête de la ligne ; au survol, le nom dit « (Tier III) ».
@@ -15,7 +16,7 @@ INSTALLER
 
 RÉGLAGES (game.config.properties, puis redémarrer)
   system.server.game.module.aura false         tout couper : les 4 fichiers sont retirés
-  system.server.game.module.aura.tier1 true    marquer aussi les Tier I (petit chiffre)
+  system.server.game.module.aura.tier1 true    marquer aussi les Tier I (fond bronze léger)
 RETOUR ARRIÈRE : mettre « aura false », démarrer une fois, puis remettre l'ancien jar.
 
 LIMITES
