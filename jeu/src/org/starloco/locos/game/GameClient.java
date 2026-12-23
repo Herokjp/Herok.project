@@ -102,6 +102,7 @@ public class GameClient {
      * prend aussi : une action du menu ne se croise donc jamais avec une action du jeu.
      */
     public final ReentrantLock actionLock = new ReentrantLock();
+    public final org.starloco.locos.module.Aura.Etat aura = new org.starloco.locos.module.Aura.Etat();
     private AdminUser adminUser;
     private LangEnum language = LangEnum.ENGLISH;
     private final Map<Integer, GameAction> actions = new HashMap<>();
@@ -920,6 +921,9 @@ public class GameClient {
                 break;
             case 'Y':
                 chooseState(packet);
+                break;
+            case 'Z':
+                org.starloco.locos.module.Aura.pret(this);
                 break;
             case 'a':
                 if (packet.charAt(2) == 'M')
@@ -5110,6 +5114,7 @@ public class GameClient {
             }
             sendExtraInformations();
             org.starloco.locos.module.Autopilote.carteChargee(this.player);
+            org.starloco.locos.module.Aura.carteChargee(this.player);
 
         } catch (Exception e) {
             Main.logger.error("getExtraInformations", e);

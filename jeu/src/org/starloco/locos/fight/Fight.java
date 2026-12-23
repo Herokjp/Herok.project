@@ -50,6 +50,7 @@ import org.starloco.locos.job.JobConstant;
 import org.starloco.locos.kernel.Config;
 import org.starloco.locos.kernel.Constant;
 import org.starloco.locos.module.Archimonstres;
+import org.starloco.locos.module.Aura;
 import org.starloco.locos.module.Butin;
 import org.starloco.locos.module.Tiers;
 import org.starloco.locos.module.Maitre;
@@ -4167,7 +4168,7 @@ public class Fight {
                     if (!this.removeViewer(player))
                         continue;
                     player.refreshMapAfterFight();
-                    player.send(packet);
+                    player.send(Aura.butin(player, packet));
 
                     if (player.getAccount().isBanned())
                         player.getGameClient().kick();
@@ -4185,7 +4186,7 @@ public class Fight {
                                 player.removeItemByTemplateId(7377, 1, false);
                                 player.removeItemByTemplateId(7378, 1, false);
                             }
-                            player.send(packet);
+                            player.send(Aura.butin(player, packet));
                         }
                     }
                 }
@@ -5193,25 +5194,22 @@ public class Fight {
                             if (drop.getAction() == 5 || drop.getAction() == 7) personal.add(drop.getObjectId());
 
                         final Map<ObjectTemplate, Integer> dropsToAttribute = new HashMap<>();
+                        final Map<ObjectTemplate, int[]> tiers = new HashMap<>();
                         for (Entry<Integer, Integer> entry : objectsWon.entrySet()) {
                             ObjectTemplate objectTemplate = World.world.getObjTemplate(entry.getKey());
 
                             if (player == null && i.getInvocator() == null) break;
                             if (objectTemplate == null || i instanceof CloneFighter) continue;
-                            if (drops.length() > 0) drops.append(",");
-
-                            drops.append(entry.getKey()).append("~").append(entry.getValue());
                             dropsToAttribute.put(objectTemplate, entry.getValue());
+                            Tiers.append(drops, objectTemplate, entry.getValue(), tiers);
                         }
                         for (Entry<Integer, Integer> entry : itemWon2.entrySet()) {
                             ObjectTemplate objectTemplate = World.world.getObjTemplate(entry.getKey());
 
                             if (player == null && i.getInvocator().getPlayer() == null) break;
                             if (objectTemplate == null) continue;
-                            if (drops.length() > 0) drops.append(",");
-
-                            drops.append(entry.getKey()).append("~").append(entry.getValue());
                             dropsToAttribute.put(objectTemplate, entry.getValue());
+                            Tiers.append(drops, objectTemplate, entry.getValue(), tiers);
                         }
 
                         TimerWaiter.addNext(() -> {
@@ -5228,7 +5226,7 @@ public class Fight {
                                         World.world.addGameObject(obj);
                                     SocketManager.GAME_SEND_Ow_PACKET(owner);
                                 } else {
-                                    final int normal = Tiers.giveDrops(owner, template, entry.getValue());
+                                    final int normal = Tiers.giveDrops(owner, template, entry.getValue(), tiers.get(template));
                                     if (normal == 0) {
                                         SocketManager.GAME_SEND_Ow_PACKET(owner);
                                         continue;

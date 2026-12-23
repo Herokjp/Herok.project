@@ -450,7 +450,15 @@ function dessinerObjet(o) {
   morceaux.push(titre('Où le drop : chance par monstre tué'));
   const presents = o.drops.filter(d => d.present), absents = o.drops.filter(d => !d.present);
   if (presents.length || o.partout) morceaux.push(explication(o.calcul, o.drops.some(d => d.equipement)));
-  if (o.tiers && (presents.length || o.partout)) morceaux.push(noeud('p', 'Quand il tombe : ' + o.tiers.map((p, i) => `Tier ${ROMAIN[i + 1]} ${pourcent(p)}`).join(', ') + '.'));
+  if (o.tiers && (presents.length || o.partout)) {
+    const rangee = noeud('div', undefined, {className: 'e-tiers'});
+    rangee.append(noeud('span', 'Quand il tombe :'), ...o.tiers.map((p, i) => {
+      const bloc = noeud('span', undefined, {className: 'e-tier'});
+      bloc.append(vignette('objet', o.id, o.type, i + 1), etiquetteTier(i + 1), noeud('b', pourcent(p)));
+      return bloc;
+    }));
+    morceaux.push(rangee);
+  }
   if (o.partout) {
     const li = noeud('div', undefined, {className: 'e-rang e-fixe'}), bloc = noeud('span', undefined, {className: 'e-nom'});
     bloc.append(noeud('b', 'Tous les monstres'), ...originesTaux(o.partout).map(d => typeof d === 'string' ? noeud('small', d) : d));

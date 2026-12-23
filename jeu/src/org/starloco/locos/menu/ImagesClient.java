@@ -22,7 +22,7 @@ import java.util.stream.Stream;
  * Aucune image du jeu n'est livree avec le serveur : gfx.txt ne contient que des numeros (objet, [type,] dessin).
  * Le chemin d'un fichier est fait seulement de nombres connus du serveur, jamais d'un texte de la demande.
  */
-final class ImagesClient {
+public final class ImagesClient {
     private static final int MAX_CACHE = 24 << 20, MAX_FICHIER = 16 << 20;
     private static final byte[] RIEN = {};
     private static final ImagesClient SHARED = new ImagesClient();
@@ -47,6 +47,11 @@ final class ImagesClient {
 
     static ImagesClient get() {
         return SHARED;
+    }
+
+    /** Dossier « clips » du client de ce PC, ou nul. */
+    public static Path dossier() {
+        return SHARED.disponible() ? SHARED.clips : null;
     }
 
     /** Vrai si le client est trouve ; sinon la page garde ses pictogrammes. */
