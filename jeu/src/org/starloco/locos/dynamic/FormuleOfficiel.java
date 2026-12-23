@@ -10,6 +10,7 @@ import org.starloco.locos.game.world.World;
 import org.starloco.locos.kernel.Config;
 import org.starloco.locos.kernel.Constant;
 import org.starloco.locos.module.Modules;
+import org.starloco.locos.module.XpPalier;
 
 import java.util.ArrayList;
 
@@ -108,10 +109,11 @@ public class FormuleOfficiel {
                 }
                 if(player.getLevel() != 199 && player.getAccount().isSubscribeWithoutCondition()) {
                     long newTotal = (long) (total * 1.2);
-                    player.sendMessage(player.getLang().trans("dynamic.formuleofficiel.exp", (newTotal - total)));
-                    return newTotal;
+                    player.sendMessage(player.getLang().trans("dynamic.formuleofficiel.exp",
+                            (XpPalier.gain(player, newTotal) - XpPalier.gain(player, total))));
+                    return XpPalier.gain(player, newTotal);
                 }
-                return total;
+                return XpPalier.gain(player, total);
             }
         } else if (object instanceof Collector) {
             Collector collector = (Collector) object;

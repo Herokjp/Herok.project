@@ -1,5 +1,6 @@
 package org.starloco.locos.entity.exchange;
 
+import org.starloco.locos.module.Parchemins;
 import org.starloco.locos.auction.Auction;
 import org.starloco.locos.auction.AuctionManager;
 import org.starloco.locos.client.Player;
@@ -87,7 +88,23 @@ public class NpcExchange {
         this.player.setExchangeAction(null);
     }
 
+    /** Faux si un objet propose a ete utilise, jete ou equipe depuis qu'il est dans la fenetre. */
+    private boolean offreIntacte() {
+        for (World.Couple<Integer, Integer> couple : items1) {
+            if (couple.second == 0) continue;
+            GameObject obj = World.world.getGameObject(couple.first);
+            if (obj == null || !this.player.hasItemGuid(couple.first)
+                    || obj.getPosition() != Constant.ITEM_POS_NO_EQUIPED || obj.getQuantity() < couple.second)
+                return false;
+        }
+        return true;
+    }
+
     public synchronized void apply() {
+        if (!offreIntacte()) {
+            cancel();
+            return;
+        }
         for (World.Couple<Integer, Integer> couple : items1) {
             if (couple.second == 0) continue;
             if (World.world.getGameObject(couple.first).getPosition() != Constant.ITEM_POS_NO_EQUIPED) continue;
@@ -218,7 +235,11 @@ public class NpcExchange {
         if (kamas1 != 0) {
             itemsTemplates.add(new World.Couple<>(0, (int) kamas1));
         }
-        World.Couple<Integer, Integer> outcome = this.npc.barterOutcome(this.player, itemsTemplates);
+        int[] parchemins = itemsTemplates.size() != 1 ? null : Parchemins.echange(this.npc.getId(),
+                itemsTemplates.get(0).first, itemsTemplates.get(0).second);
+        World.Couple<Integer, Integer> outcome = parchemins != null
+                ? new World.Couple<>(parchemins[0], parchemins[1])
+                : this.npc.barterOutcome(this.player, itemsTemplates);
 
         this.clearItems();
         if (outcome == null) {

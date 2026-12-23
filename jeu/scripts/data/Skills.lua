@@ -182,6 +182,14 @@ function gatherSkillAddItem(p, itemID, quantity)
     p:showReceivedItem(p:id(), quantity)
 end
 
+-- Module recolte : le combat eventuel se lance apres la fin de la recolte, si le joueur n'a pas bouge de carte.
+function protecteurApresRecolte(p, jobID, itemID)
+    local mapID = p:mapID()
+    World:delayForMs(600, function()
+        if p:isOnline() and p:mapID() == mapID then p:agressionRecolte(jobID, itemID) end
+    end)
+end
+
 ---@param jobID number
 ---@param toolInfo table<>
 ---@param skills GatherJobSkillDef[]
@@ -215,6 +223,7 @@ function registerGatherJobSkills(jobID, toolInfo, skills)
 
             gatherSkillAddItem(p, itemID, quantity)
             if xp >0 then p:addJobXP(jobID, xp) end
+            protecteurApresRecolte(p, jobID, itemID)
         end
 
 
