@@ -11,6 +11,7 @@ import org.starloco.locos.database.data.login.MountData;
 import org.starloco.locos.database.data.login.PlayerData;
 import org.starloco.locos.fight.Fight;
 import org.starloco.locos.fight.Fighter;
+import org.starloco.locos.fight.spells.LaunchedSpell;
 import org.starloco.locos.game.GameClient;
 import org.starloco.locos.game.world.World;
 import org.starloco.locos.kernel.Constant;
@@ -64,6 +65,9 @@ public final class Heros {
 
     /** Client d'un personnage sans fenetre : tout ce qui lui est envoye est perdu, sauf ce qui demande une reponse. */
     static final class SansFenetre extends GameClient {
+        /** Vrai : le heros s'en va, plus aucun deplacement automatique. Protege par le verrou de ce client. */
+        private boolean closed;
+
         SansFenetre(Player player) {
             super(new org.apache.mina.core.session.DummySession());
             attach(player);
@@ -204,6 +208,12 @@ public final class Heros {
         lead(team);
     }
 
+    static void regroup(Equipe team) {
+        if (team.meneur.getFight() != null) return;
+        group(team);
+        follow(team.meneur);
+    }
+
     private static void welcome(Player player, Party party) {
         SocketManager.GAME_SEND_GROUP_CREATE(player.getGameClient(), party);
         SocketManager.GAME_SEND_PL_PACKET(player.getGameClient(), party);
@@ -222,6 +232,11 @@ public final class Heros {
     private static void release(Player hero) {
         Equipe team = hero.equipe;
         if (hero.getFight() != null) hero.getFight().leftFight(hero, null);
+        // Un retour sur la carte en cours se termine d'abord ; les suivants sont annules.
+        GameClient silent = hero.heroClient;
+        if (silent instanceof SansFenetre) synchronized (silent) {
+            ((SansFenetre) silent).closed = true;
+        }
         if (hero.getExchangeAction() != null) GameClient.leaveExchange(hero);
         if (hero.getParty() != null) hero.getParty().leave(hero);
         if (hero.getMount() != null) DatabaseManager.get(MountData.class).update(hero.getMount());
@@ -301,6 +316,7 @@ public final class Heros {
         handOver(team, next);
         team.meneur = next;
         next.OnJoinGame();
+        STALE_BAR.add(team.fenetre);
         lead(team);
         TimerWaiter.addNext(() -> {
             if (next.getParty() != null && next.getGameClient() == team.fenetre) welcome(next, next.getParty());
@@ -308,25 +324,122 @@ public final class Heros {
         return null;
     }
 
-    /** En combat : meme fenetre, meme carte, seulement un autre personnage. */
-    private static void show(Equipe team, Player next) {
-        synchronized (team) {
-            if (team.fenetre == null || team.joue == next) return;
-            handOver(team, next);
-            team.ignored++;
-            team.shownAt = System.currentTimeMillis();
+    // Le client accroche sa barre de sorts a l'inventaire recu avec le 1er ASK : apres un autre ASK elle ne se met plus a jour
+    // seule. SM (sort a une place) et SR (place vide) la redessinent.
+    private static final java.util.Set<GameClient> STALE_BAR = java.util.Collections.synchronizedSet(java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>()));
+
+    /** {sort, place} de la barre ; place 126 : sort sans raccourci. */
+    private static List<int[]> spellPlaces(Player player) {
+        List<int[]> places = new ArrayList<>();
+        for (String spell : player.encodeSpellListForSL().split(";")) {
+            String[] parts = spell.split("~");
+            if (parts.length == 3) places.add(new int[]{Integer.parseInt(parts[0]), Integer.parseInt(parts[2], 16)});
         }
-        GameClient window = team.fenetre;
+        return places;
+    }
+
+    /** Barre de « previous » remplacee par celle de « next ». */
+    private static void drawBar(GameClient window, Player previous, Player next) {
+        List<int[]> places = spellPlaces(next);
+        if (places.isEmpty()) return;
+        for (int[] old : spellPlaces(previous))
+            if (old[1] <= 30 && places.stream().noneMatch(spell -> spell[1] == old[1])) {
+                window.send("SM" + places.get(0)[0] + "|" + old[1]);
+                window.send("SR" + old[1]);
+            }
+        for (int[] spell : places) if (spell[1] <= 30) window.send("SM" + spell[0] + "|" + spell[1]);
+    }
+
+    /**
+     * Debut du combat (« GS » vient d'etre envoye). Le client n'affiche les PA et PM que des personnages qu'il jouait
+     * a ce moment-la : on lui fait jouer chaque heros un instant.
+     */
+    public static void fightStarted(Fight fight) {
+        for (Fighter fighter : fight.getFighters(3)) {
+            Player player = fighter.getPlayer();
+            Equipe team = player == null || fighter.isInvocation() ? null : player.equipe;
+            if (team != null && team.joue == player) listen(team, fight);
+        }
+    }
+
+    private static void listen(Equipe team, Fight fight) {
+        synchronized (team) {
+            GameClient window = team.fenetre;
+            if (window == null) return;
+            int starts = 0;
+            for (Player member : team.membres) {
+                if (member == team.joue || member.getFight() != fight || fight.getFighterByPerso(member) == null) continue;
+                present(team, window, member);
+                window.send("GS");
+                starts++;
+            }
+            if (starts == 0) return;
+            // Chaque GS ouvre ou ferme la barre des tours : elle doit finir ouverte.
+            if (starts % 2 == 1) window.send("GS");
+            present(team, window, team.joue);
+            dress(window, team.joue, team.joue);
+        }
+    }
+
+    /** Le client joue desormais « next ». */
+    private static void present(Equipe team, GameClient window, Player next) {
+        team.ignored++;
         SocketManager.GAME_SEND_ASK(window, next);
         Fight fight = next.getFight();
         Fighter fighter = fight == null ? null : fight.getFighterByPerso(next);
         if (fighter != null && fighter.getCell() != null) window.send(fighter.getGmPacket('+', true));
+    }
+
+    /** Ce que le client oublie a chaque ASK : panoplies, sorts, caracteristiques, raccourcis. */
+    private static void dress(GameClient window, Player previous, Player next) {
         for (int set = 1; set < World.world.getItemSetNumber(); set++)
             if (next.getNumbEquipedItemOfPanoplie(set) != 0) SocketManager.GAME_SEND_OS_PACKET(next, set);
         SocketManager.GAME_SEND_SPELL_LIST(next);
         SocketManager.GAME_SEND_STATS_PACKET(next);
         SocketManager.GAME_SEND_Ow_PACKET(next);
         next.sendItemShortcuts();
+        STALE_BAR.add(window);
+        drawBar(window, previous, next);
+    }
+
+    /** Juste apres le debut de tour annonce au client : PA, PM et sorts en recharge de ce personnage. */
+    public static void turnStarted(Fight fight, Fighter current) {
+        Player player = current.getPlayer();
+        if (player == null || current.isInvocation() || player.getGameClient() == null || !STALE_BAR.contains(player.getGameClient())) return;
+        for (LaunchedSpell spell : new ArrayList<>(current.getLaunchedSorts()))
+            if (spell.getCooldown() > 0) player.send("SC" + spell.getSpellId() + ";" + spell.getCooldown());
+        // Le client ne redessine que ce qui change : une fausse valeur, puis la vraie.
+        player.send(points(fight, current, 1));
+        player.send(points(fight, current, 0));
+    }
+
+    /** Meme paquet que SocketManager.GAME_SEND_GTM_PACKET_TO_FIGHT, avec « extra » PA et PM en plus pour un combattant. */
+    private static String points(Fight fight, Fighter current, int extra) {
+        StringBuilder packet = new StringBuilder("GTM");
+        for (Fighter f : fight.getFighters(3)) {
+            packet.append('|').append(f.getId()).append(';');
+            if (f.isDead() || f.getCell() == null) {
+                packet.append('1');
+                continue;
+            }
+            int more = f == current ? extra : 0;
+            packet.append("0;").append(f.getPdv()).append(';').append(f.getPa() + more).append(';').append(f.getPm() + more).append(';')
+                    .append(f.isHidden() ? -1 : f.getCell().getId()).append(";;").append(f.getPdvMax());
+        }
+        return packet.toString();
+    }
+
+    /** En combat : meme fenetre, meme carte, seulement un autre personnage. */
+    private static void show(Equipe team, Player next) {
+        Player previous;
+        synchronized (team) {
+            previous = team.joue;
+            if (team.fenetre == null || previous == next) return;
+            handOver(team, next);
+            team.shownAt = System.currentTimeMillis();
+            present(team, team.fenetre, next);
+            dress(team.fenetre, previous, next);
+        }
     }
 
     // endregion
@@ -412,6 +525,13 @@ public final class Heros {
     }
 
     private static void join(Equipe team, Player member) {
+        GameClient silent = member.heroClient;
+        if (silent instanceof SansFenetre) synchronized (silent) {
+            if (!((SansFenetre) silent).closed) joinNow(team, member);
+        }
+    }
+
+    private static void joinNow(Equipe team, Player member) {
         Player leader = team.meneur;
         GameMap map = leader.getCurMap();
         Party party = team.party();
@@ -423,12 +543,14 @@ public final class Heros {
 
     private static void backToMap(SansFenetre client) {
         Player player = client.getPlayer();
-        if (player.heroClient != client || player.getFight() != null) return;
-        try {
-            client.parsePacket("GC1");
-            client.parsePacket("GI");
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+        synchronized (client) {
+            if (client.closed || player.heroClient != client || player.getFight() != null) return;
+            try {
+                client.parsePacket("GC1");
+                client.parsePacket("GI");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
         }
         Equipe team = player.equipe;
         if (team != null) join(team, player);
@@ -464,6 +586,10 @@ public final class Heros {
         if (team == null || team.fenetre != null || player != team.principal || player.getGameClient() == null) return;
         team.fenetre = player.getGameClient();
         group(team);
+        Fight fight = player.getFight();
+        if (fight == null || fight.getState() != Constant.FIGHT_STATE_ACTIVE) return;
+        listen(team, fight);
+        SocketManager.GAME_SEND_GTL_PACKET(player, fight);
     }
 
     /** A la connexion : un heros laisse dans un combat n'est pas celui que la fenetre doit reprendre. */

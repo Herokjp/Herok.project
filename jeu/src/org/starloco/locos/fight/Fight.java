@@ -1187,6 +1187,7 @@ public class Fight {
         this.checkTimer = false;
         SocketManager.GAME_SEND_GIC_PACKETS_TO_FIGHT(this, 7);
         SocketManager.GAME_SEND_GS_PACKET_TO_FIGHT(this, 7);
+        org.starloco.locos.module.Heros.fightStarted(this);
         initOrderPlaying();
         setCurPlayer(-1);
         SocketManager.GAME_SEND_GTL_PACKET_TO_FIGHT(this, 7);
@@ -1875,6 +1876,7 @@ public class Fight {
         int duration = Constant.TIME_BY_TURN;
 
         SocketManager.GAME_SEND_GAMETURNSTART_PACKET_TO_FIGHT(this, 7, current.getId(), duration, this.totalTurns);
+        org.starloco.locos.module.Heros.turnStarted(this, current);
         current.setCanPlay(true);
         this.turn = new Turn(this, current);
 
@@ -2015,7 +2017,8 @@ public class Fight {
 
     private static GameClient getClient(Fighter fighter) {
         final Player player = fighter.getPlayer();
-        return player != null && !fighter.hasLeft() && !fighter.isDeconnected() && player.isOnline() ? player.getGameClient() : null;
+        return player != null && !fighter.hasLeft() && !fighter.isDeconnected() && player.isOnline()
+                && !org.starloco.locos.module.Heros.isHeadless(player) ? player.getGameClient() : null;
     }
 
     private void newTurn(Fighter current) {
