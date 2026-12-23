@@ -2017,7 +2017,8 @@ public class Fight {
 
     private static GameClient getClient(Fighter fighter) {
         final Player player = fighter.getPlayer();
-        return player != null && !fighter.hasLeft() && !fighter.isDeconnected() && player.isOnline() ? player.getGameClient() : null;
+        return player != null && !fighter.hasLeft() && !fighter.isDeconnected() && player.isOnline()
+                && !org.starloco.locos.module.Heros.isHeadless(player) ? player.getGameClient() : null;
     }
 
     private void newTurn(Fighter current) {

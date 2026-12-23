@@ -65,6 +65,9 @@ public final class Heros {
 
     /** Client d'un personnage sans fenetre : tout ce qui lui est envoye est perdu, sauf ce qui demande une reponse. */
     static final class SansFenetre extends GameClient {
+        /** Vrai : le heros s'en va, plus aucun deplacement automatique. Protege par le verrou de ce client. */
+        private boolean closed;
+
         SansFenetre(Player player) {
             super(new org.apache.mina.core.session.DummySession());
             attach(player);
@@ -223,6 +226,11 @@ public final class Heros {
     private static void release(Player hero) {
         Equipe team = hero.equipe;
         if (hero.getFight() != null) hero.getFight().leftFight(hero, null);
+        // Un retour sur la carte en cours se termine d'abord ; les suivants sont annules.
+        GameClient silent = hero.heroClient;
+        if (silent instanceof SansFenetre) synchronized (silent) {
+            ((SansFenetre) silent).closed = true;
+        }
         if (hero.getExchangeAction() != null) GameClient.leaveExchange(hero);
         if (hero.getParty() != null) hero.getParty().leave(hero);
         if (hero.getMount() != null) DatabaseManager.get(MountData.class).update(hero.getMount());
@@ -511,6 +519,13 @@ public final class Heros {
     }
 
     private static void join(Equipe team, Player member) {
+        GameClient silent = member.heroClient;
+        if (silent instanceof SansFenetre) synchronized (silent) {
+            if (!((SansFenetre) silent).closed) joinNow(team, member);
+        }
+    }
+
+    private static void joinNow(Equipe team, Player member) {
         Player leader = team.meneur;
         GameMap map = leader.getCurMap();
         Party party = team.party();
@@ -522,12 +537,14 @@ public final class Heros {
 
     private static void backToMap(SansFenetre client) {
         Player player = client.getPlayer();
-        if (player.heroClient != client || player.getFight() != null) return;
-        try {
-            client.parsePacket("GC1");
-            client.parsePacket("GI");
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+        synchronized (client) {
+            if (client.closed || player.heroClient != client || player.getFight() != null) return;
+            try {
+                client.parsePacket("GC1");
+                client.parsePacket("GI");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
         }
         Equipe team = player.equipe;
         if (team != null) join(team, player);
