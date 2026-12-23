@@ -120,10 +120,7 @@ public final class SortsAbrak {
         put(138, 6,
                 "101;5;-1;-1;1;0;0d0+5,101;6;-1;-1;1;0;0d0+6, 3, 0, 1, 45, 100, false, true, false, false, 0, 0, 0, 3, CeCe,-1,18; 19; 3; 1; 41, 180, false",
                 "101;5;-1;-1;1;0;0d0+5|101;5;-1;-1;0;0;0d0+5,101;6;-1;-1;0;0;0d0+6|101;6;-1;-1;1;0;0d0+6, 3, 0, 1, 45, 100, false, true, false, false, 0, 0, 0, 3, CeCeCeCe,-1,18; 19; 3; 1; 41, 180, false");
-        // Mot de Reconstitution, niveau 1
-        put(140, 1,
-                "108;401;500;-1;0;0;1d99+401|950;1;1;50;3;0;1d0+1,108;851;851;-1;0;0;1d0+851|950;1;1;50;3;0;1d0+1, 4, 0, 7, 45, 100, true, true, false, true, 0, 0, 0, 7, PaPa,-1,50; 18; 19; 3; 1; 41, 200, false",
-                "108;101;200;-1;0;0;1d100+100,108;301;-1;-1;0;0;0d0+301, 8, 0, 4, 50, 100, true, true, false, true, 0, 0, 0, 10, PaPa,-1,50; 18; 19; 3; 1; 41, 200, false");
+        // Mot de Reconstitution (140) laisse d'origine : le client afficherait 4 PA pour un cout de 8.
         // Epee Divine, niveau 1
         put(145, 1,
                 "98;5;14;-1;0;0;1d10+4|112;1;-1;-1;3;0;0d0+1,98;15;-1;-1;0;0;0d0+15|112;2;-1;-1;4;0;0d0+2, 5, 0, 0, 40, 100, false, false, false, false, 0, 0, 0, 0, XbXbXb,-1,18; 19; 3; 1; 41, 6, false",
