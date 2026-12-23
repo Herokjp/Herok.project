@@ -148,7 +148,7 @@ function vignette(genre, id, type, tier = 0) {
   }
   return cadre;
 }
-const etiquetteTier = tier => noeud('span', 'Tier ' + ROMAIN[tier], {className: 'tier tier-' + tier});
+const etiquetteTier = (tier, court) => noeud('span', (court ? '' : 'Tier ') + ROMAIN[tier], {className: 'tier tier-' + tier});
 
 function montrerFusion(f) {
   const vu = (perso ? perso.id + '-' + perso.kamas : '') + JSON.stringify(f);
@@ -193,9 +193,9 @@ function montrerChoix() {
   for (let i = 1; i <= 3; i++) {
     const la = o && i <= Math.min(o.quantite, besoin);
     $('u-c' + i).className = 'case-objet' + (la ? '' : ' manque');
-    vider($('u-c' + i), ...(la ? [vignette('objet', o.modele, o.type, o.tier), etiquetteTier(o.tier)] : []));
+    vider($('u-c' + i), ...(la ? [vignette('objet', o.modele, o.type, o.tier), etiquetteTier(o.tier, true)] : []));
   }
-  vider($('u-resultat'), ...(o ? [vignette('objet', o.modele, o.type, o.tier + 1), etiquetteTier(o.tier + 1)] : []));
+  vider($('u-resultat'), ...(o ? [vignette('objet', o.modele, o.type, o.tier + 1), etiquetteTier(o.tier + 1, true)] : []));
   ecrire('u-nom', o ? o.nom : 'Choisis un équipement dans la liste');
   const trop = !!o && !!perso && perso.kamas < o.cout;
   ecrire('u-cout', !o ? '' : `Coût : ${nombre.format(o.cout)} kamas` + (trop ? `. Tu en as ${nombre.format(perso.kamas)}.` : ''));

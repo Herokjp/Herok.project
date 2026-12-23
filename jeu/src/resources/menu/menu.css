@@ -121,21 +121,24 @@ progress::-moz-progress-bar { background: #ff6600; }
 .tier-3 { background: #ffb400; color: #2a1a00; }
 .tier-4 { background: #7a2fc0; }
 .tier-5 { background: #b8271b; }
-/* Aura d'un tier, comme dans le sac du jeu : I un filet, II un halo, III et plus des rayons qui tournent */
+/* Aura d'un tier, comme dans le sac du jeu : I le chiffre seul, II une lueur ronde, III et plus des rayons qui tournent */
 .vignette.aura { position: relative; overflow: hidden; --aura: #a8642a; --aura-clair: #e0a878; }
 .vignette.aura-2 { --aura: #1e8fff; --aura-clair: #bfe3ff; }
-.vignette.aura-3 { --aura: #ffb400; --aura-clair: #fff3b0; }
+.vignette.aura-3 { --aura: #ffa200; --aura-clair: #fff3b0; }
 .vignette.aura-4 { --aura: #b44dff; --aura-clair: #ebcbff; }
 .vignette.aura-5 { --aura: #ff3b2f; --aura-clair: #ffd9a0; }
-.vignette.aura-2, .vignette.aura-3, .vignette.aura-4, .vignette.aura-5 { background: radial-gradient(circle, var(--aura-clair), var(--aura) 80%); box-shadow: none; }
+.vignette.aura-2, .vignette.aura-3, .vignette.aura-4, .vignette.aura-5 { background: radial-gradient(circle closest-side, var(--aura) 45%, transparent) #beb998; }
 .aura > * { position: relative; }
-.aura-3::before, .aura-4::before, .aura-5::before { content: ""; position: absolute; inset: -25%; background: repeating-conic-gradient(rgba(255, 255, 255, .85) 0 14deg, transparent 20deg 34deg, rgba(255, 255, 255, .85) 40deg); -webkit-mask: radial-gradient(circle, #000 15%, transparent 62%); animation: aura 15s linear infinite; }
+.aura-3::before, .aura-4::before, .aura-5::before { content: ""; position: absolute; inset: 0; background: repeating-conic-gradient(var(--aura-clair) 0 12deg, transparent 18deg 34deg, var(--aura-clair) 40deg); -webkit-mask: radial-gradient(circle closest-side, #000 25%, transparent); animation: aura 15s linear infinite; }
 @keyframes aura { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .aura::before { animation: none !important; } }
 .e-tiers { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 5px 0; }
 .e-tier { display: inline-flex; align-items: center; gap: 4px; }
-.case-objet .tier { position: absolute; right: -1px; bottom: -1px; border-radius: 3px 0 0 0; }
-.case-objet.resultat .tier { right: -2px; left: -2px; bottom: -2px; border-radius: 0; }
+.case-objet .tier { position: absolute; left: 0; bottom: 0; padding: 0 2px; background: none; color: #e0a878; font-size: 10px; line-height: 11px; -webkit-text-stroke: 2.5px #1e1810; paint-order: stroke fill; }
+.case-objet .tier-2 { color: #bfe3ff; }
+.case-objet .tier-3 { color: #fff3b0; }
+.case-objet .tier-4 { color: #ebcbff; }
+.case-objet .tier-5 { color: #ffd9a0; }
 #u-nom { margin-top: 7px; font-size: 11px; font-weight: bold; }
 #u-cout.trop { color: #ffb08a; }
 #u-action { margin-top: 5px; }

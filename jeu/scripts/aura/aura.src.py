@@ -23,12 +23,12 @@ DOSSIER = "\x17\x0e\x1d"    # « clips/extra/ »
 
 def outils(moi):
     A = {}
-    A.teintes = [0, 0xA8642A, 0x1E8FFF, 0xFFB400, 0xB44DFF, 0xFF3B2F]
+    A.teintes = [0, 0xA8642A, 0x1E8FFF, 0xFFA200, 0xB44DFF, 0xFF3B2F]
     A.claires = [0, 0xE0A878, 0xBFE3FF, 0xFFF3B0, 0xEBCBFF, 0xFFD9A0]
     A.romains = ["", "I", "II", "III", "IV", "V"]
 
     def lueur(m, r, b, couleur, alpha):
-        m.beginGradientFill("radial", [couleur, couleur, couleur], [alpha, alpha * 0.6, 0], [0, 130, 255], {"matrixType": "box", "x": 0 - r, "y": 0 - r, "w": r * 2, "h": r * 2, "r": 0})
+        m.beginGradientFill("radial", [couleur, couleur, couleur], [alpha, alpha * 0.8, 0], [0, 130, 255], {"matrixType": "box", "x": 0 - r, "y": 0 - r, "w": r * 2, "h": r * 2, "r": 0})
         m.moveTo(0 - b, 0 - b)
         m.lineTo(r, 0 - b)
         m.lineTo(r, b)
@@ -60,21 +60,21 @@ def outils(moi):
         passe = 0
         while passe < 2:
             if passe == 0:
-                m.lineStyle(8, 0x1E1810, 85)
+                m.lineStyle(9, 0x1E1810, 100)
             else:
-                m.lineStyle(4, A.claires[tier], 100)
+                m.lineStyle(5.5, A.claires[tier], 100)
             if tier < 4:
                 i = 0
                 while i < tier:
-                    A.trait(m, 9 + i * 9, 78, 9 + i * 9, 92)
+                    A.trait(m, 9 + i * 8, 80, 9 + i * 8, 92)
                     i += 1
             else:
                 x = 9
                 if tier == 4:
-                    A.trait(m, 9, 78, 9, 92)
-                    x = 18
-                A.trait(m, x, 78, x + 6, 92)
-                A.trait(m, x + 6, 92, x + 12, 78)
+                    A.trait(m, 9, 80, 9, 92)
+                    x = 17
+                A.trait(m, x, 80, x + 6, 92)
+                A.trait(m, x + 6, 92, x + 12, 80)
             passe += 1
         m.lineStyle(undefined)
     A.chiffre = chiffre
@@ -100,19 +100,19 @@ def outils(moi):
         g._x = 50
         g._y = 50
         if tier == 2:
-            A.lueur(g, 52, 50, c, 100)
+            A.lueur(g, 50, 50, c, 100)
             return
-        A.lueur(g, 52, 50, c, 100)
+        A.lueur(g, 50, 50, c, 100)
         t = m.createEmptyMovieClip("rayons", 2)
         t._x = 50
         t._y = 50
-        A.rayons(t, 6 + tier, 50, 0.16, 0xFFFFFF, 95)
+        A.rayons(t, 6 + tier, 48, 0.14, 0xFFF3B0, 90)
         m.debut = getTimer()
 
         def tourne():
             s = (getTimer() - this.debut) / 1000
             this.rayons._rotation = s * 24
-            this.lueur._alpha = 75 + 25 * Math.sin(s * 3)
+            this.lueur._alpha = 88 + 12 * Math.sin(s * 3)
         m.onEnterFrame = tourne
     A.fond = fond
 
@@ -269,20 +269,23 @@ def habiller(ou, dedans, profondeur, tier, x, y, l, h):
     # Ligne de butin : le client coupe le bas de la case, le chiffre remonte. Fiche : l'image est grande, le chiffre reste discret.
     k = 1
     if l < 30:
-        k = 1.3
+        k = 1.15
     if l > 60:
-        k = 0.6
-    # Ligne de butin : l'objet y est dessine un peu au-dessus du milieu de la case
-    f.lueur._y = 42 if l < 30 else 50
+        k = 0.52
+    # Ligne de butin : l'objet y est dessine en haut a gauche du milieu de la case
+    f.lueur._x = 41 if l < 30 else 50
+    f.lueur._y = 39 if l < 30 else 50
+    f.rayons._x = f.lueur._x
     f.rayons._y = f.lueur._y
-    f.lueur._xscale = 84 if l < 30 else 100
+    # Fiche : rien ne la coupe, la lueur deborde de l'objet pour rester visible
+    f.lueur._xscale = 84 if l < 30 else (124 if l > 60 else 100)
     f.lueur._yscale = f.lueur._xscale
     f.rayons._xscale = f.lueur._xscale
     f.rayons._yscale = f.lueur._xscale
     m.chiffre._xscale = 100 * k
     m.chiffre._yscale = 100 * k
     m.chiffre._x = 4 * (1 - k)
-    m.chiffre._y = 97 * (1 - k) - (18 if l < 30 else 0)
+    m.chiffre._y = 97 * (1 - k) - (13 if l < 30 else 0)
 
 
 def installer(moi):
