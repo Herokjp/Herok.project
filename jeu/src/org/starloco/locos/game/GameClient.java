@@ -94,6 +94,8 @@ public class GameClient {
     private Account account;
     private Player player;
     private volatile boolean walk = false;
+    /** Alignement des zones deja envoye : chaque changement est ensuite annonce a part. */
+    private boolean prismsShown = false;
     private volatile long walkSince = 0;
     /**
      * Tenu pendant le traitement de chaque paquet de ce client. Le menu local le
@@ -4324,6 +4326,10 @@ public class GameClient {
             case 'R':
                 readyFight(packet);
                 break;
+            case 'T'://Fin des animations, en reponse a GTR
+                if (this.player.getFight() != null)
+                    this.player.getFight().onClientReady(this);
+                break;
             case 't':
                 if (this.player.getFight() != null)
                     this.player.getFight().playerPass(this.player);
@@ -5157,7 +5163,10 @@ public class GameClient {
             this.player.getCurMap().sendAnimStates(this.player);
 
             AuctionManager.getInstance().onPlayerLoadMap(player);
-            World.world.showPrismes(this.player);
+            if (!this.prismsShown) {
+                World.world.showPrismes(this.player);
+                this.prismsShown = true;
+            }
             this.player.refreshCraftSecure(false);
             this.player.afterFight = false;
         } catch (Exception e) {
