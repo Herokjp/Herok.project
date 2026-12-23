@@ -44,7 +44,7 @@ public final class CoffrePartage extends Trunk {
     public static String open(Player player) {
         if (player.getFight() != null) return "Impossible d'ouvrir le coffre partagé en combat.";
         if (player.isInPrison() || player.isGhost() || player.isDead() != 0) return "Impossible d'ouvrir le coffre partagé maintenant.";
-        if (player.getExchangeAction() != null || player.isAway() || player.getDoAction()) return "Ferme d'abord la fenêtre ouverte.";
+        if (player.getExchangeAction() != null || player.isAway() || player.getDoAction()) return "Attends que ton personnage s'arrête ou ferme la fenêtre ouverte, puis recommence.";
         CoffrePartage chest = get();
         if (chest == null) return "Le coffre partagé n'est pas installé : lance le script SQL 01_module_coffre.sql.";
         player.setExchangeAction(new ExchangeAction<>(ExchangeAction.IN_TRUNK, chest));
