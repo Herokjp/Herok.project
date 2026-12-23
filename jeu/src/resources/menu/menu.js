@@ -236,9 +236,10 @@ async function montrerHeros() {
       return li;
     }
     const li = ligne(p.nom, `Niveau ${p.niveau}` + (p.passe ? ', passe ses tours' : ''), 'Jouer', faire('jouer', p.nom));
-    for (const [texte, action] of [[p.passe ? 'Rejouer ses tours' : 'Passer ses tours', 'passer'], ['Déconnecter', 'deconnecter']]) {
-      const b = noeud('button', texte, {type: 'button', className: 'second'});
-      b.setAttribute('aria-label', `${texte} : ${p.nom}`);
+    for (const [texte, action] of [[p.passe ? 'Rejouer' : 'Passer', 'passer'], ['Retirer', 'deconnecter']]) {
+      const aide = action === 'passer' ? (p.passe ? 'Jouer de nouveau ses tours en combat' : 'Passer ses tours en combat') : 'Déconnecter ce personnage';
+      const b = noeud('button', texte, {type: 'button', className: 'second', title: aide});
+      b.setAttribute('aria-label', `${aide} : ${p.nom}`);
       b.addEventListener('click', () => faire(action, p.nom)(b));
       li.append(b);
     }
