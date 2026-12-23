@@ -44,7 +44,7 @@ main { padding-top: 16px; }
 .barre { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .barre .grand { grid-column: 1 / -1; }
 .barre .moyen { grid-column: span 2; }
-.don { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; margin-top: 12px; padding: 12px; background: var(--bloc); border-radius: 10px; }
+.don { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin-top: 12px; padding: 12px; background: var(--bloc); border-radius: 10px; }
 .don > label:first-child { width: 7.5rem; }
 .raccourcis { display: flex; flex-wrap: wrap; gap: 6px; }
 .raccourcis button { min-width: 52px; padding-inline: 14px; }
@@ -58,7 +58,7 @@ main { padding-top: 16px; }
 .liste.haute { max-height: 26rem; overflow-y: auto; padding-right: 8px; border-block: 1px solid var(--trait); }
 
 .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 12px; }
-.grille form, .ligne { display: flex; align-items: end; gap: 10px; }
+.grille form, .ligne { display: flex; align-items: flex-end; gap: 10px; }
 .grille form label, .ligne label { flex: 1; }
 .ligne { flex-wrap: wrap; margin-top: 10px; }
 .ligne label { min-width: 7rem; }
@@ -78,3 +78,47 @@ progress::-moz-progress-bar { background: var(--ambre); }
   nav { padding-inline: 4px; }
   nav button { font-size: .93rem; padding-inline: 3px; }
 }
+
+.perso { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 8px; }
+.perso label { grid-column: 1 / -1; }
+.acces { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.acces button { flex: 1 1 auto; }
+#h-coffre { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.05rem; background: linear-gradient(var(--ambre-vif), #d1842f); }
+#h-coffre svg { width: 24px; height: 24px; fill: currentColor; }
+
+/* Panneau dans la fenetre du jeu : plus serre, encadre */
+.jeu { font-size: 14px; scrollbar-color: #6b5d4f var(--creux); }
+.jeu body { font-size: 14px; line-height: 1.35; padding-bottom: 4rem; }
+.jeu::before { content: ""; position: fixed; inset: 0; z-index: 9; pointer-events: none; border: 2px solid #8a6231; box-shadow: inset 0 0 0 1px #15120f; }
+.jeu header, .jeu nav, .jeu main { padding-inline: 14px; }
+.jeu header { padding-top: 12px; background: linear-gradient(#33291f, var(--fond)); }
+.jeu .perso label { display: none; }
+.jeu .perso select { font-size: 1rem; }
+.jeu input:not([type=checkbox]), .jeu select, .jeu button { min-height: 34px; padding-block: 4px; border-radius: 6px; }
+.jeu input[type=checkbox] { width: 18px; height: 18px; }
+.jeu .case { min-height: 34px; font-size: .95rem; }
+.jeu button { padding-inline: 12px; }
+.jeu #fermer { width: 34px; padding: 0; }
+.jeu .acces { margin-top: 10px; }
+.jeu .acces button { min-height: 40px; }
+.jeu dl { gap: 4px 16px; margin-top: 8px; }
+.jeu dl { flex-wrap: nowrap; justify-content: space-between; }
+.jeu dt { font-size: .78rem; }
+.jeu dd { font-size: .92rem; }
+.jeu dl .large { min-width: 0; }
+.jeu dl .large dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jeu nav { margin-top: 10px; padding-inline: 4px; }
+.jeu nav button { min-height: 38px; padding: 6px 2px; font-size: .9rem; border-radius: 0; }
+.jeu main { padding-top: 12px; }
+.jeu h2 { margin: 1.3rem 0 .4rem; padding-top: .8rem; font-size: 1rem; }
+.jeu .liste li { gap: 8px; padding: 6px 0; }
+.jeu .liste.haute { max-height: none; border-block: 0; padding-right: 0; }
+.jeu .don { padding: 9px; margin-top: 9px; gap: 8px 10px; }
+.jeu .don > label:first-child { width: 5.5rem; }
+.jeu .raccourcis button { min-width: 40px; padding-inline: 10px; }
+.jeu .grille { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.jeu .taux { grid-template-columns: repeat(3, 1fr); }
+.jeu #message { bottom: 10px; padding: 10px 12px; }
+.jeu::-webkit-scrollbar, .jeu ::-webkit-scrollbar { width: 10px; }
+.jeu::-webkit-scrollbar-track { background: var(--creux); }
+.jeu::-webkit-scrollbar-thumb, .jeu ::-webkit-scrollbar-thumb { background: #6b5d4f; border-radius: 5px; }

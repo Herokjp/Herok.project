@@ -15,6 +15,7 @@
   <div class="perso">
     <label for="perso">Personnage</label>
     <select id="perso" disabled><option>Chargement…</option></select>
+    <button type="button" id="fermer" class="second" aria-label="Fermer le menu" title="Fermer (Échap)" hidden>✕</button>
   </div>
   <dl id="resume" hidden>
     <div><dt>Vie</dt><dd id="r-vie"></dd></div>
@@ -24,6 +25,10 @@
     <div class="large"><dt>Lieu</dt><dd id="r-lieu"></dd></div>
   </dl>
   <p id="avis" class="avis" role="status" hidden></p>
+  <div class="acces">
+    <button type="button" id="h-coffre" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11V9a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2zM3 13h6v3h6v-3h6v7H3zM11 11h2v3h-2z"/></svg>Ouvrir le coffre partagé</button>
+    <button type="button" id="a-stop" class="second" hidden>Arrêter l'autopilote</button>
+  </div>
 </header>
 
 <nav role="tablist" aria-label="Rubriques">
@@ -31,7 +36,7 @@
   <button role="tab" id="t-perso" aria-controls="p-perso" aria-selected="false" tabindex="-1">Personnage</button>
   <button role="tab" id="t-tp" aria-controls="p-tp" aria-selected="false" tabindex="-1">Téléportation</button>
   <button role="tab" id="t-auto" aria-controls="p-auto" aria-selected="false" tabindex="-1">Autopilote</button>
-  <button role="tab" id="t-heros" aria-controls="p-heros" aria-selected="false" tabindex="-1">Coffre et héros</button>
+  <button role="tab" id="t-heros" aria-controls="p-heros" aria-selected="false" tabindex="-1" hidden>Héros</button>
   <button role="tab" id="t-serveur" aria-controls="p-serveur" aria-selected="false" tabindex="-1">Serveur</button>
 </nav>
 
@@ -127,7 +132,6 @@
 <section role="tabpanel" id="p-auto" aria-labelledby="t-auto" hidden>
   <p class="discret">Ton personnage y va à pied, carte par carte. Un clic en jeu, un combat ou une fenêtre ouverte l'arrête.</p>
   <p id="a-etat" role="status"></p>
-  <div class="boutons"><button type="button" id="a-stop" class="second">Arrêter l'autopilote</button></div>
   <h2>Vers une position</h2>
   <form id="f-auto" class="ligne">
     <label>X <input id="a-x" type="number" min="-500" max="500" required></label>
@@ -144,7 +148,6 @@
 
 <section role="tabpanel" id="p-heros" aria-labelledby="t-heros" hidden>
   <p class="discret">Joue plusieurs de tes personnages dans une seule fenêtre du jeu : ils te suivent, entrent dans tes combats, et la fenêtre passe à chacun quand vient son tour.</p>
-  <div class="boutons"><button type="button" id="h-coffre">Ouvrir le coffre partagé dans le jeu</button></div>
   <h2>Dans cette fenêtre</h2>
   <ul id="h-equipe" class="liste"></ul>
   <h2>Peuvent venir</h2>

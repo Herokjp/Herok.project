@@ -512,10 +512,16 @@ final class MenuActions {
         if (body.hasNonNull("lieu")) {
             MenuCatalog.Place place = catalog.places.get(body.get("lieu").asText());
             if (place == null) throw new MenuException(400, "Ce lieu n'existe pas.");
-            return with(body, player -> Autopilote.aller(player, place.map(), place.name()));
+            return with(body, player -> said(player, Autopilote.aller(player, place.map(), place.name())));
         }
         int x = number(body, "x", -500, 500, "X"), y = number(body, "y", -500, 500, "Y");
-        return with(body, player -> Autopilote.aller(player, x, y));
+        return with(body, player -> said(player, Autopilote.aller(player, x, y)));
+    }
+
+    /** Aussi dans la discussion : le panneau en jeu se ferme au depart. */
+    private static String said(Player player, String text) {
+        player.sendMessage(text);
+        return text;
     }
 
     /** Laisse finir le deplacement en cours (une traversee de carte dure quelques secondes). */

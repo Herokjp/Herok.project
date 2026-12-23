@@ -68,7 +68,7 @@ public final class CommandesHeros {
                 if (members.stream().noneMatch(member -> member.getId() == known.id))
                     others.add(Map.of("nom", known.name, "niveau", known.level));
         }
-        return Map.of("heros", Modules.HEROS, "equipe", team, "autres", others, "coffre", Modules.COFFRE && player != null);
+        return Map.of("heros", Modules.HEROS, "equipe", team, "autres", others, "coffre", Modules.COFFRE);
     }
 
     /** {refus, reponse} : l'un des deux est null. */

@@ -49,7 +49,10 @@ async function appel(chemin, corps) {
 async function agir(chemin, corps, bouton) {
   if (bouton) bouton.disabled = true;
   try {
-    message((await appel(chemin, corps)).message);
+    const texte = (await appel(chemin, corps)).message;
+    message(texte);
+    // Dans la fenetre du jeu, laisser voir le coffre qui s'ouvre ou le personnage qui part.
+    if (corps.action === 'coffre' || (chemin === '/api/autopilote' && texte.startsWith('Autopilote vers '))) fermerMenu();
     return true;
   } catch (e) {
     message(e.message, true);
@@ -65,8 +68,28 @@ function surPerso(chemin, corps, bouton) {
   return agir(chemin, {perso: perso.id, ...corps}, bouton);
 }
 
-/* Etat du serveur et du personnage */
-async function actualiser() {
+/* Dans la fenetre du jeu : preloader.js ouvre /?jeu=1 dans un panneau, appelle menuOuvert et menuFerme, et le ferme quand l'adresse finit par #fermer */
+const enJeu = new URLSearchParams(location.search).has('jeu');
+let ouvert = true, titreVu = '', titreJeu = '';
+document.documentElement.classList.toggle('jeu', enJeu);
+$('fermer').hidden = !enJeu;
+function fermerMenu() {
+  if (!enJeu) return;
+  location.hash = 'fermer';
+  history.replaceState(null, '', '/?jeu=1');
+}
+$('fermer').addEventListener('click', fermerMenu);
+window.menuFerme = () => { ouvert = false; };
+window.menuOuvert = titre => {
+  ouvert = true;
+  $('message').hidden = true;
+  titreJeu = titre;
+  Promise.resolve(enCours).then(actualiser);
+};
+
+let enCours = null;
+const actualiser = () => (enCours ??= lireEtat().finally(() => { enCours = null; }));
+async function lireEtat() {
   try {
     if (!catalogue) preparer(await appel('/api/catalogue'));
     etat = await appel('/api/etat');
@@ -84,6 +107,11 @@ async function actualiser() {
       : [noeud('option', 'Aucun personnage connecté', {value: ''})]));
     if (etat.persos.some(p => p.id === ancien)) choix.value = ancien;
     choix.disabled = !etat.persos.length;
+  }
+  // Plusieurs jeux ouverts : prendre le personnage nomme dans le titre de cette fenetre.
+  if (titreJeu !== titreVu) {
+    const ici = etat.persos.find(p => titreJeu.split(/[^\p{L}\p{N}-]+/u)[0] === p.nom);
+    if (ici) { choix.value = ici.id; titreVu = titreJeu; }
   }
   montrerPerso();
   montrerTaux();
@@ -109,6 +137,7 @@ function avis(texte) {
 function montrerPerso() {
   perso = etat.persos.find(p => p.id === Number($('perso').value)) || null;
   ecrire('a-etat', perso?.auto || '');
+  $('a-stop').hidden = !perso?.auto;
   $('resume').hidden = !perso;
   if (!perso) {
     avis('Connecte-toi au jeu avec un personnage : il apparaîtra ici tout seul.');
@@ -181,7 +210,7 @@ function preparer(donnees) {
 
 /* Heros et coffre partage */
 async function montrerHeros() {
-  if ($('p-heros').hidden) return;
+  if ($('p-heros').hidden && $('h-equipe').dataset.vu) return; // une premiere lecture dit si le coffre et les heros existent
   let h;
   try {
     h = await appel('/api/heros?perso=' + (perso ? perso.id : 0));
@@ -210,7 +239,7 @@ async function montrerHeros() {
   }));
   vider($('h-autres'), ...h.autres.map(p => ligne(p.nom, `Niveau ${p.niveau}`, 'Connecter', faire('connecter', p.nom))));
   $('h-vide').hidden = h.autres.length > 0;
-  if (!h.heros) for (const e of document.querySelectorAll('#p-heros > :not(.boutons)')) e.hidden = true;
+  $('t-heros').hidden = !h.heros;
   $('h-coffre').hidden = !h.coffre;
 }
 
@@ -351,5 +380,5 @@ onglets.forEach((o, i) => {
 });
 
 actualiser();
-setInterval(() => { if (!document.hidden) actualiser(); }, 3000);
+setInterval(() => { if (ouvert && !document.hidden) actualiser(); }, 3000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) actualiser(); });
