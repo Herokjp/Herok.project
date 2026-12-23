@@ -24,7 +24,6 @@ DOSSIER = "\x17\x0e\x1d"    # « clips/extra/ »
 def outils(moi):
     A = {}
     A.teintes = [0, 0xA8642A, 0x1E8FFF, 0xFFA200, 0xB44DFF, 0xFF3B2F]
-    A.chiffres = [0, 0xFF8A2B, 0x1E9BFF, 0xFFC400, 0xC04DFF, 0xFF2E2E]
     A.claires = [0, 0xE0A878, 0xBFE3FF, 0xFFF3B0, 0xEBCBFF, 0xFFD9A0]
     A.romains = ["", "I", "II", "III", "IV", "V"]
 
@@ -63,11 +62,11 @@ def outils(moi):
 
     # Chiffre romain, coin bas gauche en 0,0 : barres droites, contour presque noir arrondi (creux entre les barres : pas d'effet de case), puis couleur vive
     def chiffre(m, tier):
-        c = A.chiffres[tier]
+        c = A.claires[tier]
         n = tier if tier < 4 else 5 - tier
         i = 0
         while i < n:
-            m.lineStyle(3.6, 0x0C0A08, 100)
+            m.lineStyle(3, 0x0C0A08, 100)
             m.moveTo(1.8 + i * 3.5, -6)
             m.lineTo(1.8 + i * 3.5, -2)
             m.lineStyle(undefined)
@@ -78,7 +77,7 @@ def outils(moi):
             A.vet(m, x, 2.4, c)
         i = 0
         while i < n:
-            A.pave(m, 0.6 + i * 3.5, -7, 2.4, 6, c)
+            A.pave(m, 0.9 + i * 3.5, -7, 1.8, 6, c)
             i += 1
 
     def vet(m, x, epaisseur, couleur):
@@ -216,7 +215,9 @@ def habiller(ou, profondeur, tier, x, y, l, h):
         if tier > 0:
             if profondeur < 100:
                 f = ou.createEmptyMovieClip("_mcAuraFond", 15)
-                f.beginFill(_global.auraTiers.chiffres[tier], [0, 14, 34, 48, 48, 48][tier])
+                c = _global.auraTiers.teintes[tier]
+                # Degrade : presque rien en haut, la couleur en bas
+                f.beginGradientFill("linear", [c, c], [6 if tier == 2 else 16, 72 if tier == 2 else 90], [30, 255], {"matrixType": "box", "x": 0, "y": 0, "w": 100, "h": 100, "r": Math.PI / 2})
                 f.moveTo(0, 0)
                 f.lineTo(100, 0)
                 f.lineTo(100, 100)

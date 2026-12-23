@@ -4,7 +4,7 @@ CE QUI SE VOIT (sac, équipement porté, fiche d'objet, coffre, banque, échange
   Un petit chiffre romain en bas à gauche de l'objet, sans cadre ni lueur :
   Tier I bronze, Tier II bleu, Tier III or
   (IV violet et V rouge sont prêts, inutilisés tant que le jeu s'arrête au tier III)
-  Un objet sans marque n'est pas un équipement à tiers. Un équipement ordinaire EST un Tier I.
+  Un équipement ordinaire EST un Tier I : il n'est pas marqué, pour que les II et III ressortent.
 Butin : les tiers II et III passent en tête de la ligne ; au survol, le nom dit « (Tier III) ».
 Tier III gagné ou fusionné : grand « TIER III ! » doré pendant 4,5 s (les clics passent au travers), rayons autour du personnage, message orange.
 
@@ -15,7 +15,7 @@ INSTALLER
 
 RÉGLAGES (game.config.properties, puis redémarrer)
   system.server.game.module.aura false         tout couper : les 4 fichiers sont retirés
-  system.server.game.module.aura.tier1 false   ne plus marquer les Tier I
+  system.server.game.module.aura.tier1 true    marquer aussi les Tier I (petit chiffre)
 RETOUR ARRIÈRE : mettre « aura false », démarrer une fois, puis remettre l'ancien jar.
 
 LIMITES
