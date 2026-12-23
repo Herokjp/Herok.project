@@ -121,7 +121,7 @@ final class MenuActions {
                 "niveauMax", World.world.getExperiences().players.maxLevel(),
                 "metierMax", World.world.getExperiences().jobs.maxLevel(),
                 "quantiteMax", MAX_QUANTITY, "tauxMax", MAX_RATE,
-                "modules", Map.of("forge", Modules.FORGEMAGIE && Modules.FMFENETRE, "apparat", Modules.APPARAT));
+                "modules", Map.of("forge", Modules.FORGEMAGIE && Modules.FMFENETRE, "apparat", Modules.APPARAT, "tiers", Modules.TIERS));
     }
 
     private Map<String, Object> state() {
