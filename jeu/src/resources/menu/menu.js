@@ -24,8 +24,7 @@ function message(texte, erreur = false) {
   clearTimeout(minuterie);
   m.className = erreur ? 'erreur' : '';
   m.textContent = texte;
-  m.hidden = false;
-  minuterie = setTimeout(() => { m.hidden = true; }, erreur ? 9000 : 5000);
+  minuterie = setTimeout(() => { m.textContent = ''; }, erreur ? 9000 : 5000);
 }
 
 async function appel(chemin, corps) {
@@ -82,7 +81,7 @@ $('fermer').addEventListener('click', fermerMenu);
 window.menuFerme = () => { ouvert = false; };
 window.menuOuvert = titre => {
   ouvert = true;
-  $('message').hidden = true;
+  $('message').textContent = '';
   titreJeu = titre;
   Promise.resolve(enCours).then(actualiser);
 };
@@ -155,6 +154,7 @@ function montrerPerso() {
   avis(perso.occupe && `${perso.nom} ${perso.occupe}`);
   ecrire('r-kamas', nombre.format(perso.kamas));
   ecrire('r-energie', nombre.format(perso.energie));
+  $('b-energie').value = perso.energie;
   ecrire('r-lieu', `${perso.zone} [${perso.x},${perso.y}]`);
   ecrire('p-capital', `(${nombre.format(perso.capital)} en réserve)`);
   ecrire('p-sorts', `(${nombre.format(perso.pointsSorts)} en réserve)`);
@@ -165,6 +165,8 @@ function montrerPerso() {
   if (perso.vie === undefined) return;
   ecrire('r-vie', `${nombre.format(perso.vie)} / ${nombre.format(perso.vieMax)}`);
   ecrire('r-pods', `${nombre.format(perso.pods)} / ${nombre.format(perso.podsMax)}`);
+  $('b-pods').max = Math.max(1, perso.podsMax);
+  $('b-pods').value = perso.pods;
   const vu = perso.id + JSON.stringify(perso.metiers);
   if ($('p-metiers').dataset.vu !== vu) {
     $('p-metiers').dataset.vu = vu;
