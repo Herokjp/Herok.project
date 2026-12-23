@@ -158,6 +158,8 @@ final class MenuActions {
         Map<String, Object> info = new LinkedHashMap<>();
         info.put("id", player.getId());
         info.put("nom", player.getName());
+        // La fenetre peut passer d'un heros a l'autre : la page suit l'equipe
+        info.put("equipe", Modules.HEROS ? org.starloco.locos.module.Heros.members(player).stream().map(Player::getName).toList() : List.of());
         if (Modules.ANIMATIONS) {
             info.put("sansSorts", Animations.off(player.getId(), false));
             info.put("sansMorts", Animations.off(player.getId(), true));

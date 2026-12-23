@@ -100,20 +100,22 @@ async function lireEtat() {
     avis(e.message);
     return;
   }
-  const choix = $('perso'), ancien = Number(choix.value);
+  const choix = $('perso'), ancien = Number(choix.value), avant = perso?.nom;
   const ids = etat.persos.map(p => p.id + p.nom + p.niveau).join();
   if (choix.dataset.ids !== ids) {
     choix.dataset.ids = ids;
     vider(choix, ...(etat.persos.length
       ? etat.persos.map(p => noeud('option', `${p.nom}, ${p.classe} niveau ${p.niveau}`, {value: p.id}))
       : [noeud('option', 'Aucun personnage connecté', {value: ''})]));
-    if (etat.persos.some(p => p.id === ancien)) choix.value = ancien;
+    // Apres « Jouer », la fenetre est a un autre heros : prendre celui de la meme equipe.
+    const suite = etat.persos.find(p => p.id === ancien) || etat.persos.find(p => p.equipe.includes(avant));
+    if (suite) choix.value = suite.id;
     choix.disabled = !etat.persos.length;
     document.body.classList.toggle('seul', etat.persos.length < 2);
   }
   // Plusieurs jeux ouverts : prendre le personnage nomme dans le titre de cette fenetre.
   if (titreJeu !== titreVu) {
-    const ici = etat.persos.find(p => titreJeu.split(/[^\p{L}\p{N}-]+/u)[0] === p.nom);
+    const nom = titreJeu.split(/[^\p{L}\p{N}-]+/u)[0], ici = etat.persos.find(p => p.nom === nom) || etat.persos.find(p => p.equipe.includes(nom));
     if (ici) { choix.value = ici.id; titreVu = titreJeu; }
   }
   montrerPerso();

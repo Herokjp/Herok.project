@@ -606,7 +606,7 @@ public final class Heros {
         else release(player);
     }
 
-    static List<Player> members(Player player) {
+    public static List<Player> members(Player player) {
         return player.equipe == null ? new ArrayList<>(List.of(player)) : player.equipe.membres;
     }
     // endregion
