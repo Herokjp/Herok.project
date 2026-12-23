@@ -275,7 +275,7 @@ public final class MenuCatalog {
         return name.trim().replaceAll("\\s+", " ");
     }
 
-    static String normalize(String text) {
+    public static String normalize(String text) {
         return Normalizer.normalize(text.toLowerCase(Locale.FRENCH).replace("œ", "oe").replace("æ", "ae"), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}+", "").replaceAll("[^a-z0-9]+", " ").trim();
     }

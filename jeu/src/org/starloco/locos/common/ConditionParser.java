@@ -580,6 +580,9 @@ public class ConditionParser {
         if(item.getTxtStat().get(Constant.STATS_MIMIBIOTE) != null || newItem.getTxtStat().get(Constant.STATS_MIMIBIOTE) != null)
             return false;
 
+        if (org.starloco.locos.module.Tiers.of(item) != org.starloco.locos.module.Tiers.of(newItem))
+            return false;
+
         switch (item.getTemplate().getId()) {
             case 10275:
                 if (item.getTemplate().getId() == newItem.getTemplate().getId())

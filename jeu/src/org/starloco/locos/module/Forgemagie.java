@@ -61,7 +61,12 @@ public final class Forgemagie {
         return result;
     }
 
+    /** Maximums de l'objet, bonus de son tier compris (module Tiers). */
     private static Map<Integer, Integer> nativeMax(GameObject object) {
+        return Tiers.maximums(object, naturalMax(object));
+    }
+
+    static Map<Integer, Integer> naturalMax(GameObject object) {
         Map<Integer, Integer> result = new HashMap<>();
         for (int[] line : templateLines(object)) if (line[2] > 0) result.merge(norm(line[0]), line[2], Integer::sum);
         return result;

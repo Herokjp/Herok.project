@@ -34,6 +34,8 @@
 
 <nav role="tablist" aria-label="Rubriques">
   <button role="tab" id="t-objets" aria-controls="p-objets" aria-selected="true">Objets</button>
+  <button role="tab" id="t-fusion" aria-controls="p-fusion" aria-selected="false" tabindex="-1" hidden>Fusion</button>
+  <button role="tab" id="t-butin" aria-controls="p-butin" aria-selected="false" tabindex="-1" hidden>Butin</button>
   <button role="tab" id="t-perso" aria-controls="p-perso" aria-selected="false" tabindex="-1">Personnage</button>
   <button role="tab" id="t-tp" aria-controls="p-tp" aria-selected="false" tabindex="-1">Téléportation</button>
   <button role="tab" id="t-auto" aria-controls="p-auto" aria-selected="false" tabindex="-1">Autopilote</button>
@@ -62,6 +64,38 @@
   <p id="o-total" class="discret" role="status"></p>
   <ul id="o-liste" class="liste"></ul>
   <button id="o-plus" type="button" class="second" hidden>Afficher la suite</button>
+</section>
+
+<section role="tabpanel" id="p-fusion" aria-labelledby="t-fusion" hidden>
+  <div class="fusion">
+    <div class="cases">
+      <span id="u-c1" class="case-objet"></span><span id="u-c2" class="case-objet"></span><span id="u-c3" class="case-objet"></span>
+      <svg class="fleche" viewBox="0 0 24 16" aria-hidden="true"><path d="M1 5h12V1l10 7-10 7v-4H1z"/></svg>
+      <span id="u-resultat" class="case-objet resultat"></span>
+    </div>
+    <p id="u-nom"></p>
+    <p id="u-cout"></p>
+    <div id="u-action"><button type="button" id="u-fusionner" disabled>Fusionner</button></div>
+    <div id="u-accord" role="alertdialog" aria-labelledby="u-alerte" hidden>
+      <p id="u-alerte">Un des trois objets porte des runes ou un exo. Le meilleur garde les siens. Ceux des deux autres seront perdus.</p>
+      <button type="button" id="u-oui">Fusionner quand même</button> <button type="button" id="u-non" class="second">Annuler</button>
+    </div>
+  </div>
+  <p id="u-info"></p>
+  <h2 id="u-t-possible">Fusions possibles</h2>
+  <ul id="u-possible" class="liste"></ul>
+  <h2 id="u-t-presque">Plus qu'un exemplaire à trouver</h2>
+  <ul id="u-presque" class="liste"></ul>
+</section>
+
+<section role="tabpanel" id="p-butin" aria-labelledby="t-butin" hidden>
+  <p>Chaque monstre a sa liste d'équipements. Un équipement peut tomber en Tier I, II ou III.</p>
+  <h2>Que lâche ce monstre ?</h2>
+  <form id="f-butin" class="ligne"><label class="grand">Nom du monstre <input id="b-monstre" type="search" maxlength="60" required autocomplete="off" placeholder="bouftou, tofu, sanglier…"></label><button>Chercher</button></form>
+  <ul id="b-butin" class="liste" aria-live="polite"></ul>
+  <h2>Où trouver cet objet ?</h2>
+  <form id="f-ou" class="ligne"><label class="grand">Nom de l'objet <input id="b-objet" type="search" maxlength="60" required autocomplete="off" placeholder="coiffe du bouftou…"></label><button>Chercher</button></form>
+  <ul id="b-ou" class="liste" aria-live="polite"></ul>
 </section>
 
 <section role="tabpanel" id="p-perso" aria-labelledby="t-perso" hidden>

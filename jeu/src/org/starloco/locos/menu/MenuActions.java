@@ -48,10 +48,10 @@ import java.util.function.Supplier;
  * qu'un paquet envoye par ce personnage.
  */
 final class MenuActions {
-    static final Set<String> READS = Set.of("/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros", "/api/forge", "/api/apparats");
+    static final Set<String> READS = Set.of("/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros", "/api/forge", "/api/apparats", "/api/fusions", "/api/butin", "/api/ou");
     static final Set<String> ACTIONS = Set.of("/api/objet", "/api/xp", "/api/niveau", "/api/kamas", "/api/caracteristiques",
             "/api/points-sorts", "/api/vie", "/api/energie", "/api/sort", "/api/sorts-max", "/api/metier", "/api/metier-oublier",
-            "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver", "/api/autopilote", "/api/heros-action", "/api/animations", "/api/forge-rune", "/api/apparat", "/api/apparat-retirer");
+            "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver", "/api/autopilote", "/api/heros-action", "/api/animations", "/api/forge-rune", "/api/apparat", "/api/apparat-retirer", "/api/fusion");
 
     private static final long MAX_KAMAS = 1_000_000_000L; // meme plafond que la commande admin KAMAS
     private static final int MAX_QUANTITY = 10_000, MAX_STACK = 1_000_000, MAX_SINGLE = 10, MAX_LINES = 3_000;
@@ -93,6 +93,13 @@ final class MenuActions {
                 return locked(queryInt(query, "perso", 0, 1, Integer.MAX_VALUE), FenetreForge::etat);
             case "/api/apparats":
                 return locked(queryInt(query, "perso", 0, 1, Integer.MAX_VALUE), Apparat::etat);
+            case "/api/butin":
+                return Map.of("lignes", org.starloco.locos.module.ButinTiers.loot(query.getOrDefault("q", "")).stream().map(line -> line.replaceAll("<[^>]+>", "")).toList());
+            case "/api/ou":
+                return Map.of("lignes", org.starloco.locos.module.ButinTiers.where(query.getOrDefault("q", "")).stream().map(line -> line.replaceAll("<[^>]+>", "")).toList());
+            case "/api/fusions":
+                return org.starloco.locos.module.Tiers.menu(connected().stream()
+                        .filter(player -> player.getId() == queryInt(query, "perso", 0, 0, Integer.MAX_VALUE)).findFirst().orElse(null));
             default:
                 throw new MenuException(404, "Action inconnue.");
         }
@@ -114,7 +121,7 @@ final class MenuActions {
                 "niveauMax", World.world.getExperiences().players.maxLevel(),
                 "metierMax", World.world.getExperiences().jobs.maxLevel(),
                 "quantiteMax", MAX_QUANTITY, "tauxMax", MAX_RATE,
-                "modules", Map.of("forge", Modules.FORGEMAGIE && Modules.FMFENETRE, "apparat", Modules.APPARAT));
+                "modules", Map.of("forge", Modules.FORGEMAGIE && Modules.FMFENETRE, "apparat", Modules.APPARAT, "tiers", Modules.TIERS));
     }
 
     private Map<String, Object> state() {
@@ -341,6 +348,15 @@ final class MenuActions {
             case "/api/apparat-retirer": {
                 String slot = text(body, "case");
                 return with(body, player -> Apparat.retirer(player, slot));
+            }
+            case "/api/fusion": {
+                int template = number(body, "modele", 1, Integer.MAX_VALUE, "L'objet"), tier = number(body, "tier", 1, 5, "Le tier");
+                String confirmation = body.path("confirmation").asText();
+                return with(body, player -> {
+                    String[] answer = org.starloco.locos.module.Tiers.menuFusion(player, template, tier, confirmation);
+                    if (answer[0] != null) throw new MenuException(answer[0]);
+                    return answer[1];
+                });
             }
             default:
                 throw new MenuException(404, "Action inconnue.");

@@ -31,7 +31,9 @@ public class CommandPlayer {
                     || org.starloco.locos.module.Animations.handle(player, msg)
                     || org.starloco.locos.module.Apparat.commande(player, msg)
                     || org.starloco.locos.module.Classeur.commande(player, msg)
-                    || org.starloco.locos.module.CommandesHeros.handle(player, msg)) {
+                    || org.starloco.locos.module.CommandesHeros.handle(player, msg)
+                    || org.starloco.locos.module.Tiers.handle(player, msg)
+                    || org.starloco.locos.module.ButinTiers.handle(player, msg)) {
                 return true;
             } else if (org.starloco.locos.module.Modules.AUTOPILOTE && msg.split(" ")[0].equalsIgnoreCase(".auto")) {
                 org.starloco.locos.module.Autopilote.commande(player, msg.substring(5));
