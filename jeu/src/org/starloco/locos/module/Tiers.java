@@ -169,9 +169,14 @@ public final class Tiers {
         return RARITY[i] + (RARITY[i + 1] - RARITY[i]) * (at - i);
     }
 
+    /** Effet adouci de la prospection : 100 -> x1, 300 -> x1,5, 500 -> x2. */
+    public static double prospecting(double prospection) {
+        return 1 + Math.max(0, prospection - 100) / 400;
+    }
+
     /** Chance, en %, que ce monstre lache l'equipement de ce niveau quand c'est lui qui est tire dans sa liste. */
-    public static double chance(Monster monster, int itemLevel) {
-        return Math.min(100, CHANCE * rarity(itemLevel)
+    public static double chance(Monster monster, int itemLevel, double prospecting) {
+        return Math.min(100, CHANCE * rarity(itemLevel) * prospecting
                 * (monster.isBoss() ? BOSS : monster.isArchMonster() || Archimonstres.managed(monster) ? ARCHI : 1));
     }
 
@@ -194,13 +199,16 @@ public final class Tiers {
      * Un tirage par monstre battu. L'objet gagne rejoint le butin du combat, que le premier gagnant ramasse (action -2) ;
      * son tier est tire a la remise, comme pour tout equipement lache.
      */
-    public static void addDrops(Collection<Fighter> losers, Collection<World.Drop> drops) {
+    public static void addDrops(Collection<Fighter> losers, Collection<World.Drop> drops, Collection<Fighter> winners, double stars) {
         if (!Modules.TIERS) return;
+        // Un seul tirage pour toute l'equipe : c'est sa prospection moyenne qui compte, et les etoiles du groupe.
+        double factor = stars * prospecting(winners.stream().filter(fighter -> fighter.getPlayer() != null && !fighter.isInvocation())
+                .mapToInt(fighter -> Fighter.prospection(fighter.getTotalStats())).average().orElse(100));
         for (Fighter fighter : losers) {
             if (fighter.isInvocation() || fighter.getMob() == null) continue;
             Monster monster = fighter.getMob().getTemplate();
             ObjectTemplate template = ButinTiers.pick(monster, fighter.getLvl());
-            if (template != null && ThreadLocalRandom.current().nextDouble(100) < chance(monster, template.getLevel())) drops.add(World.Drop.sure(template.getId()));
+            if (template != null && ThreadLocalRandom.current().nextDouble(100) < chance(monster, template.getLevel(), factor)) drops.add(World.Drop.sure(template.getId()));
         }
     }
 

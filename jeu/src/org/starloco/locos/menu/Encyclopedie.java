@@ -369,7 +369,7 @@ public final class Encyclopedie {
                     World.Drop copie = drop.copy(grade.getKey());
                     if (copie != null) base += copie.getLocalPercent();
                 }
-                double equipement = condition.isEmpty() && Modules.TIERS ? Tiers.chance(monstre, World.world.getObjTemplate(objet).getLevel()) * equipements.getOrDefault(objet, Map.of()).getOrDefault(grade.getKey(), 0.0) : 0;
+                double equipement = condition.isEmpty() && Modules.TIERS ? Tiers.chance(monstre, World.world.getObjTemplate(objet).getLevel(), Tiers.prospecting(f.prospection)) * equipements.getOrDefault(objet, Map.of()).getOrDefault(grade.getKey(), 0.0) : 0;
                 double butin = 100 * (1 - rate), total = 100 * (1 - rate * (1 - equipement / 100));
                 poids += grade.getValue();
                 somme += total * grade.getValue();
@@ -525,7 +525,7 @@ public final class Encyclopedie {
                 }).toList());
         int autre = Archimonstres.normal(id) != id ? Archimonstres.normal(id) : Archimonstres.archi(id);
         if (autre != 0 && World.world.getMonstre(autre) != null) fiche.put("autre", resume(World.world.getMonstre(autre)));
-        if (Modules.TIERS && !parts.getOrDefault(id, Map.of()).isEmpty()) fiche.put("tirage", arrondi(ButinTiers.total(monstre)));
+        if (Modules.TIERS && !parts.getOrDefault(id, Map.of()).isEmpty()) fiche.put("tirage", arrondi(ButinTiers.total(monstre, Tiers.prospecting(f.prospection))));
         fiche.put("butin", gains(monstre, 0, f).stream().filter(gain -> World.world.getObjTemplate(gain.objet) != null).map(gain -> {
             Map<String, Object> ligne = resume(World.world.getObjTemplate(gain.objet));
             taux(ligne, gain);
