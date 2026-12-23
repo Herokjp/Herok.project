@@ -17,7 +17,7 @@ Le joueur est seul, sur son PC Windows, en local. Il parle français, n'est pas 
 
 - `module/Modules.java` : une clé `system.server.game.module.<nom>` par module, actif par défaut. Coupé, le jeu doit être comme avant.
 - `module/Tiers.java`, `ButinTiers.java` : Tier I à V. Butin : II 5 %, III 0,05 %. Fusion de 3 identiques : I→II 100 %, II→III 25 % (`SUCCESS`), un échec garde le meilleur. Réglage voulu par le joueur : II rare, III vraiment très rare.
-- `module/Aura.java` et `scripts/aura` : chiffre coloré des Tiers dans le vrai client (petit SWF à nous, ajouté dans `clips/extra`).
+- `module/Aura.java` et `scripts/aura` : dans le vrai client, case en dégradé (II bleu, III or ; I sans marque) et nom coloré avec le chiffre sur la fiche. Petit SWF à nous, ajouté dans `clips/extra`. Le joueur ne veut ni cadre, ni lueur, ni chiffre sur l'image.
 - `module/Heros.java` : plusieurs personnages derrière une seule fenêtre.
 - `menu/` et `resources/menu/` : page des menus, `http://127.0.0.1:8097/`. `ImagesClient` + `SwfSvg` lisent les images dans le client du PC.
 - `fight/Fight.java` : butin de fin de combat. La Chance compte dans la prospection.
@@ -37,11 +37,12 @@ Client officiel 1.41.9, non recompilé. Seul `resources/app/preloader.js` change
 - Ne pas affaiblir le blocage Internet ; tout écoute sur 127.0.0.1.
 - Ne jamais mettre dans le dépôt : `*.config.properties` (mots de passe), la base, les fichiers du client d'Ankama (`.gitignore` les écarte).
 - `.gitattributes` garde les fichiers à l'octet près : `lancer.ps1` reste en CRLF et ASCII.
+- Vérifier l'affichage sur le vrai PC du joueur (il est d'accord) plutôt qu'avec Ruffle. Combats de test : animations coupées (`.anim`).
 - Équilibrer pour un taux serveur x1 à x3 ; le x10 du joueur sert à ses tests.
 
-## État au 23/12/2026
+## État au 23/12/2026 (soir)
 
-Installé chez le joueur : tout ce dépôt. Pas encore vus sous Windows : l'aura, les boutons par-dessus le jeu animé, le mode héros à plus de 3 personnages.
+Installé chez le joueur : tout ce dépôt. Vus sous Windows : les boutons des menus et la page Héros. À confirmer : le dégradé des Tiers, le placement des héros, une équipe de 8.
 
 Défaut connu : pendant le tour des monstres, la vie, les PA et les PM affichés peuvent être ceux d'un autre héros.
 
