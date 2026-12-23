@@ -208,6 +208,12 @@ public final class Heros {
         lead(team);
     }
 
+    static void regroup(Equipe team) {
+        if (team.meneur.getFight() != null) return;
+        group(team);
+        follow(team.meneur);
+    }
+
     private static void welcome(Player player, Party party) {
         SocketManager.GAME_SEND_GROUP_CREATE(player.getGameClient(), party);
         SocketManager.GAME_SEND_PL_PACKET(player.getGameClient(), party);

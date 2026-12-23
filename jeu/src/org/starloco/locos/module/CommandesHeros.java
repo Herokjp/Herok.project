@@ -39,6 +39,15 @@ public final class CommandesHeros {
             case "passer":
                 answer = pass(player, name);
                 break;
+            case "maitre":
+            case "maître":
+            case "master":
+            case "maestro":
+                // Avec des heros, le mode maitre est deja actif : le couper les laisserait sur place.
+                if (player.equipe == null) return false;
+                Heros.regroup(player.equipe);
+                answer = "Tes héros te suivent déjà et te donnent leur butin.";
+                break;
             default:
                 return false;
         }
