@@ -27,16 +27,6 @@ def outils(moi):
     A.claires = [0, 0xE0A878, 0xBFE3FF, 0xFFF3B0, 0xEBCBFF, 0xFFD9A0]
     A.romains = ["", "I", "II", "III", "IV", "V"]
 
-    def cadre(m, d, ep, couleur, alpha):
-        m.lineStyle(ep, couleur, alpha)
-        m.moveTo(d, d)
-        m.lineTo(100 - d, d)
-        m.lineTo(100 - d, 100 - d)
-        m.lineTo(d, 100 - d)
-        m.lineTo(d, d)
-        m.lineStyle(undefined)
-    A.cadre = cadre
-
     def lueur(m, r, b, couleur, alpha):
         m.beginGradientFill("radial", [couleur, couleur, couleur], [alpha, alpha * 0.6, 0], [0, 130, 255], {"matrixType": "box", "x": 0 - r, "y": 0 - r, "w": r * 2, "h": r * 2, "r": 0})
         m.moveTo(0 - b, 0 - b)
@@ -65,31 +55,27 @@ def outils(moi):
         m.lineTo(x2, y2)
     A.trait = trait
 
-    # Chiffre romain trace au trait : aucune police a trouver, lisible sans la couleur
+    # Chiffre romain trace au trait, sans case : ombre sombre puis couleur, lisible sur tout fond
     def chiffre(m, tier):
-        l = [0, 20, 30, 40, 44, 30][tier]
-        c = A.teintes[tier]
-        m.lineStyle(3, c, 100)
-        m.beginFill(0x1E1810, 92)
-        m.moveTo(3, 66)
-        m.lineTo(3 + l, 66)
-        m.lineTo(3 + l, 97)
-        m.lineTo(3, 97)
-        m.lineTo(3, 66)
-        m.endFill()
-        m.lineStyle(5, A.claires[tier] if tier == 1 else 0xFFFFFF, 100)
-        if tier < 4:
-            i = 0
-            while i < tier:
-                A.trait(m, 13 + i * 10, 73, 13 + i * 10, 90)
-                i += 1
-        else:
-            x = 11
-            if tier == 4:
-                A.trait(m, 12, 73, 12, 90)
-                x = 21
-            A.trait(m, x, 73, x + 7, 90)
-            A.trait(m, x + 7, 90, x + 14, 73)
+        passe = 0
+        while passe < 2:
+            if passe == 0:
+                m.lineStyle(8, 0x1E1810, 85)
+            else:
+                m.lineStyle(4, A.claires[tier], 100)
+            if tier < 4:
+                i = 0
+                while i < tier:
+                    A.trait(m, 9 + i * 9, 78, 9 + i * 9, 92)
+                    i += 1
+            else:
+                x = 9
+                if tier == 4:
+                    A.trait(m, 9, 78, 9, 92)
+                    x = 18
+                A.trait(m, x, 78, x + 6, 92)
+                A.trait(m, x + 6, 92, x + 12, 78)
+            passe += 1
         m.lineStyle(undefined)
     A.chiffre = chiffre
 
@@ -114,16 +100,9 @@ def outils(moi):
         g._x = 50
         g._y = 50
         if tier == 2:
-            A.lueur(g, 62, 48, c, 85)
+            A.lueur(g, 52, 50, c, 100)
             return
-        m.beginFill(c, 45)
-        m.moveTo(2, 2)
-        m.lineTo(98, 2)
-        m.lineTo(98, 98)
-        m.lineTo(2, 98)
-        m.lineTo(2, 2)
-        m.endFill()
-        A.lueur(g, 66, 48, A.claires[tier], 100)
+        A.lueur(g, 52, 50, c, 100)
         t = m.createEmptyMovieClip("rayons", 2)
         t._x = 50
         t._y = 50
@@ -137,16 +116,9 @@ def outils(moi):
         m.onEnterFrame = tourne
     A.fond = fond
 
-    # Devant l'image : cadre et chiffre
+    # Devant l'image : chiffre, et etoile a partir du tier III
     def devant(m, tier):
-        c = A.teintes[tier]
-        if tier == 1:
-            A.cadre(m, 2, 3, c, 60)
-        if tier == 2:
-            A.cadre(m, 3, 6, c, 100)
         if tier > 2:
-            A.cadre(m, 3, 7, c, 100)
-            A.cadre(m, 8, 2, A.claires[tier], 100)
             e = m.createEmptyMovieClip("etoile", 1)
             A.etoile(e, 15)
             m.debut = getTimer()
@@ -294,12 +266,23 @@ def habiller(ou, dedans, profondeur, tier, x, y, l, h):
     f._xscale = l
     m._yscale = h
     f._yscale = h
-    # Petite case (ligne de butin) : le client en coupe le bas, le chiffre est plus gros et remonte
-    petit = l < 30
-    m.chiffre._xscale = 115 if petit else 100
-    m.chiffre._yscale = m.chiffre._xscale
-    m.chiffre._x = 0 - 2 if petit else 0
-    m.chiffre._y = 0 - 27 if petit else 0
+    # Ligne de butin : le client coupe le bas de la case, le chiffre remonte. Fiche : l'image est grande, le chiffre reste discret.
+    k = 1
+    if l < 30:
+        k = 1.3
+    if l > 60:
+        k = 0.6
+    # Ligne de butin : l'objet y est dessine un peu au-dessus du milieu de la case
+    f.lueur._y = 42 if l < 30 else 50
+    f.rayons._y = f.lueur._y
+    f.lueur._xscale = 84 if l < 30 else 100
+    f.lueur._yscale = f.lueur._xscale
+    f.rayons._xscale = f.lueur._xscale
+    f.rayons._yscale = f.lueur._xscale
+    m.chiffre._xscale = 100 * k
+    m.chiffre._yscale = 100 * k
+    m.chiffre._x = 4 * (1 - k)
+    m.chiffre._y = 97 * (1 - k) - (18 if l < 30 else 0)
 
 
 def installer(moi):
