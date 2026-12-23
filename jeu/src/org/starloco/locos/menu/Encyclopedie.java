@@ -432,9 +432,11 @@ public final class Encyclopedie {
     Map<String, Object> taux(Player joueur) {
         Facteurs f = facteurs(joueur);
         Map<Integer, Double> meilleurs = new HashMap<>();
+        Map<Integer, Double> rares = new HashMap<>(); // un archimonstre ne compte que s'il est seul a lacher l'objet
         for (int id : presences.keySet())
-            for (Gain gain : gains(World.world.getMonstre(id), 0, f)) meilleurs.merge(gain.objet, arrondi(gain.taux), Math::max);
+            for (Gain gain : gains(World.world.getMonstre(id), 0, f)) (presences.get(id).rare ? rares : meilleurs).merge(gain.objet, arrondi(gain.taux), Math::max);
         for (World.Drop drop : partout) meilleurs.merge(drop.getObjectId(), arrondi(chance(drop, 1, f)), Math::max);
+        rares.forEach(meilleurs::putIfAbsent);
         return Map.of("calcul", calcul(f), "meilleurs", meilleurs);
     }
 
