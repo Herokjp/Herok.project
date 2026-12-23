@@ -130,7 +130,7 @@ final class MenuActions {
         return Map.of("types", types, "metiers", jobs, "sorts", spells, "lieux", places,
                 "niveauMax", World.world.getExperiences().players.maxLevel(),
                 "metierMax", World.world.getExperiences().jobs.maxLevel(),
-                "quantiteMax", MAX_QUANTITY, "tauxMax", MAX_RATE,
+                "images", ImagesClient.get().disponible(), "quantiteMax", MAX_QUANTITY, "tauxMax", MAX_RATE,
                 "modules", Map.of("forge", Modules.FORGEMAGIE && Modules.FMFENETRE, "apparat", Modules.APPARAT, "tiers", Modules.TIERS));
     }
 
@@ -213,7 +213,7 @@ final class MenuActions {
         int from = Math.min(found.size(), queryInt(query, "debut", 0, 0, 100_000));
         List<Object> lines = new ArrayList<>();
         for (MenuCatalog.Item item : found.subList(from, Math.min(found.size(), from + PAGE)))
-            lines.add(Map.of("id", item.id(), "nom", item.name(), "type", MenuCatalog.typeInfo(item.type()).get("nom"),
+            lines.add(Map.of("id", item.id(), "nom", item.name(), "genre", item.type(), "type", MenuCatalog.typeInfo(item.type()).get("nom"),
                     "niveau", item.level(), "pods", item.pod()));
         return Map.of("total", found.size(), "objets", lines);
     }

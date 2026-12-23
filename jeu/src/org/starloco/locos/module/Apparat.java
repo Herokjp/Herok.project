@@ -74,12 +74,15 @@ public final class Apparat {
             line.put("case", slot[0]);
             line.put("nom", slot[1]);
             line.put("objet", worn == null ? "" : worn.getTemplate().getName());
+            line.put("modele", worn == null ? 0 : worn.getTemplate().getId());
+            line.put("type", worn == null ? 0 : worn.getTemplate().getType());
+            line.put("apparenceModele", worn != null && worn.isMimibiote() ? worn.getAppearanceTemplateId() : 0);
             line.put("guid", worn == null ? 0 : worn.getGuid());
             line.put("apparence", worn == null ? "" : look(worn));
             List<Object> choices = new ArrayList<>();
             if (worn != null)
                 for (GameObject source : candidates(player, worn))
-                    choices.add(Map.of("guid", source.getGuid(), "nom", source.getTemplate().getName()));
+                    choices.add(Map.of("guid", source.getGuid(), "modele", source.getTemplate().getId(), "nom", source.getTemplate().getName()));
             line.put("choix", choices);
             slots.add(line);
         }

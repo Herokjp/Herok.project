@@ -112,7 +112,7 @@ function montrerFiltres() {
   $('e-objets').setAttribute('aria-pressed', mode === 'objets');
   $('e-monstres').setAttribute('aria-pressed', mode === 'monstres');
   $('e-q').placeholder = mode === 'objets' ? 'Chercher un objet' : 'Chercher un monstre';
-  ecrire('e-drop-texte', mode === 'objets' ? 'Seulement ce qui se drop' : 'Seulement ceux des cartes');
+  ecrire('e-drop-texte', mode === 'objets' ? 'Qui se drop' : 'Sur les cartes');
   $('e-drop').checked = encyclo.drop[mode];
   vider($('e-tri'), ...TRIS[mode].map(([cle, nom]) => noeud('option', nom, {value: cle})));
   $('e-tri').value = encyclo.tri[mode];
@@ -217,39 +217,88 @@ function lignesDe(texte, police, place) {
   }
   return lignes;
 }
+// En grille, un rang porte plusieurs cases : hauts donne la hauteur de chaque rang, colonnes le nombre de cases.
+let grille = false, colonnes = 1;
+try { grille = localStorage.getItem('encyclo-grille') === '1'; } catch (e) { /* reglage perdu a la fermeture */ }
+const rangDe = i => Math.floor(i / colonnes);
 function mesurerRangs() {
   largeur = $('e-rangs').clientWidth;
-  const place = Math.max(60, largeur - 90), police = getComputedStyle(document.body).fontFamily;
-  hauts = new Array(trouves.length + 1);
+  const monstres = encyclo.mode === 'monstres', cote = monstres ? 56 : 46;
+  colonnes = grille ? Math.max(1, Math.floor((largeur + 2) / (cote + 2))) : 1;
+  const place = Math.max(60, largeur - (monstres ? 104 : 98)), police = getComputedStyle(document.body).fontFamily;
+  const n = Math.ceil(trouves.length / colonnes);
+  hauts = new Array(n + 1);
   hauts[0] = 0;
-  for (let i = 0; i < trouves.length; i++)
-    hauts[i + 1] = hauts[i] + 4 + 13 * lignesDe(trouves[i].nom, '10px ' + police, place) + 12 * lignesDe(trouves[i].detail, '9px ' + police, place);
-  $('e-rangs').style.height = hauts[trouves.length] + 'px';
+  for (let i = 0; i < n; i++)
+    hauts[i + 1] = hauts[i] + (grille ? cote + 2 : Math.max(monstres ? 36 : 30, 4 + 13 * lignesDe(trouves[i].nom, '10px ' + police, place) + 12 * lignesDe(trouves[i].detail, '9px ' + police, place)));
+  $('e-rangs').style.height = hauts[n] + 'px';
+  $('e-rangs').classList.toggle('grille-objets', grille);
 }
 function indiceA(y) {
-  let a = 0, b = trouves.length;
+  let a = 0, b = hauts.length - 1;
   while (a < b) { const m = (a + b) >> 1; if (hauts[m + 1] <= y) a = m + 1; else b = m; }
   return a;
 }
 const rangs = new Map();
+
+// Pendant un defilement rapide, les cases passent vides ; leurs images arrivent quelques-unes par image d'ecran des que ca ralentit.
+const attendues = new Set();
+let dernierHaut = 0, chargement = 0;
+function imageListe(genre, o) {
+  const cadre = noeud('span', undefined, {className: 'vignette ' + genre});
+  attendues.add(cadre);
+  cadre.remplir = () => cadre.replaceWith(vignette(genre, o.id, o.type));
+  chargement ||= requestAnimationFrame(chargerImages);
+  return cadre;
+}
+function chargerImages() {
+  const vite = Math.abs(principal.scrollTop - dernierHaut) > 25;
+  dernierHaut = principal.scrollTop;
+  let place = vite ? 0 : 8;
+  for (const cadre of place ? [...attendues] : []) {
+    if (!cadre.isConnected) { attendues.delete(cadre); continue; }
+    attendues.delete(cadre);
+    cadre.remplir();
+    if (!--place) break;
+  }
+  if (attendues.size > 400) for (const cadre of attendues) if (!cadre.isConnected) attendues.delete(cadre);
+  chargement = attendues.size ? requestAnimationFrame(chargerImages) : 0;
+}
+function caseGrille(o, objets) {
+  const b = noeud('button', undefined, {type: 'button', className: 'e-case'}), taux = objets && o.drop && meilleurs[o.id];
+  b.setAttribute('aria-label', `${o.nom}, ${o.detail}` + (taux ? ', ' + pourcent(taux) : ''));
+  b.append(imageListe(objets ? 'objet' : 'monstre', o));
+  if (taux) b.append(noeud('small', pourcent(taux).replace('moins de ', '< ')));
+  else if (!objets) b.append(noeud('small', entre(o.niveau, o.haut).replace(' à ', '-')));
+  b.addEventListener('click', () => ouvrirFiche(objets ? 'objet' : 'monstre', o.id));
+  return b;
+}
 function dessinerRangs(tout = false) {
   if ($('p-encyclo').hidden || $('e-vue-liste').hidden || !donnees) return;
-  const liste = $('e-rangs'), haut = principal.scrollTop - liste.offsetTop;
-  const de = Math.max(0, indiceA(haut) - 4), a = Math.min(trouves.length, indiceA(haut + principal.clientHeight) + 5);
+  const liste = $('e-rangs'), haut = principal.scrollTop - liste.offsetTop, avance = grille ? 2 : 4;
+  const de = Math.max(0, indiceA(haut) - avance) * colonnes, a = Math.min(trouves.length, (indiceA(haut + principal.clientHeight) + avance + 1) * colonnes);
+  if (tout) $('e-bulle').hidden = true;
   for (const [i, li] of rangs) if (tout || (i < de || i >= a) && !li.contains(document.activeElement)) { li.remove(); rangs.delete(i); }
   for (let i = de; i < a; i++) {
     if (rangs.has(i)) continue;
-    const o = trouves[i], li = noeud('li');
-    li.style.top = hauts[i] + 'px';
-    li.style.height = hauts[i + 1] - hauts[i] + 'px';
-    li.className = i % 2 ? 'pair' : '';
-    const objets = encyclo.mode === 'objets';
-    let droite = null;
-    if (objets && o.drop) {
-      droite = noeud('span', 'se drop', {className: 'e-repere'});
-      if (meilleurs[o.id]) droite.append(noeud('b', pourcent(meilleurs[o.id])));
+    const o = trouves[i], li = noeud('li'), rang = rangDe(i), objets = encyclo.mode === 'objets';
+    li.style.top = hauts[rang] + 'px';
+    li.style.height = hauts[rang + 1] - hauts[rang] - (grille ? 2 : 0) + 'px';
+    let b;
+    if (grille) {
+      const pas = (largeur + 2) / colonnes;
+      li.style.left = pas * (i % colonnes) + 'px';
+      li.style.width = pas - 2 + 'px';
+      b = caseGrille(o, objets);
+    } else {
+      li.className = i % 2 ? 'pair' : '';
+      let droite = null;
+      if (objets && o.drop) {
+        droite = noeud('span', 'se drop', {className: 'e-repere'});
+        if (meilleurs[o.id]) droite.append(noeud('b', pourcent(meilleurs[o.id])));
+      }
+      b = rangCliquable(imageListe(objets ? 'objet' : 'monstre', o), o.nom, [o.detail + (objets || o.drop ? '' : ', introuvable')], droite, () => ouvrirFiche(objets ? 'objet' : 'monstre', o.id));
     }
-    const b = rangCliquable(o.type, o.nom, [o.detail + (objets || o.drop ? '' : ', introuvable')], droite, () => ouvrirFiche(objets ? 'objet' : 'monstre', o.id));
     if (!objets && !o.drop) b.classList.add('absent');
     b.dataset.i = i;
     li.append(b);
@@ -257,13 +306,47 @@ function dessinerRangs(tout = false) {
     rangs.set(i, li);
   }
 }
+
+/* Grille : nom, niveau et taux de la case survolee */
+function montrerBulle(e) {
+  const b = e.target.closest?.('.e-case'), bulle = $('e-bulle');
+  if (!b) { bulle.hidden = true; return; }
+  const o = trouves[b.dataset.i], li = b.parentNode, liste = $('e-rangs'), taux = encyclo.mode === 'objets' && o.drop;
+  vider(bulle, noeud('b', o.nom), noeud('span', o.detail + (encyclo.mode === 'objets' || o.drop ? '' : ', introuvable')));
+  if (taux) bulle.append(noeud('span', meilleurs[o.id] ? `Meilleur taux : ${pourcent(meilleurs[o.id])} (${unSur(meilleurs[o.id])})` : 'Se drop'));
+  bulle.hidden = false;
+  bulle.style.left = Math.max(0, Math.min(liste.clientWidth - bulle.offsetWidth, li.offsetLeft + li.offsetWidth / 2 - bulle.offsetWidth / 2)) + liste.offsetLeft + 'px';
+  const dessous = liste.offsetTop + li.offsetTop + li.offsetHeight + 3;
+  bulle.style.top = (dessous + bulle.offsetHeight > principal.scrollTop + principal.clientHeight ? dessous - li.offsetHeight - bulle.offsetHeight - 6 : dessous) + 'px';
+}
+$('e-rangs').addEventListener('mouseover', montrerBulle);
+$('e-rangs').addEventListener('mouseleave', () => { $('e-bulle').hidden = true; });
+$('e-rangs').addEventListener('focusin', montrerBulle);
+$('e-rangs').addEventListener('focusout', () => { $('e-bulle').hidden = true; });
+function presenter(enGrille) {
+  if (donnees && grille !== enGrille) {
+    // Garder sous les yeux le premier objet visible.
+    const loin = principal.scrollTop > $('e-rangs').offsetTop, premier = indiceA(principal.scrollTop - $('e-rangs').offsetTop) * colonnes;
+    grille = enGrille;
+    mesurerRangs();
+    if (loin) principal.scrollTop = $('e-rangs').offsetTop + hauts[rangDe(premier)];
+    dessinerRangs(true);
+  }
+  grille = enGrille;
+  $('e-en-liste').setAttribute('aria-pressed', !grille);
+  $('e-en-grille').setAttribute('aria-pressed', grille);
+  try { localStorage.setItem('encyclo-grille', grille ? '1' : '0'); } catch (e) { /* reglage perdu a la fermeture */ }
+}
+$('e-en-liste').addEventListener('click', () => presenter(false));
+$('e-en-grille').addEventListener('click', () => presenter(true));
+presenter(grille);
 principal.addEventListener('scroll', () => dessinerRangs(), {passive: true});
 window.addEventListener('resize', () => { if (donnees && $('e-rangs').clientWidth && $('e-rangs').clientWidth !== largeur) { mesurerRangs(); dessinerRangs(true); } });
 
 function allerAuRang(i) {
   if (!trouves.length) return;
   i = Math.max(0, Math.min(trouves.length - 1, i));
-  const haut = $('e-rangs').offsetTop + hauts[i], bas = $('e-rangs').offsetTop + hauts[i + 1], barre = document.querySelector('.e-recherche').offsetHeight;
+  const haut = $('e-rangs').offsetTop + hauts[rangDe(i)], bas = $('e-rangs').offsetTop + hauts[rangDe(i) + 1], barre = document.querySelector('.e-recherche').offsetHeight;
   if (haut - barre < principal.scrollTop) principal.scrollTop = haut - barre;
   else if (bas > principal.scrollTop + principal.clientHeight) principal.scrollTop = bas - principal.clientHeight;
   dessinerRangs();
@@ -271,8 +354,8 @@ function allerAuRang(i) {
   dessinerRangs();
 }
 $('e-rangs').addEventListener('keydown', e => {
-  const i = Number(e.target.dataset.i), page = Math.max(1, Math.floor(principal.clientHeight / 30) - 1);
-  const vers = {ArrowDown: i + 1, ArrowUp: i - 1, PageDown: i + page, PageUp: i - page, Home: 0, End: trouves.length - 1}[e.key];
+  const i = Number(e.target.dataset.i), page = colonnes * Math.max(1, Math.floor(principal.clientHeight / (grille ? 50 : 34)) - 1);
+  const vers = {ArrowDown: i + colonnes, ArrowUp: i - colonnes, ...(grille && !e.altKey ? {ArrowRight: i + 1, ArrowLeft: i - 1} : {}), PageDown: i + page, PageUp: i - page, Home: 0, End: trouves.length - 1}[e.key];
   if (vers === undefined) return;
   e.preventDefault();
   if (vers < 0 && e.key === 'ArrowUp') { principal.scrollTop = 0; $('e-q').focus(); } else allerAuRang(vers);
@@ -283,10 +366,10 @@ $('e-q').addEventListener('keydown', e => {
 });
 
 /* Morceaux communs aux fiches */
-function rangCliquable(type, nom, details, droite, action) {
+function rangCliquable(image, nom, details, droite, action) {
   const b = noeud('button', undefined, {type: 'button', className: 'e-rang'}), bloc = noeud('span', undefined, {className: 'e-nom'});
   bloc.append(noeud('b', nom), ...details.filter(Boolean).map(d => typeof d === 'string' ? noeud('small', d) : d));
-  b.append(icone(type), bloc);
+  b.append(image, bloc);
   if (droite) b.append(droite);
   b.addEventListener('click', action);
   return b;
@@ -301,7 +384,7 @@ function listeDe(elements, combien = 20) {
   f.append(ul, plus);
   return f;
 }
-const versObjet = (o, details, droite) => rangCliquable(o.type, o.nom, details || [`${singulier(o.genre)}, niveau ${o.niveau}`], droite, () => ouvrirFiche('objet', o.id));
+const versObjet = (o, details, droite) => rangCliquable(vignette('objet', o.id, o.type), o.nom, details || [`${singulier(o.genre)}, niveau ${o.niveau}`], droite, () => ouvrirFiche('objet', o.id));
 
 function caseTaux(g) {
   const s = noeud('span', undefined, {className: 'e-taux'});
@@ -322,14 +405,14 @@ function originesTaux(g) {
 const SORTES = ['', 'Archimonstre', 'Boss'];
 function versMonstre(m, details, droite) {
   const zones = !m.present ? 'Introuvable sur les cartes' : m.zones.join(', ') + (m.autresZones ? ` et ${m.autresZones} autre${m.autresZones > 1 ? 's zones' : ' zone'}` : '');
-  const b = rangCliquable('m' + m.sorte, m.nom, [(m.sorte ? SORTES[m.sorte] + ', n' : 'N') + `iveau ${entre(...m.niveaux)}` + (m.rare ? ', rare' : ''), zones, ...(details || [])], droite, () => ouvrirFiche('monstre', m.id));
+  const b = rangCliquable(vignette('monstre', m.id, 'm' + m.sorte), m.nom, [(m.sorte ? SORTES[m.sorte] + ', n' : 'N') + `iveau ${entre(...m.niveaux)}` + (m.rare ? ', rare' : ''), zones, ...(details || [])], droite, () => ouvrirFiche('monstre', m.id));
   if (!m.present) b.classList.add('absent');
   return b;
 }
-function carteTitre(type, nom, lignes) {
+function carteTitre(image, nom, lignes) {
   const carte = noeud('div', undefined, {className: 'e-carte'}), bloc = noeud('div');
   bloc.append(noeud('strong', nom), ...lignes.filter(Boolean).map(l => noeud('span', l)));
-  carte.append(icone(type), bloc);
+  carte.append(image, bloc);
   return carte;
 }
 function explication(c, equipement) {
@@ -354,7 +437,7 @@ function boutonLieu(texte, chemin, corps, classe = '') {
 
 /* Fiche objet */
 function dessinerObjet(o) {
-  const morceaux = [carteTitre(o.type, o.nom, [`${singulier(o.genre)}, niveau ${o.niveau}, ${pluriel(o.pods, 'pod')}`])];
+  const morceaux = [carteTitre(vignette('objet', o.id, o.type), o.nom, [`${singulier(o.genre)}, niveau ${o.niveau}, ${pluriel(o.pods, 'pod')}`])];
   if (o.refus) morceaux.push(noeud('p', o.refus));
   else {
     const don = noeud('form', undefined, {className: 'e-don'}), l = noeud('label', 'Quantité '), q = noeud('input', undefined, {type: 'number', min: 1, max: catalogue?.quantiteMax || 10000, value: 1, required: true});
@@ -371,7 +454,7 @@ function dessinerObjet(o) {
   if (o.partout) {
     const li = noeud('div', undefined, {className: 'e-rang e-fixe'}), bloc = noeud('span', undefined, {className: 'e-nom'});
     bloc.append(noeud('b', 'Tous les monstres'), ...originesTaux(o.partout).map(d => typeof d === 'string' ? noeud('small', d) : d));
-    li.append(icone('m0'), bloc, caseTaux(o.partout));
+    li.append(avecImage(icone('m0'), noeud('span', undefined, {className: 'vignette monstre dessin'})), bloc, caseTaux(o.partout));
     morceaux.push(li);
   }
   if (o.etheree) morceaux.push(noeud('p', `N'importe quel groupe d'au moins 2 monstres, si ton personnage est niveau ${entre(o.etheree.min, o.etheree.max)} : ${pourcent(o.etheree.taux)} par combat (${unSur(o.etheree.taux)}).`));
@@ -422,7 +505,7 @@ function dessinerObjet(o) {
 /* Fiche monstre */
 function dessinerMonstre(m) {
   const vie = m.grades.map(g => g[1]);
-  const morceaux = [carteTitre('m' + m.sorte, m.nom, [(m.sorte ? SORTES[m.sorte] + ', n' : 'N') + `iveau ${entre(...m.niveaux)}`,
+  const morceaux = [carteTitre(vignette('monstre', m.id, 'm' + m.sorte), m.nom, [(m.sorte ? SORTES[m.sorte] + ', n' : 'N') + `iveau ${entre(...m.niveaux)}`,
     vie.length ? `${entre(nombre.format(Math.min(...vie)), nombre.format(Math.max(...vie)))} points de vie` : ''])];
   if (m.autre) morceaux.push(noeud('p', m.sorte === 1 ? 'Sa version normale :' : 'Son archimonstre :'), versMonstre(m.autre));
 

@@ -101,8 +101,9 @@
       <span>Niveau <input id="e-min" type="number" min="0" max="1000" inputmode="numeric" aria-label="Niveau minimum" placeholder="1"> à <input id="e-max" type="number" min="0" max="1000" inputmode="numeric" aria-label="Niveau maximum" placeholder="200"></span>
       <select id="e-tri" aria-label="Trier"></select>
     </div>
-    <div class="e-bilan"><label class="case"><input id="e-drop" type="checkbox"> <span id="e-drop-texte"></span></label><span id="e-total" role="status"></span></div>
+    <div class="e-bilan"><label class="case"><input id="e-drop" type="checkbox"> <span id="e-drop-texte"></span></label><span class="e-fin"><span id="e-total" role="status"></span><span class="e-choix" role="group" aria-label="Présentation"><button type="button" id="e-en-liste" aria-pressed="true">Liste</button><button type="button" id="e-en-grille" aria-pressed="false">Grille</button></span></span></div>
     <ul id="e-rangs" class="e-rangs"></ul>
+    <div id="e-bulle" class="e-bulle" aria-hidden="true" hidden></div>
   </div>
   <div id="e-vue-fiche" hidden>
     <div class="e-barre"><button type="button" id="e-retour">Retour</button><button type="button" id="e-accueil" class="second">Revenir à la liste</button></div>

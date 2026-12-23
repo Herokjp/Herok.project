@@ -38,6 +38,8 @@ public final class FenetreForge {
         Map<String, Object> line = new LinkedHashMap<>();
         line.put("quand", System.currentTimeMillis());
         line.put("objet", after.getTemplate().getName());
+        line.put("modele", after.getTemplate().getId());
+        line.put("type", after.getTemplate().getType());
         line.put("rune", rune.getTemplate().getName());
         line.put("resultat", result == 0 ? "Succès" : result == 1 ? "Succès neutre" : "Échec");
         line.put("effets", changes.toString());
@@ -88,6 +90,8 @@ public final class FenetreForge {
                 weight += Forgemagie.unitWeight(extra.getKey()) * extra.getValue();
             }
         info.put("nom", object.getTemplate().getName());
+        info.put("modele", object.getTemplate().getId());
+        info.put("type", object.getTemplate().getType());
         info.put("niveau", object.getTemplate().getLevel());
         info.put("reliquat", object.getPuit());
         info.put("poids", Math.round(weight * 10) / 10.0);

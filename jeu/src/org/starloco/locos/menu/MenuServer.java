@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Executors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Menu de confort du proprietaire du serveur : une page web servie uniquement sur 127.0.0.1.
@@ -41,6 +43,7 @@ public final class MenuServer {
             "/menu.js", new String[]{"menu.js", "text/javascript; charset=utf-8"},
             "/modules.js", new String[]{"modules.js", "text/javascript; charset=utf-8"},
             "/encyclo.js", new String[]{"encyclo.js", "text/javascript; charset=utf-8"});
+    private static final Pattern IMAGE = Pattern.compile("/img/(objet|monstre)/([0-9]{1,9})\\.svg");
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final String token;
@@ -132,6 +135,10 @@ public final class MenuServer {
             send(exchange, 200, file[1], contents.get(path));
             return;
         }
+        if (path.startsWith("/img/")) {
+            image(exchange, method, path);
+            return;
+        }
         if (!path.startsWith("/api/")) throw new MenuException(404, "Page introuvable.");
 
         String site = in.getFirst("Sec-Fetch-Site");
@@ -160,6 +167,20 @@ public final class MenuServer {
             if (node == null || !node.isObject()) throw new MenuException(400, "Demande illisible.");
             sendJson(exchange, 200, Map.of("ok", true, "message", actions.act(path, node)));
         }
+    }
+
+    /** Image du client : /img/objet/<id>.svg ou /img/monstre/<id>.svg, rien d'autre. */
+    private static void image(HttpExchange exchange, String method, String path) throws IOException {
+        String site = exchange.getRequestHeaders().getFirst("Sec-Fetch-Site");
+        if (site != null && !site.equals("same-origin") && !site.equals("none")) throw new MenuException(403, "Origine refusée.");
+        if (!method.equals("GET")) throw new MenuException(405, "Méthode refusée.");
+        Matcher demande = IMAGE.matcher(path);
+        byte[] svg = demande.matches() ? ImagesClient.get().svg(demande.group(1).equals("monstre"), Integer.parseInt(demande.group(2))) : null;
+        if (svg == null) throw new MenuException(404, "Pas d'image.");
+        Headers out = exchange.getResponseHeaders();
+        out.set("Cache-Control", "private, max-age=86400");
+        out.set("Content-Security-Policy", "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox; frame-ancestors 'none'");
+        send(exchange, 200, "image/svg+xml", svg);
     }
 
     private static Map<String, String> query(String raw) {

@@ -37,7 +37,7 @@ function montrerForge(f) {
   $('f-objet').hidden = !f.objet;
   if (f.objet) {
     const o = f.objet;
-    ecrire('f-nom', `${o.nom} (niveau ${o.niveau})`);
+    vider($('f-nom'), vignette('objet', o.modele, o.type), noeud('span', `${o.nom} (niveau ${o.niveau})`));
     ecrire('f-poids', `Poids ${nombre.format(o.poids)} sur ${nombre.format(o.poidsMax)} au maximum. Reliquat : ${o.reliquat}.`);
     vider($('f-lignes'), ...o.lignes.map(l => {
       const tr = noeud('tr');
@@ -49,6 +49,7 @@ function montrerForge(f) {
       const chance = r.refus || (r.chance ? `succès ${r.chance[0]} %, neutre ${r.chance[1]} %` : 'chances du serveur, affichées après l\'essai');
       const li = ligne(`${r.nom} (${r.effet})`, `${r.sac} dans le sac, ${r.banque} en banque. ${chance}`, 'Fusionner',
         b => surPerso('/api/forge-rune', {rune: r.id}, b).then(lireModules));
+      li.prepend(vignette('objet', r.id, 78));
       li.querySelector('button').disabled = !!r.refus || f.enCours;
       return li;
     }) : [noeud('li', 'Aucune rune, ni sur toi ni en banque.')]));
@@ -56,7 +57,7 @@ function montrerForge(f) {
   vider($('f-histo'), ...(f.historique.length ? f.historique.map(h => {
     const li = noeud('li'), bloc = noeud('div', `${h.resultat} : ${h.rune} sur ${h.objet}`);
     bloc.append(noeud('small', `${new Date(h.quand).toLocaleTimeString('fr-FR')}, ${h.effets || 'aucun changement'}. Reliquat ${h.reliquat}. Chances : ${h.chance[0]} % / ${h.chance[1]} %.`));
-    li.append(bloc);
+    li.append(vignette('objet', h.modele, h.type), bloc);
     return li;
   }) : [noeud('li', 'Aucun essai depuis le démarrage du serveur.')]));
 }
@@ -68,7 +69,11 @@ function montrerApparat(a) {
   ecrire('a-mimi', `Mimibiotes dans le sac : ${a.mimibiotes}`);
   vider($('a-cases'), ...a.cases.map(c => {
     const bloc = noeud('div');
-    bloc.append(noeud('h2', c.nom), noeud('p', !c.objet ? 'Rien de porté.' : c.apparence ? `${c.objet}, avec l'apparence de ${c.apparence}` : c.objet));
+    const porte = noeud('div', undefined, {className: 'porte'});
+    if (c.objet) porte.append(vignette('objet', c.modele, c.type));
+    if (c.apparence) porte.append(vignette('objet', c.apparenceModele, c.type));
+    porte.append(noeud('p', !c.objet ? 'Rien de porté.' : c.apparence ? `${c.objet}, avec l'apparence de ${c.apparence}` : c.objet));
+    bloc.append(noeud('h2', c.nom), porte);
     if (c.apparence) {
       const b = noeud('button', 'Retirer l\'apparence', {type: 'button', className: 'second'});
       b.addEventListener('click', () => surPerso('/api/apparat-retirer', {case: c.case}, b).then(lireModules));
@@ -78,8 +83,11 @@ function montrerApparat(a) {
       etiquette.className = 'grand';
       choix.append(...c.choix.map(o => noeud('option', `${o.nom} (n° ${o.guid})`, {value: o.guid})));
       etiquette.append(choix);
-      const b = noeud('button', 'Appliquer');
-      form.append(etiquette, b);
+      const b = noeud('button', 'Appliquer'), apercu = noeud('span', undefined, {className: 'apercu'});
+      const montrer = () => vider(apercu, vignette('objet', c.choix.find(o => o.guid === Number(choix.value)).modele, c.type));
+      choix.addEventListener('change', montrer);
+      montrer();
+      form.append(apercu, etiquette, b);
       form.addEventListener('submit', e => {
         e.preventDefault();
         if (confirm(`L'objet choisi et un Mimibiote sont absorbés par ${c.objet}. Continuer ?`))
@@ -127,6 +135,20 @@ function icone(type) {
   svg.append(trace);
   return svg;
 }
+/* Images du jeu : le serveur les lit dans le client installe sur ce PC. Sans image, le pictogramme du type reste. */
+const sansImage = new Set();
+function vignette(genre, id, type) {
+  const cadre = noeud('span', undefined, {className: 'vignette ' + genre}), adresse = `/img/${genre}/${id}.svg`;
+  const repli = () => { cadre.classList.add('dessin'); vider(cadre, icone(type)); };
+  if (!catalogue?.images || sansImage.has(adresse)) repli();
+  else {
+    const image = noeud('img', undefined, {alt: '', loading: 'lazy', decoding: 'async', draggable: false});
+    image.addEventListener('error', () => { sansImage.add(adresse); repli(); });
+    image.src = adresse;
+    cadre.append(image);
+  }
+  return cadre;
+}
 const etiquetteTier = tier => noeud('span', 'Tier ' + ROMAIN[tier], {className: 'tier tier-' + tier});
 
 function montrerFusion(f) {
@@ -142,7 +164,7 @@ function montrerFusion(f) {
     const li = ligne(o.nom + ' ', `Niveau ${o.niveau}, ${o.quantite} exemplaire${o.quantite > 1 ? 's' : ''}` + (o.confirmation ? ', porte des runes' : ''),
       o.possible ? 'Choisir' : 'Voir', () => choisir(cleFusion(o)), o.possible ? '' : 'second');
     li.dataset.cle = cleFusion(o);
-    li.prepend(icone(o.type));
+    li.prepend(vignette('objet', o.modele, o.type));
     li.querySelector('div').insertBefore(etiquetteTier(o.tier), li.querySelector('small'));
     if (manque > 0) li.querySelector('small').textContent += `, il en manque ${manque}`;
     return li;
@@ -172,9 +194,9 @@ function montrerChoix() {
   for (let i = 1; i <= 3; i++) {
     const la = o && i <= Math.min(o.quantite, besoin);
     $('u-c' + i).className = 'case-objet' + (la ? '' : ' manque');
-    vider($('u-c' + i), ...(la ? [icone(o.type), etiquetteTier(o.tier)] : []));
+    vider($('u-c' + i), ...(la ? [vignette('objet', o.modele, o.type), etiquetteTier(o.tier)] : []));
   }
-  vider($('u-resultat'), ...(o ? [icone(o.type), etiquetteTier(o.tier + 1)] : []));
+  vider($('u-resultat'), ...(o ? [vignette('objet', o.modele, o.type), etiquetteTier(o.tier + 1)] : []));
   ecrire('u-nom', o ? o.nom : 'Choisis un équipement dans la liste');
   const trop = !!o && !!perso && perso.kamas < o.cout;
   ecrire('u-cout', !o ? '' : `Coût : ${nombre.format(o.cout)} kamas` + (trop ? `. Tu en as ${nombre.format(perso.kamas)}.` : ''));

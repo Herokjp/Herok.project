@@ -98,13 +98,12 @@ progress::-moz-progress-bar { background: #ff6600; }
 /* Fusion : trois cases, une fleche, le resultat */
 .fusion { padding: 8px; border-radius: 8px; background: var(--marron); color: #fff; text-align: center; }
 .cases { display: flex; align-items: center; justify-content: center; gap: 5px; }
-.case-objet { position: relative; flex: none; width: 38px; height: 38px; border: 1px solid var(--beige); background: #8c867a; color: var(--beige); }
+.case-objet { position: relative; flex: none; width: 44px; height: 44px; border: 1px solid var(--beige); background: #beb998; color: var(--beige); }
 .case-objet.manque { border-style: dashed; background: #625b4d; }
-.case-objet.resultat { width: 44px; height: 44px; border: 2px solid var(--orange); }
+.case-objet.resultat { width: 54px; height: 54px; border: 2px solid var(--orange); }
 .fleche { width: 24px; height: 16px; margin: 0 4px; fill: var(--orange); }
 .icone { display: block; width: 100%; height: 100%; padding: 4px; fill: currentColor; }
-.case-objet .icone { padding: 2px 5px 10px; }
-.liste .icone { flex: none; width: 20px; height: 20px; padding: 2px; background: #8c867a; color: var(--clair); }
+.case-objet .vignette { width: 100%; height: 100%; border: 0; }
 .tier { display: inline-block; padding: 0 4px; border-radius: 3px; background: #7a5a34; color: #fff; font-size: 9px; font-weight: bold; line-height: 12px; white-space: nowrap; }
 .tier-2 { background: #2f6db0; }
 .tier-3, .tier-4, .tier-5 { background: #e05500; }
@@ -168,7 +167,6 @@ progress::-moz-progress-bar { background: #ff6600; }
 .e-nom b { display: block; font-weight: normal; }
 .e-nom small { display: block; font-size: 9px; line-height: 12px; }
 .e-suite .e-nom b, .e-fixe .e-nom b, .e-lieu b { font-weight: bold; }
-.e-rang .icone, .e-carte .icone { flex: none; width: 20px; height: 20px; padding: 2px; background: #8c867a; color: var(--clair); }
 .e-repere, .e-taux { flex: none; width: 49px; font-size: 9px; line-height: 11px; text-align: right; }
 .e-repere b { display: block; color: #a33600; }
 .e-taux { width: 66px; }
@@ -177,16 +175,15 @@ progress::-moz-progress-bar { background: #ff6600; }
 .e-quantite { flex: none; font-weight: bold; }
 .e-condition { color: #a02a00; }
 .absent { color: #6d6551; }
-.absent .icone { background: #a39d8c; }
+.absent .vignette { opacity: .6; }
 .absent .e-taux b, .absent .e-repere b { color: inherit; }
 .e-suite { list-style: none; margin: 4px 0; padding: 0; }
 .e-suite li { background: var(--l1); }
 .e-suite + button { margin-bottom: 4px; }
 .e-carte { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 8px; background: var(--marron); color: #fff; }
-.e-carte .icone { width: 34px; height: 34px; padding: 4px; }
 .e-carte div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .e-carte strong { display: block; font-size: 11px; }
-.e-carte span { display: block; font-size: 9px; color: #e6e0c4; }
+.e-carte div span { display: block; font-size: 9px; color: #e6e0c4; }
 .e-don { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 5px 0; }
 .e-don label { display: flex; align-items: center; gap: 5px; }
 .e-don input:not([type=checkbox]) { width: 48px; }
@@ -205,3 +202,31 @@ summary:focus-visible { outline: 1px solid var(--orange); }
 .e-lieu > div:first-child { flex: 1 1 130px; min-width: 0; overflow-wrap: anywhere; }
 .e-lieu small { display: block; font-size: 9px; }
 .e-lieu .boutons { margin: 0; }
+
+/* Images du jeu, dans une case comme celles du sac */
+.vignette { display: block; flex: none; width: 26px; height: 26px; border: 1px solid; border-color: #a29b7d #e6e1c8 #e6e1c8 #a29b7d; background: #beb998; }
+.vignette.monstre { width: 32px; height: 32px; }
+.vignette img { display: block; width: 100%; height: 100%; padding: 1px; object-fit: contain; }
+.vignette.dessin { color: #6d6551; }
+.vignette .icone { padding: 12%; }
+.liste .vignette { width: 30px; height: 30px; }
+.e-carte .vignette { width: 76px; height: 76px; }
+.e-carte .vignette.monstre { width: 100px; height: 100px; }
+.vignette + .vignette { margin-left: -2px; }
+#f-nom { display: flex; align-items: center; gap: 8px; }
+#f-nom .vignette { width: 44px; height: 44px; }
+.porte { display: flex; align-items: center; gap: 7px; }
+.porte .vignette, .apercu .vignette { width: 38px; height: 38px; }
+.apercu { flex: none; }
+.e-fin { display: flex; flex: 1; align-items: center; justify-content: flex-end; gap: 6px; }
+.e-fin .e-choix button { min-height: 16px; padding: 0 6px 1px; }
+.grille-objets li, .grille-objets li.pair { background: none; }
+.e-case { position: relative; display: block; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; }
+.e-case:hover, .e-case:active { background: none; box-shadow: none; }
+.e-case .vignette { width: 100%; height: 100%; }
+.e-case:hover .vignette { background: #d9d4b6; }
+.e-case:focus-visible { outline: 2px solid var(--orange); }
+.e-case small { position: absolute; right: 1px; bottom: 1px; max-width: calc(100% - 2px); padding: 0 2px; overflow: hidden; background: rgba(81, 74, 60, .82); color: #fff; font-size: 8px; font-weight: normal; line-height: 10px; white-space: nowrap; }
+.e-bulle { position: absolute; z-index: 3; max-width: 200px; padding: 4px 7px; border-radius: 5px; background: var(--marron); color: #fff; pointer-events: none; }
+.e-bulle b, .e-bulle span { display: block; }
+.e-bulle span { font-size: 9px; color: #e6e0c4; }
