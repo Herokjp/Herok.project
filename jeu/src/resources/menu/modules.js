@@ -4,7 +4,6 @@ let vuForge = '', vuApparat = '', enLecture = false;
 
 async function lireModules() {
   if (!catalogue || !ouvert || document.hidden || enLecture) return;
-  for (const [onglet, module] of [['t-forge', 'forge'], ['t-apparat', 'apparat'], ['t-fusion', 'tiers']]) $(onglet).hidden = !catalogue.modules[module];
   const forge = !$('p-forge').hidden, apparat = !$('p-apparat').hidden, fusion = !$('p-fusion').hidden;
   if (!forge && !apparat && !fusion) return;
   enLecture = true;

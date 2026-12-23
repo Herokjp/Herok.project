@@ -80,8 +80,10 @@ function fermerMenu() {
 }
 $('fermer').addEventListener('click', fermerMenu);
 window.menuFerme = () => { ouvert = false; };
-window.menuOuvert = titre => {
+window.menuOuvert = (titre, menu) => {
   ouvert = true;
+  $('menus').hidden = !!menu; // un preloader.js d'avant les menus separes n'en nomme aucun : la page garde alors sa propre rangee
+  if (menu) montrerMenu(menu);
   $('message').textContent = '';
   titreJeu = titre;
   Promise.resolve(enCours).then(actualiser);
@@ -107,6 +109,7 @@ async function lireEtat() {
       : [noeud('option', 'Aucun personnage connecté', {value: ''})]));
     if (etat.persos.some(p => p.id === ancien)) choix.value = ancien;
     choix.disabled = !etat.persos.length;
+    document.body.classList.toggle('seul', etat.persos.length < 2);
   }
   // Plusieurs jeux ouverts : prendre le personnage nomme dans le titre de cette fenetre.
   if (titreJeu !== titreVu) {
@@ -213,6 +216,8 @@ function preparer(donnees) {
     l.append(i);
     $('s-taux').append(l);
   }
+  for (const [onglet, module] of [['t-forge', 'forge'], ['t-apparat', 'apparat'], ['t-fusion', 'tiers'], ['t-auto', 'auto']]) $(onglet).hidden = !catalogue.modules[module];
+  suivreMenus();
   chercherObjets();
   montrerLieux();
   montrerDestinations();
@@ -370,26 +375,80 @@ $('f-taux').addEventListener('submit', async e => {
 });
 $('s-sauver').addEventListener('click', e => agir('/api/sauver', {}, e.currentTarget));
 
+/* Menus : un bouton du jeu chacun (preloader.js), avec ses onglets (data-menu dans index.html). Un onglet cache par son module disparait, un menu vide aussi. */
+const MENUS = {outils: 'Outils', encyclo: 'Encyclopédie', atelier: 'Atelier', voyage: 'Voyage', heros: 'Héros'};
+const dernier = {}; // dernier onglet ouvert de chaque menu
+let menusVus = '';
+const ongletsDe = menu => onglets.filter(o => o.dataset.menu === menu && !o.hidden);
+const menusPresents = () => Object.keys(MENUS).filter(m => ongletsDe(m).length);
+function montrerMenu(menu) {
+  const voulu = ongletsDe(menu).length ? menu : menusPresents()[0], choix = ongletsDe(voulu);
+  if (courant.dataset.menu === voulu && !courant.hidden) return habiller();
+  ouvrir(choix.includes(dernier[voulu]) ? dernier[voulu] : choix[0]);
+}
+function habiller() {
+  const menu = courant.dataset.menu;
+  document.body.dataset.menu = menu;
+  document.title = MENUS[menu];
+  ecrire('titre', MENUS[menu]);
+  for (const o of onglets) o.classList.toggle('ailleurs', o.dataset.menu !== menu);
+  document.querySelector('nav').hidden = ongletsDe(menu).length < 2;
+  for (const b of $('menus').children) {
+    b.hidden = !ongletsDe(b.dataset.menu).length;
+    b.setAttribute('aria-pressed', b.dataset.menu === menu);
+  }
+}
+// Dit a preloader.js quels boutons montrer : l'adresse finit un instant par #menus-outils,encyclo...
+function suivreMenus() {
+  if (!catalogue) return;
+  montrerMenu(courant.dataset.menu);
+  const liste = menusPresents().join();
+  if (liste === menusVus) return;
+  menusVus = liste;
+  if (!enJeu) return;
+  location.hash = 'menus-' + liste;
+  history.replaceState(null, '', '/?jeu=1');
+}
+
 /* Onglets */
 const onglets = [...document.querySelectorAll('[role=tab]')];
+const defilement = new Map(); // place de chaque onglet dans sa page
+let courant = onglets[0];
 function ouvrir(onglet) {
+  const cadre = document.querySelector('main');
+  if (onglet !== courant) {
+    document.dispatchEvent(new Event('onglet-quitte')); // l'encyclopedie note sa place elle-meme
+    defilement.set(courant, cadre.scrollTop);
+  }
+  courant = dernier[onglet.dataset.menu] = onglet;
   for (const o of onglets) {
     const actif = o === onglet;
     o.setAttribute('aria-selected', actif);
     o.tabIndex = actif ? 0 : -1;
     $(o.getAttribute('aria-controls')).hidden = !actif;
   }
+  cadre.scrollTop = defilement.get(onglet) || 0;
+  habiller();
 }
-onglets.forEach((o, i) => {
+onglets.forEach(o => {
   o.addEventListener('click', () => ouvrir(o));
   o.addEventListener('keydown', e => {
     const pas = {ArrowRight: 1, ArrowLeft: -1}[e.key];
     if (!pas) return;
-    const suivant = onglets[(i + pas + onglets.length) % onglets.length];
+    const voisins = ongletsDe(o.dataset.menu), suivant = voisins[(voisins.indexOf(o) + pas + voisins.length) % voisins.length];
     ouvrir(suivant);
     suivant.focus();
   });
 });
+for (const [menu, nom] of Object.entries(MENUS)) {
+  const b = noeud('button', nom, {type: 'button'});
+  b.dataset.menu = menu;
+  b.addEventListener('click', () => montrerMenu(menu));
+  $('menus').append(b);
+}
+habiller();
+const guetteur = new MutationObserver(suivreMenus);
+for (const o of onglets) guetteur.observe(o, {attributes: true, attributeFilter: ['hidden']});
 
 actualiser();
 setInterval(() => { if (ouvert && !document.hidden) actualiser(); }, 3000);

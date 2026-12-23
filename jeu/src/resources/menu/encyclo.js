@@ -617,11 +617,11 @@ async function ouvrirEncyclo() {
   suivreTaux();
 }
 new MutationObserver(ouvrirEncyclo).observe($('p-encyclo'), {attributes: true, attributeFilter: ['hidden']});
-// Quitter l'onglet puis revenir ne perd pas la place : on la note avant que menu.js change d'onglet.
-document.querySelector('nav').addEventListener('click', () => {
+// Quitter l'onglet puis revenir ne perd pas la place : menu.js previent avant d'en changer.
+document.addEventListener('onglet-quitte', () => {
   if ($('p-encyclo').hidden) return;
   if (encyclo.pile.length) encyclo.pile[encyclo.pile.length - 1].position = principal.scrollTop; else encyclo.position = principal.scrollTop;
-}, true);
+});
 
 for (const mode of ['objets', 'monstres']) $('e-' + mode).addEventListener('click', () => {
   if (!donnees || encyclo.mode === mode) return;
