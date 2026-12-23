@@ -442,6 +442,7 @@ public class World implements Scripted<SWorld> {
 
         World.world.loadExtraMonster();
         logger.debug("The adding of extra-monsters on the maps were done successfully.");
+        org.starloco.locos.module.ButinTiers.prepare();
 
         ((ServerData) DatabaseManager.get(ServerData.class)).update(time);
         logger.info("All data was loaded successfully at "

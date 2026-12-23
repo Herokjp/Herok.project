@@ -21,6 +21,7 @@ public class MonsterData extends FunctionDAO<Monster> {
                 while (result.next()) {
                     int id = result.getInt("id");
                     int gfxID = result.getInt("gfxID");
+                    org.starloco.locos.module.ButinTiers.name(id, result.getString("name"));
                     int align = result.getInt("align");
                     String colors = result.getString("colors");
                     String grades = result.getString("grades");

@@ -33,6 +33,12 @@ public final class Modules {
         ZONEDEGATS = active(properties, "zonedegats");
         SORTSABRAK = active(properties, "sortsabrak");
         TIERS = active(properties, "tiers");
+        try {
+            double chance = Double.parseDouble(properties.getProperty(PREFIX + "tiers.chance", "10").trim().replace(',', '.'));
+            if (chance >= 0) Tiers.CHANCE = Math.min(100, chance);
+        } catch (NumberFormatException ignored) {
+            // valeur illisible : 10 %
+        }
     }
 
     static boolean active(Properties properties, String name) {

@@ -19,7 +19,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 /**
- * Equipements de tier 1, 2 et 3. Un monstre peut lacher un equipement de son niveau ; trois exemplaires du meme objet
+ * Equipements de tier I, II et III (jusqu'a V en changeant MAX). Un monstre peut lacher un equipement de son niveau ; trois exemplaires du meme objet
  * au meme tier se fusionnent en un exemplaire du tier suivant.
  *
  * Le tier est ecrit sur l'objet par l'effet 990 : le client 1.41.9 l'affiche tel quel (« #4 », texte libre) et rien
@@ -28,15 +28,21 @@ import java.util.stream.Collectors;
  */
 public final class Tiers {
     // ---------- Reglages ----------
-    /** Chance, en %, qu'un monstre lache un equipement en plus de son butin (une fois par monstre et par combat). */
-    static final double CHANCE = 3, CHANCE_ARCHI = 10, CHANCE_BOSS = 15;
-    /** Part des tiers 2 et 3 parmi les equipements laches, en % ; le reste est de tier 1. */
-    static final double TIER2 = 17, TIER3 = 3;
+    /**
+     * Chance, en %, qu'un monstre lache un equipement en plus de son butin (une fois par monstre et par combat).
+     * Reglable par « system.server.game.module.tiers.chance » ; les taux de butin du serveur ne la multiplient pas.
+     */
+    static double CHANCE = 10;
+    private static final int ARCHI = 3, BOSS = 5;
+    /** Tier le plus haut, de 2 a 5. Les tableaux ci-dessous sont deja remplis jusqu'au tier 5. Ne pas le baisser ensuite. */
+    static final int MAX = 3;
+    /** Part de chaque tier parmi les equipements laches, en % ; ce qui reste est de tier 1. */
+    static final double[] SHARE = {0, 0, 17, 3, 0.6, 0.1};
     /** Valeur des stats par tier, en % du jet normal. */
-    private static final int[] PERCENT = {0, 100, 115, 130};
-    /** Cout de la fusion : niveau de l'objet x ce nombre (de tier 1 a 2, de tier 2 a 3). */
-    private static final int[] COST = {0, 10, 50};
-    static final int NEEDED = 3, MAX = 3;
+    private static final int[] PERCENT = {0, 100, 115, 130, 145, 160};
+    /** Cout de la fusion depuis ce tier : niveau de l'objet x ce nombre. */
+    private static final int[] COST = {0, 10, 50, 250, 1_000};
+    static final int NEEDED = 3;
     /** Stats courantes : arrondies au-dessus, et au moins +1 par tier. */
     private static final Set<Integer> LIGHT = Set.of(Constant.STATS_ADD_VITA, Constant.STATS_ADD_FORC, Constant.STATS_ADD_INTE,
             Constant.STATS_ADD_CHAN, Constant.STATS_ADD_AGIL, Constant.STATS_ADD_SAGE, Constant.STATS_ADD_INIT, Constant.STATS_ADD_PODS);
@@ -52,7 +58,7 @@ public final class Tiers {
 
     /** Effet qui porte le tier. */
     public static final int MARKER = 990;
-    private static final String TEXT = "Tier ";
+    private static final List<String> NAMES = List.of("", "Tier I", "Tier II", "Tier III", "Tier IV", "Tier V");
     /** Deux demandes identiques plus rapprochees que cela sont un double clic. */
     private static final long DOUBLE_CLICK = 1_500;
 
@@ -62,8 +68,7 @@ public final class Tiers {
     // ---------- Lecture ----------
 
     public static int of(GameObject object) {
-        String text = object.getTxtStat().get(MARKER);
-        return text == null ? 1 : text.equals(TEXT + 3) ? 3 : 2;
+        return Math.max(1, NAMES.indexOf(object.getTxtStat().getOrDefault(MARKER, "")));
     }
 
     /** Maximums naturels d'un objet, montes selon son tier : la forgemagie traite un tier 3 comme un objet plus riche. */
@@ -107,7 +112,8 @@ public final class Tiers {
 
     /** Tier d'un equipement lache ; « roll » est tire entre 0 et 100. */
     static int roll(double roll) {
-        return roll < TIER3 ? 3 : roll < TIER3 + TIER2 ? 2 : 1;
+        for (int tier = MAX; tier > 1; tier--) if ((roll -= SHARE[tier]) < 0) return tier;
+        return 1;
     }
 
     // ---------- Objets concernes ----------
@@ -143,6 +149,14 @@ public final class Tiers {
         }
     }
 
+    static List<ObjectTemplate> pool() {
+        return Pool.ITEMS;
+    }
+
+    static double chance(Monster monster) {
+        return Math.min(100, CHANCE * (monster.isBoss() ? BOSS : monster.isArchMonster() || Archimonstres.managed(monster) ? ARCHI : 1));
+    }
+
     /** Bornes de niveau de l'objet pour un monstre de ce niveau. */
     static int[] levels(int monster) {
         int level = Math.max(1, Math.min(200, monster));
@@ -167,16 +181,14 @@ public final class Tiers {
         for (Fighter fighter : losers) {
             if (fighter.isInvocation() || fighter.getMob() == null) continue;
             Monster monster = fighter.getMob().getTemplate();
-            double chance = monster.isBoss() ? CHANCE_BOSS
-                    : monster.isArchMonster() || Archimonstres.managed(monster) ? CHANCE_ARCHI : CHANCE;
-            if (ThreadLocalRandom.current().nextDouble(100) >= chance) continue;
-            ObjectTemplate template = pick(fighter.getLvl());
+            if (ThreadLocalRandom.current().nextDouble(100) >= chance(monster)) continue;
+            ObjectTemplate template = ButinTiers.pick(monster, fighter.getLvl());
             if (template != null) drops.add(World.Drop.sure(template.getId()));
         }
     }
 
     /**
-     * Donne les exemplaires de tier 2 et 3 parmi « quantity » equipements laches et renvoie combien restent a donner
+     * Donne les exemplaires de tier 2 ou plus parmi « quantity » equipements laches et renvoie combien restent a donner
      * normalement. Appele en tenant le verrou du sac.
      */
     public static int giveDrops(Player owner, ObjectTemplate template, int quantity) {
@@ -200,14 +212,14 @@ public final class Tiers {
         }
         if (owner.addItem(object, true, false)) World.world.addGameObject(object);
         else data.delete(object); // regroupe avec un exemplaire identique : la ligne creee ne sert plus
-        owner.sendMessage("<b>Tier " + tier + " !</b> " + owner.getName() + " gagne « " + template.getName() + " », +"
+        owner.sendMessage("<b>" + NAMES.get(tier) + " !</b> " + owner.getName() + " gagne « " + template.getName() + " », +"
                 + (PERCENT[tier] - 100) + " % de stats." + (tier < MAX ? " Trois exemplaires se fusionnent : écris .fusion" : ""));
         return true;
     }
 
     private static void mark(GameObject object, int tier) {
         object.setStats(new Stats(raise(object.getStats().getEffects(), Forgemagie.naturalMax(object), of(object), tier)));
-        object.addTxtStat(MARKER, TEXT + tier);
+        object.addTxtStat(MARKER, NAMES.get(tier));
     }
 
     // ---------- Fusion ----------
@@ -245,7 +257,7 @@ public final class Tiers {
         }
 
         String label() {
-            return template.getName() + " (tier " + tier + ")";
+            return template.getName() + " (" + NAMES.get(tier) + ")";
         }
     }
 
@@ -371,7 +383,7 @@ public final class Tiers {
         SocketManager.GAME_SEND_OAKO_PACKET(player, result);
         SocketManager.GAME_SEND_Ow_PACKET(player);
         SocketManager.GAME_SEND_STATS_PACKET(player);
-        return new Answer(true, "<b>Fusion réussie</b> : " + group.template.getName() + " est maintenant de tier " + (tier + 1)
+        return new Answer(true, "<b>Fusion réussie</b> : " + group.template.getName() + " est maintenant " + NAMES.get(tier + 1)
                 + " (+" + (PERCENT[tier + 1] - 100) + " % de stats). Coût : " + group.cost() + " kamas.", "");
     }
 
@@ -397,6 +409,8 @@ public final class Tiers {
 
     private static String command(Player player, String wish, Shown shown) {
         if (wish.isEmpty()) return list(player, shown);
+        String refusal = refusal(player);
+        if (refusal != null) return refusal;
         int template, tier;
         String confirmation = "";
         if (wish.equalsIgnoreCase("oui")) {
@@ -444,8 +458,8 @@ public final class Tiers {
         StringBuilder text = new StringBuilder("<b>Fusions possibles</b> (écris .fusion et le numéro)");
         for (int i = 0; i < shown.list.size(); i++) {
             Group group = shown.list.get(i);
-            text.append("\n").append(i + 1).append(". ").append(group.label()).append(" x").append(group.count).append(" : tier ")
-                    .append(group.tier + 1).append(" pour ").append(group.cost()).append(" kamas")
+            text.append("\n").append(i + 1).append(". ").append(group.label()).append(" x").append(group.count).append(" : ")
+                    .append(NAMES.get(group.tier + 1)).append(" pour ").append(group.cost()).append(" kamas")
                     .append(group.confirmation().isEmpty() ? "" : ", porte des runes");
         }
         return text.toString();

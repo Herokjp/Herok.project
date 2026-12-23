@@ -62,6 +62,7 @@ public final class Archimonstres {
     };
     private static final Map<Integer, Integer> ARCHI = new HashMap<>();
     private static final Set<Integer> IDS = new HashSet<>();
+    private static final Map<Integer, Integer> NORMAL = new HashMap<>();
 
     /** Archimonstre -> groupe ou il se trouve. Le groupe disparait de la memoire avec sa carte ou son combat. */
     private static final Map<Integer, WeakReference<MonsterGroup>> ALIVE = new HashMap<>();
@@ -73,6 +74,7 @@ public final class Archimonstres {
         for (int i = 0; i < PAIRS.length; i += 2) {
             ARCHI.put(PAIRS[i], PAIRS[i + 1]);
             IDS.add(PAIRS[i + 1]);
+            NORMAL.put(PAIRS[i + 1], PAIRS[i]);
         }
     }
 
@@ -82,6 +84,11 @@ public final class Archimonstres {
     /** Vrai pour un archimonstre que ce module gere : il ne doit pas apparaitre autrement (monstres « extra »). */
     public static boolean managed(Monster monster) {
         return Modules.ARCHIMONSTRES && monster != null && IDS.contains(monster.getId());
+    }
+
+    /** Monstre normal d'un archimonstre ; tout autre numero est rendu tel quel. */
+    static int normal(int id) {
+        return NORMAL.getOrDefault(id, id);
     }
 
     /** Delai de retour en ms : 1 h 30 au niveau 1, 9 h au niveau 200. */
