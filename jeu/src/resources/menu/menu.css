@@ -8,7 +8,7 @@
 [hidden] { display: none !important; }
 /* une image vide : sinon le fond de body passe a toute la page et bouche les coins */
 html { height: 100%; background: linear-gradient(transparent, transparent); }
-body { display: flex; flex-direction: column; height: 100%; margin: 0; border: 3px solid #fff; border-radius: 13px; overflow: hidden; background: var(--beige); color: var(--marron); font: 10px/1.3 Verdana, Tahoma, "DejaVu Sans", sans-serif; }
+body { display: flex; flex-direction: column; height: 100%; margin: 0; border: 3px solid #fff; border-radius: 13px; overflow: hidden; background: linear-gradient(var(--marron) 20px, var(--beige) 20px); color: var(--marron); font: 10px/1.3 Verdana, Tahoma, "DejaVu Sans", sans-serif; }
 html:not(.jeu) { background: #93866c; }
 /* Si la fenetre du jeu ne sait pas montrer la transparence */
 .plein { background: #fff; }
