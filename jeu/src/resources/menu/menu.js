@@ -51,8 +51,8 @@ async function agir(chemin, corps, bouton) {
     const texte = (await appel(chemin, corps)).message;
     // Une fusion ratee est acceptee par le serveur, mais s'affiche en rouge.
     message(texte, chemin === '/api/fusion' && texte.startsWith('Fusion ratée'));
-    // Dans la fenetre du jeu, laisser voir le coffre qui s'ouvre ou le personnage qui part.
-    if (corps.action === 'coffre' || (chemin === '/api/autopilote' && texte.startsWith('Autopilote vers '))) fermerMenu();
+    // Dans la fenetre du jeu, laisser voir le coffre qui s'ouvre, le personnage qui part ou les cases de départ.
+    if (corps.action === 'coffre' || corps.action === 'placer' || (chemin === '/api/autopilote' && texte.startsWith('Autopilote vers '))) fermerMenu();
     return true;
   } catch (e) {
     message(e.message, true);
@@ -241,11 +241,12 @@ async function montrerHeros() {
   vider($('h-equipe'), ...h.equipe.map(p => {
     if (p.joue) {
       const li = noeud('li'), bloc = noeud('div', p.nom);
-      bloc.append(noeud('small', `Niveau ${p.niveau}, dans ta fenêtre du jeu`));
+      bloc.append(noeud('small', `Niveau ${p.niveau}, ` + (h.placement ? 'clique sur sa case dans le jeu' : 'dans ta fenêtre du jeu')));
       li.append(bloc);
       return li;
     }
-    const li = ligne(p.nom, `Niveau ${p.niveau}` + (p.passe ? ', passe ses tours' : ''), 'Jouer', faire('jouer', p.nom));
+    const li = ligne(p.nom, `Niveau ${p.niveau}` + (p.passe ? ', passe ses tours' : ''), ...(h.placement ? ['Placer', faire('placer', p.nom)] : ['Jouer', faire('jouer', p.nom)]));
+    if (h.placement) return li;
     for (const [texte, action] of [[p.passe ? 'Rejouer' : 'Passer', 'passer'], ['Retirer', 'deconnecter']]) {
       const aide = action === 'passer' ? (p.passe ? 'Jouer de nouveau ses tours en combat' : 'Passer ses tours en combat') : 'Déconnecter ce personnage';
       const b = noeud('button', texte, {type: 'button', className: 'second', title: aide});

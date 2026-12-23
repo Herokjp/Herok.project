@@ -51,6 +51,8 @@ public final class Heros {
         private int ignored;
         private volatile long shownAt;
         private volatile boolean leaving;
+        /** Derniere case de placement cliquee, pour ignorer un double clic. */
+        private int placedCell = -1;
 
         Equipe(Player principal) {
             this.principal = this.meneur = this.joue = principal;
@@ -305,7 +307,7 @@ public final class Heros {
         if (fight != null) {
             if (fight.getState() != Constant.FIGHT_STATE_PLACE || next.getFight() != fight)
                 return "En combat, la fenêtre passe toute seule à chaque héros au début de son tour.";
-            show(team, next);
+            select(team, fight, next);
             return null;
         }
         String refusal = busy(player);
@@ -444,6 +446,71 @@ public final class Heros {
 
     // endregion
 
+    // region Placement
+
+    /** Le client n'envoie rien quand on clique sur une case occupee : apres chaque placement, la main passe donc au suivant. */
+    private static void place(Equipe team, Fight fight, Player player, int cell) {
+        // Double clic : le second ne doit pas deplacer le personnage suivant.
+        if (cell == team.placedCell && System.currentTimeMillis() - team.shownAt < 700) return;
+        Player other = occupant(team, fight, cell);
+        if (other == player) return;
+        if (other != null) fight.swapPlaces(player, other);
+        else fight.exchangePlace(player, cell);
+        if (occupant(team, fight, cell) != player) return; // refuse : pas une case de depart, prise par un ami, deja pret
+        team.placedCell = cell;
+        int size = team.membres.size(), index = team.membres.indexOf(player);
+        for (int i = 1; i < size; i++) {
+            Player next = team.membres.get((index + i) % size);
+            if (next.getFight() != fight) continue;
+            select(team, fight, next);
+            return;
+        }
+    }
+
+    /** Drapeau pose sur un autre de ses personnages : c'est lui qu'on place ; s'il n'y a plus de case libre, ils echangent. */
+    private static boolean flag(Equipe team, Fight fight, Player player, int cell) {
+        Player other = occupant(team, fight, cell);
+        if (other == null || other == player) return false;
+        if (fight.isStartFull(fight.getFighterByPerso(player))) place(team, fight, player, cell);
+        else select(team, fight, other);
+        return true;
+    }
+
+    private static Player occupant(Equipe team, Fight fight, int cell) {
+        for (Player member : team.membres) {
+            Fighter fighter = member.getFight() == fight ? fight.getFighterByPerso(member) : null;
+            if (fighter != null && fighter.getCell() != null && fighter.getCell().getId() == cell) return member;
+        }
+        return null;
+    }
+
+    private static void select(Equipe team, Fight fight, Player next) {
+        synchronized (team) {
+            // Le combat a pu commencer entre-temps : la fenetre est deja revenue au meneur.
+            if (fight.getState() != Constant.FIGHT_STATE_PLACE) return;
+            show(team, next);
+        }
+        next.sendMessage("Place maintenant <b>" + next.getName() + "</b> : clique sur une case de départ libre, ou sur « Prêt ».");
+    }
+
+    static boolean isPlacing(Player player) {
+        Fight fight = player.getFight();
+        return fight != null && fight.getState() == Constant.FIGHT_STATE_PLACE;
+    }
+
+    /** Le combat commence (« GS » pas encore envoye) : la fenetre revient au meneur, meme si personne n'a clique sur « Pret ». */
+    public static void fightStarting(Fight fight) {
+        for (Fighter fighter : fight.getFighters(3)) {
+            Player player = fighter.getPlayer();
+            Equipe team = player == null || fighter.isInvocation() ? null : player.equipe;
+            if (team == null || player != team.meneur) continue;
+            team.placedCell = -1;
+            show(team, player);
+        }
+    }
+
+    // endregion
+
     // region Appels du jeu
 
     /** Paquet recu d'une fenetre qui a des heros. Vrai : deja traite. */
@@ -458,6 +525,17 @@ public final class Heros {
             }
         }
         Fight fight = player.getFight();
+        if ((packet.startsWith("Gp") || packet.startsWith("Gf")) && isPlacing(player)) {
+            int cell;
+            try {
+                cell = Integer.parseInt(packet.substring(2));
+            } catch (NumberFormatException e) {
+                return true;
+            }
+            if (packet.charAt(1) == 'f') return flag(team, fight, player, cell);
+            place(team, fight, player, cell);
+            return true;
+        }
         // Double clic sur « fin de tour » : le second ne doit pas faire passer le tour du heros suivant.
         if (packet.equals("Gt") && System.currentTimeMillis() - team.shownAt < 700) return true;
         if (packet.startsWith("GR") && fight != null && fight.getState() == Constant.FIGHT_STATE_PLACE) {

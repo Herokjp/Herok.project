@@ -79,7 +79,8 @@ public final class CommandesHeros {
                     others.add(Map.of("nom", known.name, "niveau", known.level));
         }
         return Map.of("heros", Modules.HEROS, "equipe", team, "autres", others, "coffre", Modules.COFFRE,
-                "comptePris", player == null ? 0 : player.getAccount().getPlayers().size(), "compteMax", Account.MAX_PLAYERS);
+                "comptePris", player == null ? 0 : player.getAccount().getPlayers().size(), "compteMax", Account.MAX_PLAYERS,
+                "placement", player != null && Heros.isPlacing(player));
     }
 
     /** Creation depuis le menu, sur le compte du personnage joue. {refus, reponse} : l'un des deux est null. */
@@ -120,6 +121,9 @@ public final class CommandesHeros {
                 return Heros.members(player).size() < before ? new String[]{null, answer} : new String[]{answer, null};
             case "jouer":
                 return new String[]{Heros.play(player, name), "Tu joues maintenant " + name + "."};
+            case "placer":
+                if (!Heros.isPlacing(player)) return new String[]{"Le placement est terminé.", null};
+                return new String[]{Heros.play(player, name), "Clique sur la case de départ de " + name + "."};
             case "passer":
                 return new String[]{null, pass(player, name)};
             default:
