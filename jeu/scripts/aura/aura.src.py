@@ -24,11 +24,12 @@ DOSSIER = "\x17\x0e\x1d"    # « clips/extra/ »
 def outils(moi):
     A = {}
     A.teintes = [0, 0xA8642A, 0x1E8FFF, 0xFFA200, 0xB44DFF, 0xFF3B2F]
+    A.chiffres = [0, 0xFF8A2B, 0x1E9BFF, 0xFFC400, 0xC04DFF, 0xFF2E2E]
     A.claires = [0, 0xE0A878, 0xBFE3FF, 0xFFF3B0, 0xEBCBFF, 0xFFD9A0]
     A.romains = ["", "I", "II", "III", "IV", "V"]
 
     def lueur(m, r, b, couleur, alpha):
-        m.beginGradientFill("radial", [couleur, couleur, couleur], [alpha, alpha * 0.8, 0], [0, 130, 255], {"matrixType": "box", "x": 0 - r, "y": 0 - r, "w": r * 2, "h": r * 2, "r": 0})
+        m.beginGradientFill("radial", [couleur, couleur, couleur], [alpha, alpha * 0.6, 0], [0, 130, 255], {"matrixType": "box", "x": 0 - r, "y": 0 - r, "w": r * 2, "h": r * 2, "r": 0})
         m.moveTo(0 - b, 0 - b)
         m.lineTo(r, 0 - b)
         m.lineTo(r, b)
@@ -50,33 +51,43 @@ def outils(moi):
             i += 1
     A.rayons = rayons
 
-    def trait(m, x, y, x2, y2):
+    def pave(m, x, y, l, h, couleur):
+        m.beginFill(couleur, 100)
         m.moveTo(x, y)
-        m.lineTo(x2, y2)
-    A.trait = trait
+        m.lineTo(x + l, y)
+        m.lineTo(x + l, y + h)
+        m.lineTo(x, y + h)
+        m.lineTo(x, y)
+        m.endFill()
+    A.pave = pave
 
-    # Chiffre romain trace au trait, sans case : ombre sombre puis couleur, lisible sur tout fond
+    # Chiffre romain, coin bas gauche en 0,0 : barres droites, contour presque noir arrondi (creux entre les barres : pas d'effet de case), puis couleur vive
     def chiffre(m, tier):
-        passe = 0
-        while passe < 2:
-            if passe == 0:
-                m.lineStyle(9, 0x1E1810, 100)
-            else:
-                m.lineStyle(5.5, A.claires[tier], 100)
-            if tier < 4:
-                i = 0
-                while i < tier:
-                    A.trait(m, 9 + i * 8, 80, 9 + i * 8, 92)
-                    i += 1
-            else:
-                x = 9
-                if tier == 4:
-                    A.trait(m, 9, 80, 9, 92)
-                    x = 17
-                A.trait(m, x, 80, x + 6, 92)
-                A.trait(m, x + 6, 92, x + 12, 80)
-            passe += 1
+        c = A.chiffres[tier]
+        n = tier if tier < 4 else 5 - tier
+        i = 0
+        while i < n:
+            m.lineStyle(3.6, 0x0C0A08, 100)
+            m.moveTo(1.8 + i * 3.5, -6)
+            m.lineTo(1.8 + i * 3.5, -2)
+            m.lineStyle(undefined)
+            i += 1
+        if tier > 3:
+            x = n * 3.5 + 1.8
+            A.vet(m, x, 3.6, 0x0C0A08)
+            A.vet(m, x, 2.4, c)
+        i = 0
+        while i < n:
+            A.pave(m, 0.6 + i * 3.5, -7, 2.4, 6, c)
+            i += 1
+
+    def vet(m, x, epaisseur, couleur):
+        m.lineStyle(epaisseur, couleur, 100)
+        m.moveTo(x, -6)
+        m.lineTo(x + 2, -2)
+        m.lineTo(x + 4, -6)
         m.lineStyle(undefined)
+    A.vet = vet
     A.chiffre = chiffre
 
     def etoile(m, r):
@@ -90,51 +101,6 @@ def outils(moi):
             i += 1
         m.endFill()
     A.etoile = etoile
-
-    # Derriere l'image de l'objet
-    def fond(m, tier):
-        if tier < 2:
-            return
-        c = A.teintes[tier]
-        g = m.createEmptyMovieClip("lueur", 1)
-        g._x = 50
-        g._y = 50
-        if tier == 2:
-            A.lueur(g, 50, 50, c, 100)
-            return
-        A.lueur(g, 50, 50, c, 100)
-        t = m.createEmptyMovieClip("rayons", 2)
-        t._x = 50
-        t._y = 50
-        A.rayons(t, 6 + tier, 48, 0.14, 0xFFF3B0, 90)
-        m.debut = getTimer()
-
-        def tourne():
-            s = (getTimer() - this.debut) / 1000
-            this.rayons._rotation = s * 24
-            this.lueur._alpha = 88 + 12 * Math.sin(s * 3)
-        m.onEnterFrame = tourne
-    A.fond = fond
-
-    # Devant l'image : chiffre, et etoile a partir du tier III
-    def devant(m, tier):
-        if tier > 2:
-            e = m.createEmptyMovieClip("etoile", 1)
-            A.etoile(e, 15)
-            m.debut = getTimer()
-
-            def brille():
-                s = (getTimer() - this.debut) / 1300
-                k = Math.floor(s)
-                f = s - k
-                this.etoile._x = [84, 20, 78, 50][k % 4]
-                this.etoile._y = [18, 22, 74, 12][k % 4]
-                this.etoile._rotation = f * 90
-                this.etoile._xscale = 100 * Math.sin(f * Math.PI)
-                this.etoile._yscale = this.etoile._xscale
-            m.onEnterFrame = brille
-        A.chiffre(m.createEmptyMovieClip("chiffre", 2), tier)
-    A.devant = devant
 
     # Moment de surprise, par-dessus tout le jeu ; aucun bouton : les clics passent au travers
     def fete(tier, nom):
@@ -242,50 +208,22 @@ def lire(o):
     return 1 if _global.auraTiers.tier1[o.unicID] else 0
 
 
-def habiller(ou, dedans, profondeur, tier, x, y, l, h):
-    """Pose, change ou retire l'aura ; dedans = clip qui contient l'image, ou passer derriere elle."""
-    if ou._mcAura.tier == tier and tier > 0:
-        A = _global.auraTiers
-    else:
-        dedans._mcAuraFond.removeMovieClip()
+def habiller(ou, profondeur, tier, x, y, l, h):
+    """Pose, change ou retire le chiffre, en bas a gauche de la case ; meme taille partout."""
+    if ou._mcAura.tier != tier:
         ou._mcAura.removeMovieClip()
-        if not tier > 0:
-            return
-        A = _global.auraTiers
-        A.fond(dedans.createEmptyMovieClip("_mcAuraFond", 15 if dedans == ou else 0 - 50), tier)
-        m = ou.createEmptyMovieClip("_mcAura", profondeur)
-        m.tier = tier
-        A.devant(m, tier)
+        if tier > 0:
+            m = ou.createEmptyMovieClip("_mcAura", profondeur)
+            m.tier = tier
+            _global.auraTiers.chiffre(m, tier)
+    if not tier > 0:
+        return
     m = ou._mcAura
-    f = dedans._mcAuraFond
-    m._x = x
-    m._y = y
-    f._x = x if dedans == ou else x - dedans._x
-    f._y = y if dedans == ou else y - dedans._y
-    m._xscale = l
-    f._xscale = l
-    m._yscale = h
-    f._yscale = h
-    # Ligne de butin : le client coupe le bas de la case, le chiffre remonte. Fiche : l'image est grande, le chiffre reste discret.
-    k = 1
-    if l < 30:
-        k = 1.15
-    if l > 60:
-        k = 0.52
-    # Ligne de butin : l'objet y est dessine en haut a gauche du milieu de la case
-    f.lueur._x = 41 if l < 30 else 50
-    f.lueur._y = 39 if l < 30 else 50
-    f.rayons._x = f.lueur._x
-    f.rayons._y = f.lueur._y
-    # Fiche : rien ne la coupe, la lueur deborde de l'objet pour rester visible
-    f.lueur._xscale = 84 if l < 30 else (124 if l > 60 else 100)
-    f.lueur._yscale = f.lueur._xscale
-    f.rayons._xscale = f.lueur._xscale
-    f.rayons._yscale = f.lueur._xscale
-    m.chiffre._xscale = 100 * k
-    m.chiffre._yscale = 100 * k
-    m.chiffre._x = 4 * (1 - k)
-    m.chiffre._y = 97 * (1 - k) - (13 if l < 30 else 0)
+    # Ligne de butin : petites cases, et le client en coupe le bas
+    m._xscale = 80 if l < 30 else 100
+    m._yscale = m._xscale
+    m._x = Math.round(x + 1)
+    m._y = Math.round(y + h - (l * 0.16 if l < 30 else 1))
 
 
 def installer(moi):
@@ -310,12 +248,12 @@ def installer(moi):
         t = lire(o)
         this.auraVu = t
         ecrire.call(this, o)
-        habiller(this, this, 40, t, 0, 0, this[LARGEUR], this[HAUTEUR])
+        habiller(this, 40, t, 0, 0, this[LARGEUR], this[HAUTEUR])
 
     def retailler():
         taille.call(this)
         if this.auraVu > 0:
-            habiller(this, this, 40, this.auraVu, 0, 0, this[LARGEUR], this[HAUTEUR])
+            habiller(this, 40, this.auraVu, 0, 0, this[LARGEUR], this[HAUTEUR])
     c.addProperty(CONTENU, c[LIRE], poser)
     c.size = retailler
     c.auraTiers = True
@@ -326,7 +264,7 @@ def installer(moi):
             montrer.call(this, o)
             i = this._ldrIcon
             c = Math.min(i[LARGEUR], i[HAUTEUR])
-            habiller(this, i, 9000, lire(o), i._x + (i[LARGEUR] - c) / 2, i._y + (i[HAUTEUR] - c) / 2, c, c)
+            habiller(this, 9000, lire(o), i._x + (i[LARGEUR] - c) / 2, i._y + (i[HAUTEUR] - c) / 2, c, c)
         v[MONTRER] = fiche
     return True
 

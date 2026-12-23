@@ -454,7 +454,7 @@ function dessinerObjet(o) {
     const rangee = noeud('div', undefined, {className: 'e-tiers'});
     rangee.append(noeud('span', 'Quand il tombe :'), ...o.tiers.map((p, i) => {
       const bloc = noeud('span', undefined, {className: 'e-tier'});
-      bloc.append(vignette('objet', o.id, o.type, i + 1), etiquetteTier(i + 1), noeud('b', pourcent(p)));
+      bloc.append(vignette('objet', o.id, o.type), etiquetteTier(i + 1), noeud('b', pourcent(p)));
       return bloc;
     }));
     morceaux.push(rangee);
