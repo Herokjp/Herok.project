@@ -4774,7 +4774,7 @@ public class Fight {
                 }
 
                 kamas = new Couple<>(minKamas, maxKamas);
-                if (this.getType() == Constant.FIGHT_TYPE_PVM) Tiers.addDrops(loosers, dropsPlayers);
+                if (this.getType() == Constant.FIGHT_TYPE_PVM) Tiers.addDrops(loosers, dropsPlayers, winners, starFactor);
             }
             // Sort fighter by prospecting.
             ArrayList<Fighter> temporary1 = new ArrayList<>();

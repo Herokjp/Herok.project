@@ -37,12 +37,14 @@ public final class Tiers {
     /** Tier le plus haut, de 2 a 5. Les tableaux ci-dessous sont deja remplis jusqu'au tier 5. Ne pas le baisser ensuite. */
     static final int MAX = 3;
     /** Part de chaque tier parmi les equipements laches, en % ; ce qui reste est de tier 1. */
-    static final double[] SHARE = {0, 0, 17, 3, 0.6, 0.1};
+    static final double[] SHARE = {0, 0, 5, 0.05, 0.005, 0.0005};
     /** Valeur des stats par tier, en % du jet normal. */
     private static final int[] PERCENT = {0, 100, 115, 130, 145, 160};
     /** Cout de la fusion depuis ce tier : niveau de l'objet x ce nombre. */
     private static final int[] COST = {0, 10, 50, 250, 1_000};
     static final int NEEDED = 3;
+    /** Reussite de la fusion depuis ce tier, en %. Echec : le meilleur des trois est rendu tel quel, les deux autres sont perdus. */
+    private static final int[] SUCCESS = {0, 100, 25, 15, 10};
     /** Stats courantes : arrondies au-dessus, et au moins +1 par tier. */
     private static final Set<Integer> LIGHT = Set.of(Constant.STATS_ADD_VITA, Constant.STATS_ADD_FORC, Constant.STATS_ADD_INTE,
             Constant.STATS_ADD_CHAN, Constant.STATS_ADD_AGIL, Constant.STATS_ADD_SAGE, Constant.STATS_ADD_INIT, Constant.STATS_ADD_PODS);
@@ -169,10 +171,17 @@ public final class Tiers {
         return RARITY[i] + (RARITY[i + 1] - RARITY[i]) * (at - i);
     }
 
+    /** Effet adouci de la prospection : 100 -> x1, 300 -> x1,5, 500 -> x2. */
+    public static double prospecting(double prospection) {
+        return 1 + Math.max(0, prospection - 100) / 400;
+    }
+
     /** Chance, en %, que ce monstre lache l'equipement de ce niveau quand c'est lui qui est tire dans sa liste. */
-    public static double chance(Monster monster, int itemLevel) {
-        return Math.min(100, CHANCE * rarity(itemLevel)
-                * (monster.isBoss() ? BOSS : monster.isArchMonster() || Archimonstres.managed(monster) ? ARCHI : 1));
+    public static double chance(Monster monster, int itemLevel, double prospecting) {
+        boolean boss = monster.isBoss(), archi = !boss && (monster.isArchMonster() || Archimonstres.managed(monster));
+        double base = CHANCE * rarity(itemLevel) * (boss ? BOSS : archi ? ARCHI : 1);
+        // Etoiles et prospection ne poussent jamais un monstre normal au-dela de 20 % (archimonstre 45 %, boss 75 %).
+        return Math.min(100, Math.max(base, Math.min(base * prospecting, boss ? 75 : archi ? 45 : 20)));
     }
 
     /** Bornes de niveau de l'objet pour un monstre de ce niveau. */
@@ -194,13 +203,16 @@ public final class Tiers {
      * Un tirage par monstre battu. L'objet gagne rejoint le butin du combat, que le premier gagnant ramasse (action -2) ;
      * son tier est tire a la remise, comme pour tout equipement lache.
      */
-    public static void addDrops(Collection<Fighter> losers, Collection<World.Drop> drops) {
+    public static void addDrops(Collection<Fighter> losers, Collection<World.Drop> drops, Collection<Fighter> winners, double stars) {
         if (!Modules.TIERS) return;
+        // Un seul tirage pour toute l'equipe : c'est sa prospection moyenne qui compte, et les etoiles du groupe.
+        double factor = stars * prospecting(winners.stream().filter(fighter -> fighter.getPlayer() != null && !fighter.isInvocation())
+                .mapToInt(fighter -> Fighter.prospection(fighter.getTotalStats())).average().orElse(100));
         for (Fighter fighter : losers) {
             if (fighter.isInvocation() || fighter.getMob() == null) continue;
             Monster monster = fighter.getMob().getTemplate();
             ObjectTemplate template = ButinTiers.pick(monster, fighter.getLvl());
-            if (template != null && ThreadLocalRandom.current().nextDouble(100) < chance(monster, template.getLevel())) drops.add(World.Drop.sure(template.getId()));
+            if (template != null && ThreadLocalRandom.current().nextDouble(100) < chance(monster, template.getLevel(), factor)) drops.add(World.Drop.sure(template.getId()));
         }
     }
 
@@ -362,6 +374,7 @@ public final class Tiers {
         ObjectData.CrusherBatch batch;
         Group group;
         GameObject result;
+        boolean success;
         synchronized (player.getItems()) {
             if (doubled(player, key, false)) return refuse("Cette fusion vient d'être faite. Recommence dans un instant pour en faire une autre.");
             group = groups(player).stream().filter(g -> g.template.getId() == template && g.tier == tier).findFirst().orElse(null);
@@ -376,7 +389,8 @@ public final class Tiers {
                         + ") sont gardés, ceux des deux autres sont perdus. Pour continuer, écris : .fusion oui", wanted);
 
             result = group.chosen.get(0).getClone(1, false);
-            mark(result, tier + 1);
+            success = ThreadLocalRandom.current().nextInt(100) < SUCCESS[tier];
+            if (success) mark(result, tier + 1);
             Map<GameObject, Integer> used = new LinkedHashMap<>();
             for (GameObject object : group.chosen) used.merge(object, 1, Integer::sum);
             List<ObjectData.CrusherDebit> debits = new ArrayList<>();
@@ -400,6 +414,8 @@ public final class Tiers {
         SocketManager.GAME_SEND_OAKO_PACKET(player, result);
         SocketManager.GAME_SEND_Ow_PACKET(player);
         SocketManager.GAME_SEND_STATS_PACKET(player);
+        if (!success) return new Answer(true, "<b>Fusion ratée</b> : ton meilleur " + group.label() + " est gardé, les deux autres sont perdus. Coût : "
+                + group.cost() + " kamas.", "");
         return new Answer(true, "<b>Fusion réussie</b> : " + group.template.getName() + " est maintenant " + NAMES.get(tier + 1)
                 + " (+" + (PERCENT[tier + 1] - 100) + " % de stats). Coût : " + group.cost() + " kamas.", "");
     }
@@ -476,7 +492,7 @@ public final class Tiers {
         for (int i = 0; i < shown.list.size(); i++) {
             Group group = shown.list.get(i);
             text.append("\n").append(i + 1).append(". ").append(group.label()).append(" x").append(group.count).append(" : ")
-                    .append(NAMES.get(group.tier + 1)).append(" pour ").append(group.cost()).append(" kamas")
+                    .append(NAMES.get(group.tier + 1)).append(" pour ").append(group.cost()).append(" kamas, ").append(SUCCESS[group.tier]).append(" % de réussite")
                     .append(group.confirmation().isEmpty() ? "" : ", porte des runes");
         }
         return text.toString();
@@ -488,7 +504,7 @@ public final class Tiers {
         List<Object> lines = new ArrayList<>();
         if (Modules.TIERS && player != null)
             for (Group group : groups(player))
-                lines.add(Map.of("modele", group.template.getId(), "nom", group.template.getName(), "type", group.template.getType(),
+                lines.add(Map.of("modele", group.template.getId(), "chance", SUCCESS[group.tier], "nom", group.template.getName(), "type", group.template.getType(),
                         "niveau", group.template.getLevel(), "tier", group.tier, "quantite", group.count, "possible", group.ready(),
                         "cout", group.cost(), "confirmation", group.confirmation()));
         return Map.of("actif", Modules.TIERS, "necessaire", NEEDED, "objets", lines);
