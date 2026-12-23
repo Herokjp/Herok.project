@@ -357,7 +357,6 @@ public final class Encyclopedie {
         Map<Integer, Map<String, List<World.Drop>>> tout = butins.getOrDefault(monstre.getId(), Map.of()),
                 groupes = seul == 0 ? tout : tout.containsKey(seul) ? Map.of(seul, tout.get(seul)) : Map.of();
         Map<Integer, Map<Integer, Double>> equipements = parts.getOrDefault(monstre.getId(), Map.of());
-        double tirage = Modules.TIERS ? Tiers.chance(monstre) : 0;
         Map<Integer, Integer> grades = grades(monstre);
         List<Gain> gains = new ArrayList<>();
         groupes.forEach((objet, conditions) -> conditions.forEach((condition, drops) -> {
@@ -370,7 +369,7 @@ public final class Encyclopedie {
                     World.Drop copie = drop.copy(grade.getKey());
                     if (copie != null) base += copie.getLocalPercent();
                 }
-                double equipement = condition.isEmpty() ? tirage * equipements.getOrDefault(objet, Map.of()).getOrDefault(grade.getKey(), 0.0) : 0;
+                double equipement = condition.isEmpty() && Modules.TIERS ? Tiers.chance(monstre, World.world.getObjTemplate(objet).getLevel()) * equipements.getOrDefault(objet, Map.of()).getOrDefault(grade.getKey(), 0.0) : 0;
                 double butin = 100 * (1 - rate), total = 100 * (1 - rate * (1 - equipement / 100));
                 poids += grade.getValue();
                 somme += total * grade.getValue();
@@ -526,7 +525,7 @@ public final class Encyclopedie {
                 }).toList());
         int autre = Archimonstres.normal(id) != id ? Archimonstres.normal(id) : Archimonstres.archi(id);
         if (autre != 0 && World.world.getMonstre(autre) != null) fiche.put("autre", resume(World.world.getMonstre(autre)));
-        if (Modules.TIERS && !parts.getOrDefault(id, Map.of()).isEmpty()) fiche.put("tirage", arrondi(Tiers.chance(monstre)));
+        if (Modules.TIERS && !parts.getOrDefault(id, Map.of()).isEmpty()) fiche.put("tirage", arrondi(ButinTiers.total(monstre)));
         fiche.put("butin", gains(monstre, 0, f).stream().filter(gain -> World.world.getObjTemplate(gain.objet) != null).map(gain -> {
             Map<String, Object> ligne = resume(World.world.getObjTemplate(gain.objet));
             taux(ligne, gain);
