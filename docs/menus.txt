@@ -10,6 +10,10 @@ Cinq petits boutons au-dessus de la discussion, a la suite de la chaise :
 - Chaque menu garde son onglet, sa recherche et sa place tant que le jeu reste ouvert.
 - Un module coupe (game\game.config.properties, puis relancer) cache son onglet, et le bouton si le menu est vide.
 
+SI LES BOUTONS DISPARAISSENT
+- F9 ouvre toujours le menu.
+- boutons-menus.txt, a cote de hotes-refuses.txt, note quand et pourquoi ils sont montres ou caches (200 lignes au plus, aucun nom).
+
 LIMITES
 - Fenetre du jeu tres petite (500 x 420) : les boutons ne s'affichent pas, F9 marche.
 - Serveur arrete avant l'entree en jeu : seul le coffre s'affiche.

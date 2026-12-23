@@ -183,6 +183,21 @@ if (process.type === 'browser') try {
     <a href="${ADRESSE}?jeu=1">R\u00e9essayer</a><a href="${ADRESSE}#fermer">Fermer</a></div>`)
   const jeux = new Map() // fenetre du jeu -> son menu
 
+  // Journal boutons-menus.txt, a cote de hotes-refuses.txt : pourquoi les boutons sont montres ou caches. 200 dernieres lignes, aucun nom.
+  const carnet = require('path').join(__dirname, '..', '..', '..', 'boutons-menus.txt')
+  let lignes = null; let derniere = ''
+  const noter = essai(quoi => {
+    if (quoi === derniere) return
+    derniere = quoi
+    const fs = require('fs')
+    if (!lignes) { lignes = []; essai(() => { lignes = fs.readFileSync(carnet, 'utf8').split('\r\n').filter(Boolean) })() }
+    const l = new Date().toLocaleString('sv') + ' ' + quoi
+    lignes.push(l)
+    if (lignes.length <= 200) fs.appendFileSync(carnet, l + '\r\n')
+    else { lignes = lignes.slice(-150); fs.writeFileSync(carnet, lignes.join('\r\n') + '\r\n') }
+  })
+  noter('--- lancement')
+
   // Session a part, en memoire. Le blocage Internet ci-dessus s'y applique (session-created) ; ici on ne garde que l'adresse du menu.
   // Une par fenetre : Chromium partage l'agrandissement d'une meme adresse dans une session.
   let numero = 0
@@ -239,22 +254,58 @@ if (process.type === 'browser') try {
     })
     // La rangee monte quand le joueur agrandit la discussion, et n'existe pas a la connexion : on la cherche a l'image
     // (une bande de 40 unites de large, une fois par seconde) grace au " + " orange ou a la bouche rouge.
-    const montrer = barre => {
+    // Une fois trouvee, elle garde sa derniere place : une image illisible ne cache jamais les boutons pendant le jeu.
+    const enJeu = () => / - Dofus Retro/.test(win.getTitle())
+    const attachee = () => win.getBrowserViews().includes(jeu.bouton)
+    const montrer = (barre, raison) => {
       const avant = jeu.barre
       jeu.barre = barre
       if (!barre) { if (avant) win.removeBrowserView(jeu.bouton) } else {
         if (!avant) { win.addBrowserView(jeu.bouton); if (jeu.ouvert) win.addBrowserView(jeu.panneau); setTimeout(jeu.preparer, 1500) }
         if (!avant || avant.x !== barre.x || avant.y !== barre.y) placer()
+        jeu.place = barre
       }
+      if (barre ? !avant || avant.x !== barre.x || Math.abs(avant.y - barre.y) > 1 : avant) noter(barre ? `montres en ${barre.x} ${Math.round(barre.y)} (${raison})` : `caches (${raison})`)
     }
-    let occupe = false; let rates = 0; let vue1 = false
+    // Remet la vue des boutons si elle manque, est endormie ou est passee derriere le jeu
+    let soins = 0
+    const veiller = essai(async devant => {
+      if (!jeu.barre || !vivant() || !win.isVisible() || win.isMinimized()) return
+      if (!attachee()) { noter('vue des boutons detachee : remise'); win.addBrowserView(jeu.bouton) }
+      if (devant && win.setTopBrowserView) win.setTopBrowserView(jeu.bouton)
+      placer()
+      const e = await marquer()
+      if (devant) jeu.bouton.webContents.invalidate()
+      if (!e || !vivant() || !jeu.barre) return
+      if (!e.hidden || jeu.cachee !== false) soins = 0
+      else if (++soins < 4) { // la page du jeu est visible, pas les boutons : les rattacher
+        noter('boutons endormis : vue rattachee')
+        win.removeBrowserView(jeu.bouton); win.addBrowserView(jeu.bouton); placer()
+      }
+      if (devant) { const b = jeu.bouton.getBounds(); noter(`panneau ${jeu.ouvert ? 'ouvert' : 'ferme'} : ${e.n} boutons, ${b.x} ${b.y} ${b.width}x${b.height}, fenetre ${win.getContentSize().join('x')}`) }
+    })
+    let occupe = false; let rates = 0; let perdues = 0; let titreVu = ''
+    // Une capture peut ne jamais revenir (fenetre recouverte ou masquee) : ne pas l'attendre plus de 3 s
+    const capturer = r => {
+      let fin
+      return Promise.race([c.capturePage(r), new Promise((resolve, reject) => { fin = setTimeout(() => { perdues++; noter('capture sans reponse'); reject(new Error('delai')) }, 3000) })]).finally(() => clearTimeout(fin))
+    }
+    const manquer = () => {
+      rates++
+      if (jeu.barre) {
+        if (rates === 2) noter(`barre illisible, en jeu : ${enJeu()}`)
+        // Vraiment sorti du jeu : le titre n'est plus celui d'un personnage, ni celui que la barre avait
+        if (rates >= 2 && !enJeu() && win.getTitle() !== titreVu) montrer(null, 'plus de personnage')
+      } else if (rates > 15 && enJeu()) montrer(jeu.place || { x: 63.7, y: 432.1 }, 'place habituelle')
+    }
     const reperer = async () => {
-      if (occupe || !vivant() || !jeu.cale || !win.isVisible() || win.isMinimized()) return
+      if (occupe || jeu.cachee || !vivant() || !jeu.cale || !win.isVisible() || win.isMinimized()) return
       occupe = true
       try {
         const lire = async (x, y, x2, y2) => {
           const r = jeu.cale(x, y, x2, y2)
-          const im = await c.capturePage(r); const { width: w, height: h } = im.getSize(); const b = im.toBitmap()
+          const im = await capturer(r); perdues = 0; const { width: w, height: h } = im.getSize(); const b = im.toBitmap()
+          if (!w || !h) throw new Error('image vide')
           const ex = w / (x2 - x); const ey = h / (y2 - y)
           return { h, ey, px: (ux, l) => { const i = (Math.min(h - 1, Math.max(0, l)) * w + Math.min(w - 1, Math.floor((ux - x) * ex))) * 4; return [b[i + 2], b[i + 1], b[i]] } }
         }
@@ -274,17 +325,18 @@ if (process.type === 'browser') try {
           const y = l / s.ey
           const t = await lire(40, y, 64, y + 14)
           const vide = [44, 48, 52, 58.5].every(x => { const q = t.px(x, Math.round(8.5 * t.ey)); return Math.abs(q[0] - 140) < 25 && Math.abs(q[1] - 131) < 25 && Math.abs(q[2] - 104) < 25 }) // en combat, la chaise disparait : prendre sa place
-          rates = 0; vue1 = true
-          montrer({ x: vide ? 41.6 : 63.7, y })
-        } else if (++rates >= 2) montrer(!vue1 && rates > 15 && / - Dofus Retro/.test(win.getTitle()) ? { x: 63.7, y: 432.1 } : null)
-      } catch (e) {} finally { occupe = false }
+          rates = 0; titreVu = win.getTitle()
+          montrer({ x: vide ? 41.6 : 63.7, y }, vide ? 'combat' : 'carte')
+        } else manquer()
+      } catch (e) { essai(manquer)() } finally { occupe = false }
     }
     const mesurer = () => {
-      placer()
+      placer(); veiller()
       if (!vivant()) return
-      c.executeJavaScript("(function(){var e=document.getElementById('flashContainer');if(!e)return null;var r=e.getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,h:r.height}})()")
+      c.executeJavaScript("(function(){var e=document.getElementById('flashContainer');if(!e)return null;var r=e.getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,h:r.height,cachee:document.hidden}})()")
         .then(r => {
           const f = c.getZoomFactor()
+          jeu.cachee = r ? r.cachee : undefined
           jeu.zone = r && r.w > 100 && r.h > 100 ? { x: r.x * f, y: r.y * f, w: r.w * f, h: r.h * f } : null
           placer()
         }).catch(() => {})
@@ -296,15 +348,15 @@ if (process.type === 'browser') try {
       jeu.ouvert = false
       if (jeu.pret) dire('window.menuFerme&&menuFerme()')
       win.removeBrowserView(jeu.panneau)
-      marquer()
       c.focus() // le clavier revient au jeu
+      veiller(true); setTimeout(veiller, 400, true)
     })
     // Coin opaque : la transparence n'est pas prise en charge, la page prend des coins presque droits
     const verifier = () => jeu.ouvert && jeu.panneau.webContents.capturePage({ x: 0, y: 0, width: 1, height: 1 })
       .then(i => { const b = i.toBitmap(); if (b.length > 3 && b[3] > 40) dire("document.documentElement.classList.add('plein')") }).catch(() => {})
     const accueillir = () => dire(`window.menuOuvert&&menuOuvert(${JSON.stringify(win.getTitle())},'${jeu.menu}')`)
     // Boutons presents et bouton du menu ouvert
-    const marquer = () => jeu.bouton.webContents.executeJavaScript(`document.body.style.setProperty('--l',${largeur()});for(const a of document.links){a.hidden=!${JSON.stringify(jeu.menus)}.includes(a.id);a.className=a.id==='${jeu.ouvert ? jeu.menu : ''}'?'actif':''}0`).catch(() => {})
+    const marquer = () => jeu.bouton.webContents.executeJavaScript(`document.body.style.setProperty('--l',${largeur()});for(const a of document.links){a.hidden=!${JSON.stringify(jeu.menus)}.includes(a.id);a.className=a.id==='${jeu.ouvert ? jeu.menu : ''}'?'actif':''}({hidden:document.hidden,n:[...document.links].filter(a=>!a.hidden).length})`).catch(() => {})
     const recevoir = essai(u => { // la page annonce ses menus : #menus-outils,encyclo...
       const liste = u.split('#menus-')[1].split(',')
       jeu.menus = Object.keys(MENUS).filter(m => liste.includes(m))
@@ -338,12 +390,18 @@ if (process.type === 'browser') try {
         if (jeu.pret) setTimeout(verifier, 300); else if (!neuf) jeu.panneau.webContents.loadURL(ADRESSE + '?jeu=1').catch(() => {})
       }
       marquer()
+      veiller(true)
       jeu.panneau.webContents.focus()
     })
     jeu.basculer = menu => jeu.ouvert && (!menu || menu === jeu.menu) ? jeu.fermer() : jeu.ouvrir(menu)
 
     jeu.bouton = vue(u => { const m = u.split('#ouvrir-')[1]; if (MENUS[m]) { jeu.basculer(m); if (!jeu.ouvert && vivant()) c.focus() } })
-    jeu.bouton.webContents.on('did-finish-load', marquer)
+    jeu.bouton.webContents.on('did-finish-load', essai(() => { jeu.bouton.setBackgroundColor('#00000000'); marquer() })) // la transparence se perd si la page est relancee
+    let relances = 0
+    jeu.bouton.webContents.on('render-process-gone', essai((e, d) => {
+      noter('page des boutons arretee : ' + (d && d.reason))
+      if (++relances <= 20) setTimeout(essai(() => { if (vivant()) jeu.bouton.webContents.loadURL(BOUTON).catch(() => {}) }), 1000)
+    }))
     jeu.bouton.setBackgroundColor('#00000000')
     jeu.bouton.webContents.loadURL(BOUTON).catch(() => {})
     jeux.set(win, jeu)
@@ -351,7 +409,7 @@ if (process.type === 'browser') try {
     for (const ev of ['resize', 'maximize', 'unmaximize', 'restore', 'show', 'enter-full-screen', 'leave-full-screen', 'enter-html-full-screen', 'leave-html-full-screen']) win.on(ev, mesurer)
     const horloge = setInterval(() => { if (vivant() && win.isVisible() && !win.isMinimized()) mesurer() }, 2000)
     let tour = 0
-    const guet = setInterval(() => { if (!jeu.barre || rates || ++tour % 4 === 0) reperer() }, 1000) // moins souvent une fois le bouton place : la lecture d'image a un cout
+    const guet = setInterval(() => { if (++tour % (perdues > 2 ? 15 : jeu.barre ? 4 : 1) === 0) reperer() }, 1000) // moins souvent une fois le bouton place : la lecture d'image a un cout
     win.on('closed', () => {
       clearInterval(horloge); clearInterval(guet)
       jeux.delete(win)
