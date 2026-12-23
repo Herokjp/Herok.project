@@ -51,6 +51,22 @@ public final class ButinTiers {
         NAMES.put(id, name == null ? "" : name);
     }
 
+    public static String nameOf(int id) {
+        return NAMES.getOrDefault(id, "");
+    }
+
+    /** Part de chaque objet, entre 0 et 1, quand ce monstre lache un equipement : exactement ce que tire pick. */
+    public static Map<Integer, Double> shares(Monster monster, int level) {
+        List<Integer> list = list(monster.getId());
+        Map<Integer, Double> shares = new LinkedHashMap<>();
+        if (list.isEmpty()) {
+            List<ObjectTemplate> near = Tiers.pool().stream().filter(item -> near(level, item.getLevel())).toList();
+            near.forEach(item -> shares.put(item.getId(), 1.0 / near.size()));
+        } else for (int i = 0; i < list.size(); i++)
+            shares.merge(list.get(i), list.size() == 1 ? 1 : i == 0 ? STAR / 100.0 : (1 - STAR / 100.0) / (list.size() - 1), Double::sum);
+        return shares;
+    }
+
     // ---------- Calcul (sans serveur) ----------
 
     private static int mix(int monster, int item) {

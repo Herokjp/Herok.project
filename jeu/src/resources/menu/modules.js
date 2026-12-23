@@ -1,10 +1,10 @@
 'use strict';
-/* Pages des modules : forgemagie, apparats, fusion d'equipements et butin. Utilise les fonctions de menu.js. */
+/* Pages des modules : forgemagie, apparats, fusion d'equipements. Utilise les fonctions de menu.js. */
 let vuForge = '', vuApparat = '', enLecture = false;
 
 async function lireModules() {
   if (!catalogue || !ouvert || document.hidden || enLecture) return;
-  for (const [onglet, module] of [['t-forge', 'forge'], ['t-apparat', 'apparat'], ['t-fusion', 'tiers'], ['t-butin', 'tiers']]) $(onglet).hidden = !catalogue.modules[module];
+  for (const [onglet, module] of [['t-forge', 'forge'], ['t-apparat', 'apparat'], ['t-fusion', 'tiers']]) $(onglet).hidden = !catalogue.modules[module];
   const forge = !$('p-forge').hidden, apparat = !$('p-apparat').hidden, fusion = !$('p-fusion').hidden;
   if (!forge && !apparat && !fusion) return;
   enLecture = true;
@@ -201,32 +201,6 @@ $('u-fusionner').addEventListener('click', e => {
 });
 $('u-oui').addEventListener('click', e => fusionner(e.currentTarget, fusions.find(x => cleFusion(x) === choix)?.confirmation || ''));
 $('u-non').addEventListener('click', () => { accord = false; montrerChoix(); });
-
-/* Butin */
-function chercherButin(formulaire, champ, liste, chemin) {
-  $(formulaire).addEventListener('submit', async e => {
-    e.preventDefault();
-    if (!$(champ).value.trim()) return;
-    try {
-      const {lignes} = await appel(chemin + '?' + new URLSearchParams({q: $(champ).value}));
-      // « Plusieurs ... : a, b, c » : chaque nom devient un bouton.
-      const plusieurs = lignes.length === 1 && /^Plusieurs [^:]+ : (.+)$/.exec(lignes[0]);
-      if (plusieurs) {
-        vider($(liste), noeud('li', 'Lequel ?', {className: 'titre-liste'}), ...plusieurs[1].split(/, (?=\S)/).map(nom => {
-          const li = noeud('li'), b = noeud('button', 'Voir', {type: 'button'});
-          b.setAttribute('aria-label', 'Voir ' + nom);
-          b.addEventListener('click', () => { $(champ).value = nom.replace(/ \(niveau \d+\)$/, ''); $(formulaire).requestSubmit(); });
-          li.append(noeud('div', nom), b);
-          return li;
-        }));
-      } else vider($(liste), ...lignes.map((texte, i) => noeud('li', texte.replace(/ Exemple : \..*$/, ''), {className: i || lignes.length === 1 ? '' : 'titre-liste'})));
-    } catch (erreur) {
-      message(erreur.message, true);
-    }
-  });
-}
-chercherButin('f-butin', 'b-monstre', 'b-butin', '/api/butin');
-chercherButin('f-ou', 'b-objet', 'b-ou', '/api/ou');
 
 for (const id of ['t-forge', 't-apparat', 't-fusion']) $(id).addEventListener('click', lireModules);
 $('perso').addEventListener('change', lireModules);

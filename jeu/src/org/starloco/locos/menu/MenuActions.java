@@ -48,7 +48,7 @@ import java.util.function.Supplier;
  * qu'un paquet envoye par ce personnage.
  */
 final class MenuActions {
-    static final Set<String> READS = Set.of("/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros", "/api/forge", "/api/apparats", "/api/fusions", "/api/butin", "/api/ou");
+    static final Set<String> READS = Set.of("/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros", "/api/forge", "/api/apparats", "/api/fusions", "/api/encyclo", "/api/encyclo-taux", "/api/encyclo-objet", "/api/encyclo-monstre");
     static final Set<String> ACTIONS = Set.of("/api/objet", "/api/xp", "/api/niveau", "/api/kamas", "/api/caracteristiques",
             "/api/points-sorts", "/api/vie", "/api/energie", "/api/sort", "/api/sorts-max", "/api/metier", "/api/metier-oublier",
             "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver", "/api/autopilote", "/api/heros-action", "/api/animations", "/api/forge-rune", "/api/apparat", "/api/apparat-retirer", "/api/fusion");
@@ -93,16 +93,26 @@ final class MenuActions {
                 return locked(queryInt(query, "perso", 0, 1, Integer.MAX_VALUE), FenetreForge::etat);
             case "/api/apparats":
                 return locked(queryInt(query, "perso", 0, 1, Integer.MAX_VALUE), Apparat::etat);
-            case "/api/butin":
-                return Map.of("lignes", org.starloco.locos.module.ButinTiers.loot(query.getOrDefault("q", "")).stream().map(line -> line.replaceAll("<[^>]+>", "")).toList());
-            case "/api/ou":
-                return Map.of("lignes", org.starloco.locos.module.ButinTiers.where(query.getOrDefault("q", "")).stream().map(line -> line.replaceAll("<[^>]+>", "")).toList());
+            case "/api/encyclo":
+                return Encyclopedie.get().liste();
+            case "/api/encyclo-taux":
+                return Encyclopedie.get().taux(chooser(query));
+            case "/api/encyclo-objet":
+                return Encyclopedie.get().objet(queryInt(query, "id", 0, 1, Integer.MAX_VALUE), chooser(query));
+            case "/api/encyclo-monstre":
+                return Encyclopedie.get().monstre(queryInt(query, "id", 0, 1, Integer.MAX_VALUE), chooser(query));
             case "/api/fusions":
                 return org.starloco.locos.module.Tiers.menu(connected().stream()
                         .filter(player -> player.getId() == queryInt(query, "perso", 0, 0, Integer.MAX_VALUE)).findFirst().orElse(null));
             default:
                 throw new MenuException(404, "Action inconnue.");
         }
+    }
+
+    /** Personnage choisi dans le menu, ou null : les taux sont alors ceux d'une prospection de 100. */
+    private static Player chooser(Map<String, String> query) {
+        int id = queryInt(query, "perso", 0, 0, Integer.MAX_VALUE);
+        return connected().stream().filter(player -> player.getId() == id).findFirst().orElse(null);
     }
 
     private Map<String, Object> catalogue() {
@@ -179,6 +189,7 @@ final class MenuActions {
                 info.put("vieMax", player.getMaxPdv());
                 info.put("pods", player.getPodUsed());
                 info.put("podsMax", player.getMaxPod());
+                info.put("prospection", player.getTotalStats(true).getEffect(Constant.STATS_ADD_PROS));
                 Map<Integer, Integer> jobs = new LinkedHashMap<>();
                 for (JobStat job : player.getMetiers().values()) jobs.put(job.getTemplate().getId(), job.get_lvl());
                 info.put("metiers", jobs);
@@ -568,6 +579,11 @@ final class MenuActions {
             if (place == null) throw new MenuException(400, "Ce lieu n'existe pas.");
             return with(body, player -> said(player, Autopilote.aller(player, place.map(), place.name())));
         }
+        if (body.hasNonNull("carte")) {
+            int map = number(body, "carte", 1, Integer.MAX_VALUE, "Le numéro de carte");
+            if (World.world.getMapData(map).isEmpty()) throw new MenuException(400, "La carte " + map + " n'existe pas sur ce serveur.");
+            return with(body, player -> said(player, Autopilote.aller(player, map, MenuCatalog.zoneName(map))));
+        }
         int x = number(body, "x", -500, 500, "X"), y = number(body, "y", -500, 500, "Y");
         return with(body, player -> said(player, Autopilote.aller(player, x, y)));
     }
@@ -833,7 +849,7 @@ final class MenuActions {
         return Paths.get(Config.path);
     }
 
-    private static String className(int id) {
+    static String className(int id) {
         String[] names = {"Féca", "Osamodas", "Enutrof", "Sram", "Xélor", "Écaflip", "Éniripsa", "Iop", "Crâ", "Sadida", "Sacrieur", "Pandawa"};
         return id >= 1 && id <= names.length ? names[id - 1] : "Classe " + id;
     }

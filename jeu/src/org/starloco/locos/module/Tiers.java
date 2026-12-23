@@ -119,7 +119,7 @@ public final class Tiers {
     // ---------- Objets concernes ----------
 
     /** Equipement ordinaire dont au moins une stat monte avec le tier. */
-    static boolean eligible(ObjectTemplate template) {
+    public static boolean eligible(ObjectTemplate template) {
         if (template == null || !TYPES.contains(template.getType()) || !Butin.allowed(template)
                 || Constant.isIncarnationWeapon(template.getId())) return false;
         int set = template.getPanoId();
@@ -134,6 +134,13 @@ public final class Tiers {
             rises |= LIGHT.contains(effect);
         }
         return rises;
+    }
+
+    /** Part de chaque tier, en %, du tier 1 au plus haut. */
+    public static double[] parts() {
+        double[] parts = Arrays.copyOfRange(SHARE, 1, MAX + 1);
+        parts[0] = 100 - Arrays.stream(parts).sum();
+        return parts;
     }
 
     /** Ce que les monstres peuvent lacher en plus : les equipements qui se fabriquent, donc ni exclusifs ni objets MJ. */
@@ -153,7 +160,7 @@ public final class Tiers {
         return Pool.ITEMS;
     }
 
-    static double chance(Monster monster) {
+    public static double chance(Monster monster) {
         return Math.min(100, CHANCE * (monster.isBoss() ? BOSS : monster.isArchMonster() || Archimonstres.managed(monster) ? ARCHI : 1));
     }
 

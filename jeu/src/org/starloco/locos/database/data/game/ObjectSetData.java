@@ -18,6 +18,7 @@ public class ObjectSetData extends FunctionDAO<ObjectSet> {
         try {
             getData("SELECT * FROM " + getTableName() + ";", result -> {
                 while (result.next()) {
+                    org.starloco.locos.menu.Encyclopedie.setName(result.getInt("id"), result.getString("name"));
                     World.world.addItemSet(new ObjectSet(result.getInt("id"), result.getString("items"), result.getString("bonus")));
                 }
             });

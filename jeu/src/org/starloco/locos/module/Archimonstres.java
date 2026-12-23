@@ -87,8 +87,13 @@ public final class Archimonstres {
     }
 
     /** Monstre normal d'un archimonstre ; tout autre numero est rendu tel quel. */
-    static int normal(int id) {
+    public static int normal(int id) {
         return NORMAL.getOrDefault(id, id);
+    }
+
+    /** Archimonstre d'un monstre, ou 0. */
+    public static int archi(int id) {
+        return Modules.ARCHIMONSTRES ? ARCHI.getOrDefault(id, 0) : 0;
     }
 
     /** Delai de retour en ms : 1 h 30 au niveau 1, 9 h au niveau 200. */
