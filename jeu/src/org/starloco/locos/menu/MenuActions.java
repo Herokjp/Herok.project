@@ -355,11 +355,12 @@ final class MenuActions {
                 return autopilot(body);
             case "/api/heros-action": {
                 String action = body.path("action").asText(), name = body.path("nom").asText();
-                return with(body, player -> {
+                // « Placer » ne sert que pendant la preparation d'un combat.
+                return withPlayer(find(body), player -> {
                     String[] answer = org.starloco.locos.module.CommandesHeros.menuAction(player, action, name);
                     if (answer[0] != null) throw new MenuException(answer[0]);
                     return answer[1];
-                });
+                }, !action.equals("placer"));
             }
             case "/api/heros-creer": {
                 String name = text(body, "nom").trim();

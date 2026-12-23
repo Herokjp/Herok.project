@@ -3,13 +3,26 @@ MODE HÉROS : jouer plusieurs de tes personnages dans une seule fenêtre
 Dans la discussion du jeu, ou dans le menu (F9, onglet Héros) :
   .heros              qui est là, qui peut venir
   .connecter Nom      appelle un personnage (8 au maximum, toi compris)
-  .jouer Nom          hors combat : tu joues ce personnage, les autres le suivent
+  .jouer Nom          hors combat : tu joues ce personnage, les autres le suivent ;
+                      avant un combat : c'est lui que tu places
   .passer Nom         en combat, il passe ses tours tout seul (retaper pour annuler)
   .deconnecter Nom    ou .deconnecter tous
 
 En combat, rien à faire : la fenêtre passe à chaque personnage au début de son tour
 (vie, PA, PM, sorts), puis revient au meneur à la fin. « Prêt » et « Abandonner »
 valent pour toute l'équipe.
+
+PLACER TON ÉQUIPE AVANT LE COMBAT
+- Clique sur une case de départ libre : le personnage affiché s'y met, puis la fenêtre passe
+  au suivant (« Place maintenant X » dans la discussion). Après le dernier, on revient au premier :
+  tu peux donc recliquer autant que tu veux.
+- Pour choisir qui placer : F9, onglet Héros, bouton « Placer » ; ou le drapeau (« montrer une
+  case »), puis un clic sur la case du personnage ; ou .jouer Nom.
+- Échanger deux personnages : passe par une case libre. S'il n'en reste aucune, le drapeau posé
+  sur un autre de tes personnages échange sa place avec le personnage affiché.
+- Un clic simple sur une case occupée ne fait rien : le jeu ne l'envoie pas au serveur.
+- « Prêt » vaut pour toute l'équipe. Au début du combat, le meneur est de nouveau affiché.
+- Tu ne bouges que tes personnages, jamais ceux d'un ami.
 
 CRÉER UN PERSONNAGE (F9, onglet Héros, « Créer un personnage »)
 - Nom (ou « Au hasard »), classe, sexe, trois couleurs, puis « Créer ». Même départ que

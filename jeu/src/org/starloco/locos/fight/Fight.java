@@ -1186,6 +1186,7 @@ public class Fight {
             addChevalier();
 
         this.checkTimer = false;
+        org.starloco.locos.module.Heros.fightStarting(this);
         SocketManager.GAME_SEND_GIC_PACKETS_TO_FIGHT(this, 7);
         SocketManager.GAME_SEND_GS_PACKET_TO_FIGHT(this, 7);
         org.starloco.locos.module.Heros.fightStarted(this);
@@ -3583,6 +3584,28 @@ public class Fight {
         fighter.setCell(getMap().getCase(cell));
         getMap().getCase(cell).addFighter(fighter);
         SocketManager.GAME_SEND_FIGHT_CHANGE_PLACE_PACKET_TO_FIGHT(this, 3, player.getId(), cell);
+    }
+
+    /** Placement : deux combattants d'une meme equipe echangent leurs cases. Faux : rien n'a change. */
+    public synchronized boolean swapPlaces(Player first, Player second) {
+        Fighter a = getFighterByPerso(first), b = getFighterByPerso(second);
+        if (getState() != Constant.FIGHT_STATE_PLACE || a == null || b == null || a == b || a.getTeam() != b.getTeam()
+                || a.getCell() == null || b.getCell() == null || first.isReady() || second.isReady()) return false;
+        GameCase from = a.getCell(), to = b.getCell();
+        from.removeFighter(a);
+        to.removeFighter(b);
+        a.setCell(to);
+        b.setCell(from);
+        to.addFighter(a);
+        from.addFighter(b);
+        SocketManager.GAME_SEND_FIGHT_CHANGE_PLACE_PACKET_TO_FIGHT(this, 3, first.getId(), to.getId());
+        SocketManager.GAME_SEND_FIGHT_CHANGE_PLACE_PACKET_TO_FIGHT(this, 3, second.getId(), from.getId());
+        return true;
+    }
+
+    /** Placement : plus aucune case de depart libre pour l'equipe de ce combattant. */
+    public boolean isStartFull(Fighter fighter) {
+        return (fighter.getTeam() == 0 ? getStart0() : getStart1()).stream().noneMatch(cell -> cell != null && !isOccuped(cell.getId()));
     }
 
     public boolean isOccuped(int cell) {
