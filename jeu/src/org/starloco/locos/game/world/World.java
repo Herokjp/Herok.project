@@ -1741,6 +1741,13 @@ public class World implements Scripted<SWorld> {
             this.condition = "";
         }
 
+        /** Butin deja gagne : le premier gagnant du combat le prend, une seule fois (action -2). */
+        public static Drop sure(int objectId) {
+            Drop drop = new Drop(objectId, null, 0, -2, -1, "");
+            drop.localPercent = 1_000_000;
+            return drop;
+        }
+
         public int getObjectId() {
             return objectId;
         }

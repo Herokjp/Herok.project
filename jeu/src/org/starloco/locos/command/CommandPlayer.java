@@ -28,7 +28,8 @@ public class CommandPlayer {
         msg = msg.replace("|", "");
         if (msg.charAt(0) == '.') {
             if (org.starloco.locos.module.CommandesForgemagie.handle(player, msg)
-                    || org.starloco.locos.module.CommandesHeros.handle(player, msg)) {
+                    || org.starloco.locos.module.CommandesHeros.handle(player, msg)
+                    || org.starloco.locos.module.Tiers.handle(player, msg)) {
                 return true;
             } else if (org.starloco.locos.module.Modules.AUTOPILOTE && msg.split(" ")[0].equalsIgnoreCase(".auto")) {
                 org.starloco.locos.module.Autopilote.commande(player, msg.substring(5));

@@ -51,6 +51,7 @@ import org.starloco.locos.kernel.Config;
 import org.starloco.locos.kernel.Constant;
 import org.starloco.locos.module.Archimonstres;
 import org.starloco.locos.module.Butin;
+import org.starloco.locos.module.Tiers;
 import org.starloco.locos.module.Maitre;
 import org.starloco.locos.object.GameObject;
 import org.starloco.locos.object.ObjectTemplate;
@@ -4727,6 +4728,7 @@ public class Fight {
                 }
 
                 kamas = new Couple<>(minKamas, maxKamas);
+                if (this.getType() == Constant.FIGHT_TYPE_PVM) Tiers.addDrops(loosers, dropsPlayers);
             }
             // Sort fighter by prospecting.
             ArrayList<Fighter> temporary1 = new ArrayList<>();
@@ -5177,7 +5179,12 @@ public class Fight {
                                         World.world.addGameObject(obj);
                                     SocketManager.GAME_SEND_Ow_PACKET(owner);
                                 } else {
-                                    GameObject newObj = World.world.getObjTemplate(template.getId()).createNewItemWithoutDuplication(owner.getItems().values(), entry.getValue(), false);
+                                    final int normal = Tiers.giveDrops(owner, template, entry.getValue());
+                                    if (normal == 0) {
+                                        SocketManager.GAME_SEND_Ow_PACKET(owner);
+                                        continue;
+                                    }
+                                    GameObject newObj = World.world.getObjTemplate(template.getId()).createNewItemWithoutDuplication(owner.getItems().values(), normal, false);
                                     if (newObj == null)
                                         continue;
                                     if (World.world.getObjTemplate(template.getId()).getType() == Constant.ITEM_TYPE_CERTIF_MONTURE) {

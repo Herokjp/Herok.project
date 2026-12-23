@@ -204,6 +204,7 @@ public final class CommandesForgemagie {
         StringBuilder text = new StringBuilder("<b>").append(object.getTemplate().getName()).append("</b> (minimum à maximum : valeur actuelle)");
         Set<Integer> seen = new HashSet<>();
         for (int[] line : Forgemagie.templateLines(object)) {
+            for (int i = 1; i <= 2; i++) line[i] = Tiers.bonus(line[0] == 112 ? Constant.STATS_ADD_DOMA : line[0], line[i], Tiers.of(object));
             if (!NAMES.containsKey(line[0])) continue;
             int actual = object.getStats().get(line[0] == 112 ? Constant.STATS_ADD_DOMA : line[0]);
             seen.add(line[0] == 112 ? Constant.STATS_ADD_DOMA : line[0]);

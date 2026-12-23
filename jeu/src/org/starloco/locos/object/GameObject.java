@@ -187,7 +187,7 @@ public class GameObject {
                         txtStats.put(Constant.STATS_NAME_DJ, dj1);
                         continue;
                     }
-                    if (id == 997 || id == 996) {
+                    if (id == 997 || id == 996 || id == org.starloco.locos.module.Tiers.MARKER) {
                         txtStats.put(id, stats[4]);
                         continue;
                     }

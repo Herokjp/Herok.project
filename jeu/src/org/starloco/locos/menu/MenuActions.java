@@ -44,10 +44,10 @@ import java.util.function.Supplier;
  * qu'un paquet envoye par ce personnage.
  */
 final class MenuActions {
-    static final Set<String> READS = Set.of("/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros");
+    static final Set<String> READS = Set.of("/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros", "/api/fusions");
     static final Set<String> ACTIONS = Set.of("/api/objet", "/api/xp", "/api/niveau", "/api/kamas", "/api/caracteristiques",
             "/api/points-sorts", "/api/vie", "/api/energie", "/api/sort", "/api/sorts-max", "/api/metier", "/api/metier-oublier",
-            "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver", "/api/autopilote", "/api/heros-action");
+            "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver", "/api/autopilote", "/api/heros-action", "/api/fusion");
 
     private static final long MAX_KAMAS = 1_000_000_000L; // meme plafond que la commande admin KAMAS
     private static final int MAX_QUANTITY = 10_000, MAX_STACK = 1_000_000, MAX_SINGLE = 10, MAX_LINES = 3_000;
@@ -84,6 +84,9 @@ final class MenuActions {
                 return maps(queryInt(query, "x", 0, -500, 500), queryInt(query, "y", 0, -500, 500));
             case "/api/heros":
                 return org.starloco.locos.module.CommandesHeros.menu(connected().stream()
+                        .filter(player -> player.getId() == queryInt(query, "perso", 0, 0, Integer.MAX_VALUE)).findFirst().orElse(null));
+            case "/api/fusions":
+                return org.starloco.locos.module.Tiers.menu(connected().stream()
                         .filter(player -> player.getId() == queryInt(query, "perso", 0, 0, Integer.MAX_VALUE)).findFirst().orElse(null));
             default:
                 throw new MenuException(404, "Action inconnue.");
@@ -300,6 +303,15 @@ final class MenuActions {
                 String action = body.path("action").asText(), name = body.path("nom").asText();
                 return with(body, player -> {
                     String[] answer = org.starloco.locos.module.CommandesHeros.menuAction(player, action, name);
+                    if (answer[0] != null) throw new MenuException(answer[0]);
+                    return answer[1];
+                });
+            }
+            case "/api/fusion": {
+                int template = number(body, "modele", 1, Integer.MAX_VALUE, "L'objet"), tier = number(body, "tier", 1, 2, "Le tier");
+                String confirmation = body.path("confirmation").asText();
+                return with(body, player -> {
+                    String[] answer = org.starloco.locos.module.Tiers.menuFusion(player, template, tier, confirmation);
                     if (answer[0] != null) throw new MenuException(answer[0]);
                     return answer[1];
                 });
