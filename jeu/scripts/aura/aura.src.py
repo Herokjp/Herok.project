@@ -288,18 +288,18 @@ def habiller(ou, dedans, profondeur, tier, x, y, l, h):
     f = dedans._mcAuraFond
     m._x = x
     m._y = y
-    f._x = x if dedans == ou else 0
-    f._y = y if dedans == ou else 0
+    f._x = x if dedans == ou else x - dedans._x
+    f._y = y if dedans == ou else y - dedans._y
     m._xscale = l
     f._xscale = l
     m._yscale = h
     f._yscale = h
     # Petite case (ligne de butin) : le client en coupe le bas, le chiffre est plus gros et remonte
     petit = l < 30
-    m.chiffre._xscale = 150 if petit else 100
+    m.chiffre._xscale = 115 if petit else 100
     m.chiffre._yscale = m.chiffre._xscale
     m.chiffre._x = 0 - 2 if petit else 0
-    m.chiffre._y = 0 - 66 if petit else 0
+    m.chiffre._y = 0 - 27 if petit else 0
 
 
 def installer(moi):
@@ -339,7 +339,8 @@ def installer(moi):
         def fiche(o):
             montrer.call(this, o)
             i = this._ldrIcon
-            habiller(this, i, 9000, lire(o), i._x, i._y, i[LARGEUR], i[HAUTEUR])
+            c = Math.min(i[LARGEUR], i[HAUTEUR])
+            habiller(this, i, 9000, lire(o), i._x + (i[LARGEUR] - c) / 2, i._y + (i[HAUTEUR] - c) / 2, c, c)
         v[MONTRER] = fiche
     return True
 

@@ -15,7 +15,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.TreeMap;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -173,20 +178,38 @@ public final class Aura {
 
     // ---------- Butin de fin de combat ----------
 
-    /**
-     * Lignes du paquet GE pour des exemplaires de tier 2 ou plus, le plus haut d'abord : « modele~2.003 » = deux
-     * exemplaires de tier III. Le client de base afficherait ce nombre : seul un client pret le recoit (voir butin).
-     */
-    public static String lignes(int modele, int[] parTier) {
-        StringBuilder lignes = new StringBuilder();
-        for (int tier = parTier.length - 1; tier > 1; tier--)
-            if (parTier[tier] > 0) lignes.append(lignes.length() == 0 ? "" : ",").append(modele).append('~').append(parTier[tier]).append(".00").append(tier);
-        return lignes.toString();
+    /** Marque interne ajoutee a « modele~quantite » : « !2:3!3:1 » = dont trois tiers II et un tier III. Jamais envoyee telle quelle. */
+    static String marque(int[] parTier) {
+        StringBuilder marque = new StringBuilder();
+        for (int tier = 2; tier < parTier.length; tier++) if (parTier[tier] > 0) marque.append('!').append(tier).append(':').append(parTier[tier]);
+        return marque.toString();
     }
 
-    /** Le paquet GE tel que ce joueur peut le lire. */
+    private static final Pattern BUTIN = Pattern.compile("(?<=;)[0-9~,!:]*![0-9~,!:]*(?=;)");
+
+    /**
+     * Le paquet GE tel que ce joueur peut le lire. Client pret : « modele~2.003 » = deux exemplaires de tier III, places
+     * en tete car le client ne montre que les dix premiers objets. Sinon : le paquet d'origine, a l'octet.
+     */
     public static String butin(Player player, String packet) {
+        if (packet.indexOf('!') < 0) return packet;
         Etat etat = etat(player);
-        return etat != null && etat.pret && Modules.AURA ? packet : packet.replaceAll("(~\\d+)\\.00\\d", "$1");
+        if (etat == null || !etat.pret || !Modules.AURA) return BUTIN.matcher(packet).replaceAll(champ -> champ.group().replaceAll("![0-9:]+", ""));
+        return BUTIN.matcher(packet).replaceAll(champ -> ranger(champ.group()));
+    }
+
+    static String ranger(String butin) {
+        TreeMap<Integer, List<String>> parTier = new TreeMap<>(Comparator.reverseOrder());
+        for (String ligne : butin.split(",")) {
+            String[] parts = ligne.split("!"), objet = parts[0].split("~");
+            int reste = Integer.parseInt(objet[1]);
+            for (int i = 1; i < parts.length; i++) {
+                String[] tier = parts[i].split(":");
+                reste -= Integer.parseInt(tier[1]);
+                parTier.computeIfAbsent(Integer.parseInt(tier[0]), t -> new ArrayList<>()).add(objet[0] + "~" + tier[1] + ".00" + tier[0]);
+            }
+            if (reste > 0 || parts.length == 1) parTier.computeIfAbsent(1, t -> new ArrayList<>()).add(objet[0] + "~" + reste);
+        }
+        return parTier.values().stream().flatMap(List::stream).collect(Collectors.joining(","));
     }
 }

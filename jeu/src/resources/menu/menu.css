@@ -111,10 +111,10 @@ progress::-moz-progress-bar { background: #ff6600; }
 .tier-5 { background: #b8271b; }
 /* Aura d'un tier, comme dans le sac du jeu : I un filet, II un halo, III et plus des rayons qui tournent */
 .vignette.aura { position: relative; overflow: hidden; --aura: #a8642a; --aura-clair: #e0a878; box-shadow: inset 0 0 0 1px var(--aura); }
-.aura-2 { --aura: #1e8fff; --aura-clair: #bfe3ff; }
-.aura-3 { --aura: #ffb400; --aura-clair: #fff3b0; }
-.aura-4 { --aura: #b44dff; --aura-clair: #ebcbff; }
-.aura-5 { --aura: #ff3b2f; --aura-clair: #ffd9a0; }
+.vignette.aura-2 { --aura: #1e8fff; --aura-clair: #bfe3ff; }
+.vignette.aura-3 { --aura: #ffb400; --aura-clair: #fff3b0; }
+.vignette.aura-4 { --aura: #b44dff; --aura-clair: #ebcbff; }
+.vignette.aura-5 { --aura: #ff3b2f; --aura-clair: #ffd9a0; }
 .vignette.aura-2, .vignette.aura-3, .vignette.aura-4, .vignette.aura-5 { background: radial-gradient(circle, var(--aura-clair), var(--aura) 80%); box-shadow: none; }
 .aura > * { position: relative; }
 .aura-2::after, .aura-3::after, .aura-4::after, .aura-5::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--aura); pointer-events: none; }

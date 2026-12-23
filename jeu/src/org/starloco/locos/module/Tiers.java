@@ -218,22 +218,15 @@ public final class Tiers {
 
     /**
      * Ecrit un butin dans la liste du paquet GE et tire le tier de chaque exemplaire, garde dans « tiers » pour la remise.
-     * Les exemplaires de tier 2 ou plus passent en tete : le client ne montre que les dix premiers objets.
+     * La marque des tiers est lue puis retiree par Aura.butin a l'envoi.
      */
     public static void append(StringBuilder drops, ObjectTemplate template, int quantity, Map<ObjectTemplate, int[]> tiers) {
+        drops.append(drops.length() > 0 ? "," : "").append(template.getId()).append('~').append(quantity);
+        if (!Modules.TIERS || !eligible(template)) return;
         int[] rolled = new int[MAX + 1];
-        rolled[1] = quantity;
-        if (Modules.TIERS && eligible(template)) {
-            for (int i = 0; i < quantity; i++) {
-                int tier = roll(ThreadLocalRandom.current().nextDouble(100));
-                rolled[1]--;
-                rolled[tier]++;
-            }
-            tiers.put(template, rolled);
-        }
-        if (rolled[1] > 0 || quantity <= 0) drops.append(drops.length() > 0 ? "," : "").append(template.getId()).append('~').append(rolled[1]);
-        String high = Aura.lignes(template.getId(), rolled);
-        if (!high.isEmpty()) drops.insert(0, high + (drops.length() > 0 ? "," : ""));
+        for (int i = 0; i < quantity; i++) rolled[roll(ThreadLocalRandom.current().nextDouble(100))]++;
+        tiers.put(template, rolled);
+        drops.append(Aura.marque(rolled));
     }
 
     /**
