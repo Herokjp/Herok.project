@@ -23,7 +23,7 @@ public final class ButinTiers {
     /** Equipements par monstre : taille normale, et maximum quand il en faut plus pour que chaque objet existe. */
     static final int SIZE = 6, MAX_SIZE = 8;
     /** Part, en %, du premier objet de la liste (l'objet « vedette ») ; les autres se partagent le reste. */
-    static final int STAR = 50;
+    static final int STAR = 30;
     /** Mots trop courants pour rapprocher un objet d'un monstre. */
     private static final Set<String> COMMON = Set.of("royal", "royale", "grand", "grande", "petit", "petite", "maitre", "chef", "noir",
             "noire", "blanc", "blanche", "rouge", "bleu", "bleue", "vert", "verte", "jaune", "rose", "violet", "guerrier", "sauvage", "jeune",

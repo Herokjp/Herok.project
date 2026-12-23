@@ -178,6 +178,7 @@ function montrerChoix() {
   ecrire('u-nom', o ? o.nom : 'Choisis un équipement dans la liste');
   const trop = !!o && !!perso && perso.kamas < o.cout;
   ecrire('u-cout', !o ? '' : `Coût : ${nombre.format(o.cout)} kamas` + (trop ? `. Tu en as ${nombre.format(perso.kamas)}.` : ''));
+  ecrire('u-chance', !o ? '' : `${o.chance} % de réussite.` + (o.chance < 100 ? ' Si ça rate, tu gardes ton meilleur exemplaire et tu perds les deux autres.' : ''));
   $('u-cout').className = trop ? 'trop' : '';
   if (!o || !o.possible || !o.confirmation || trop) accord = false;
   $('u-fusionner').disabled = !o || !o.possible || trop;
