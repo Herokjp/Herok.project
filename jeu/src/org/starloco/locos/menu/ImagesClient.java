@@ -87,6 +87,16 @@ public final class ImagesClient {
         return modele == null ? null : lire("sprites/" + modele.getGfxId() + ".swf", couleurs(modele.getColors()));
     }
 
+    /** Embleme d'une classe, ou nul. */
+    byte[] classe(int classe) {
+        return classe < 1 || classe > 12 || !disponible() ? null : lire("artworks/symbols/" + classe + ".swf", null);
+    }
+
+    /** Personnage debout, avec ses trois couleurs (-1 : celle du dessin), ou nul. */
+    byte[] perso(int classe, int sexe, int[] couleurs) {
+        return classe < 1 || classe > 12 || !disponible() ? null : lire("sprites/" + classe + sexe + ".swf", couleurs);
+    }
+
     /** « ff8c00,-1,ff8c00 » : une couleur par zone, -1 pour celle du dessin. */
     private static int[] couleurs(String texte) {
         if (texte == null || !texte.matches("(-1|[0-9a-fA-F]{1,6})(,(-1|[0-9a-fA-F]{1,6})){0,5}")) return null;

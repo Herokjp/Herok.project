@@ -42,8 +42,10 @@ public final class MenuServer {
             "/menu.css", new String[]{"menu.css", "text/css; charset=utf-8"},
             "/menu.js", new String[]{"menu.js", "text/javascript; charset=utf-8"},
             "/modules.js", new String[]{"modules.js", "text/javascript; charset=utf-8"},
-            "/encyclo.js", new String[]{"encyclo.js", "text/javascript; charset=utf-8"});
-    private static final Pattern IMAGE = Pattern.compile("/img/(objet|monstre)/([0-9]{1,9})\\.svg");
+            "/encyclo.js", new String[]{"encyclo.js", "text/javascript; charset=utf-8"},
+            "/creation.js", new String[]{"creation.js", "text/javascript; charset=utf-8"});
+    private static final Pattern PERSO = Pattern.compile("/img/perso/([0-9]{1,2})-([01])-([0-9a-f]{6}|x)-([0-9a-f]{6}|x)-([0-9a-f]{6}|x)\\.svg");
+    private static final Pattern IMAGE = Pattern.compile("/img/(objet|monstre|classe)/([0-9]{1,9})\\.svg");
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final String token;
@@ -169,13 +171,22 @@ public final class MenuServer {
         }
     }
 
-    /** Image du client : /img/objet/<id>.svg ou /img/monstre/<id>.svg, rien d'autre. */
+    /** Image du client : /img/objet|monstre|classe/<id>.svg ou /img/perso/<classe>-<sexe>-<3 couleurs>.svg, rien d'autre. */
     private static void image(HttpExchange exchange, String method, String path) throws IOException {
         String site = exchange.getRequestHeaders().getFirst("Sec-Fetch-Site");
         if (site != null && !site.equals("same-origin") && !site.equals("none")) throw new MenuException(403, "Origine refusée.");
         if (!method.equals("GET")) throw new MenuException(405, "Méthode refusée.");
         Matcher demande = IMAGE.matcher(path);
-        byte[] svg = demande.matches() ? ImagesClient.get().svg(demande.group(1).equals("monstre"), Integer.parseInt(demande.group(2))) : null;
+        Matcher perso = PERSO.matcher(path);
+        byte[] svg = null;
+        if (perso.matches()) {
+            int[] couleurs = new int[3];
+            for (int i = 0; i < 3; i++) couleurs[i] = perso.group(3 + i).equals("x") ? -1 : Integer.parseInt(perso.group(3 + i), 16);
+            svg = ImagesClient.get().perso(Integer.parseInt(perso.group(1)), Integer.parseInt(perso.group(2)), couleurs);
+        } else if (demande.matches()) {
+            int id = Integer.parseInt(demande.group(2));
+            svg = demande.group(1).equals("classe") ? ImagesClient.get().classe(id) : ImagesClient.get().svg(demande.group(1).equals("monstre"), id);
+        }
         if (svg == null) throw new MenuException(404, "Pas d'image.");
         Headers out = exchange.getResponseHeaders();
         out.set("Cache-Control", "private, max-age=86400");

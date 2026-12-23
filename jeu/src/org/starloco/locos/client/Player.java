@@ -539,7 +539,6 @@ public class Player implements Scripted<SPlayer>, Actor {
         if (!DatabaseManager.get(PlayerData.class).insert(player))
             return null;
 
-        SocketManager.GAME_SEND_WELCOME(player);
         World.world.sendMessageToAll("client.player.onjoingame.welcome", player.getName());
 
         World.world.addPlayer(player);

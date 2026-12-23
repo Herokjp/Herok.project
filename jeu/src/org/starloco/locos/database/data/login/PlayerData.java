@@ -89,7 +89,7 @@ public class PlayerData extends FunctionDAO<Player> {
         boolean ok = true;
         try {
             Connection connection = this.getConnection();
-            String sql = "INSERT INTO " + getTableName() + "(`name`, `sexe`, `class`, `color1`, `color2`, `color3`, `kamas`, `spellboost`, `capital`, `energy`, `level`, `xp`, `size`, `gfx`, `account`, `cell`, `map`, `spells`, `objets`, `storeObjets`, `morphMode`, `server`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'','','0',?)";
+            String sql = "INSERT INTO " + getTableName() + "(`name`, `sexe`, `class`, `color1`, `color2`, `color3`, `kamas`, `spellboost`, `capital`, `energy`, `level`, `xp`, `size`, `gfx`, `account`, `cell`, `map`, `spells`, `objets`, `storeObjets`, `morphMode`, `server`, `vitalite`, `force`, `sagesse`, `intelligence`, `chance`, `agilite`, `savepos`, `zaaps`, `emotes`, `parcho`, `allTitle`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'','','0',?,?,?,?,?,?,?,?,?,?,?,?)";
             statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
             statement.setString(1, entity.getName());
             statement.setInt(2, entity.getSexe());
@@ -110,6 +110,15 @@ public class PlayerData extends FunctionDAO<Player> {
             statement.setInt(17, entity.getCurMap().getId());
             statement.setString(18, entity.encodeSpellsToDB());
             statement.setInt(19, Config.gameServerId);
+            // Complet des la premiere ecriture : une coupure juste apres ne doit pas laisser les valeurs par defaut de la table.
+            int column = 20;
+            for (int stat : new int[]{Constant.STATS_ADD_VITA, Constant.STATS_ADD_FORC, Constant.STATS_ADD_SAGE, Constant.STATS_ADD_INTE, Constant.STATS_ADD_CHAN, Constant.STATS_ADD_AGIL})
+                statement.setInt(column++, entity.stats.getEffect(stat));
+            statement.setString(column++, entity.getSavePosition().toString(","));
+            statement.setString(column++, entity.parseZaaps());
+            statement.setString(column++, entity.parseEmoteToDB());
+            statement.setString(column++, entity.parseStatsParcho());
+            statement.setString(column, entity.getAllTitle());
 
             int affectedRows = statement.executeUpdate();
             if (affectedRows != 0) {

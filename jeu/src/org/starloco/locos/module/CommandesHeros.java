@@ -1,5 +1,6 @@
 package org.starloco.locos.module;
 
+import org.starloco.locos.client.Account;
 import org.starloco.locos.client.Player;
 import org.starloco.locos.client.other.Party;
 import org.starloco.locos.database.DatabaseManager;
@@ -77,7 +78,28 @@ public final class CommandesHeros {
                 if (members.stream().noneMatch(member -> member.getId() == known.id))
                     others.add(Map.of("nom", known.name, "niveau", known.level));
         }
-        return Map.of("heros", Modules.HEROS, "equipe", team, "autres", others, "coffre", Modules.COFFRE);
+        return Map.of("heros", Modules.HEROS, "equipe", team, "autres", others, "coffre", Modules.COFFRE,
+                "comptePris", player == null ? 0 : player.getAccount().getPlayers().size(), "compteMax", Account.MAX_PLAYERS);
+    }
+
+    /** Creation depuis le menu, sur le compte du personnage joue. {refus, reponse} : l'un des deux est null. */
+    public static String[] create(Player player, String name, int breed, int sex, int[] colors, boolean call) {
+        if (!Modules.HEROS) return new String[]{"Le mode héros est désactivé.", null};
+        Account.CreationRefusal refusal = player.getAccount().createPlayer(name, sex, breed, colors[0], colors[1], colors[2]);
+        if (refusal != null) switch (refusal) {
+            case NAME_INVALID:
+                return new String[]{"Ce nom n'est pas accepté : 3 à 20 lettres sans accent, tirets possibles au milieu, pas trois fois la même lettre de suite.", null};
+            case NAME_TAKEN:
+                return new String[]{"Le nom " + name + " est déjà pris. Choisis-en un autre.", null};
+            case FULL:
+                return new String[]{"Ce compte a déjà " + Account.MAX_PLAYERS + " personnages, le maximum. Supprimes-en un depuis l'écran de choix, ou utilise un autre compte.", null};
+            default:
+                return new String[]{"Le personnage n'a pas pu être créé. Rien n'a été enregistré.", null};
+        }
+        if (!call) return new String[]{null, name + " est créé."};
+        int before = Heros.members(player).size();
+        String answer = Heros.connect(player, name);
+        return new String[]{null, Heros.members(player).size() > before ? name + " est créé et te suit." : name + " est créé, mais pas appelé. " + answer};
     }
 
     /** {refus, reponse} : l'un des deux est null. */

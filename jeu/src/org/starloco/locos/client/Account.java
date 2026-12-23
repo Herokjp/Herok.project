@@ -288,9 +288,30 @@ public class Account {
         return remaining > 0L;
     }
 
-    public boolean createPlayer(String name, int sexe, int classe, int color1, int color2, int color3) {
-        Player perso = Player.create(name, sexe, classe, color1, color2, color3, this);
-        return perso != null;
+    /** Personnages par compte. Le client en montre 5 a la fois, avec des fleches au-dela. */
+    public static final int MAX_PLAYERS = 8;
+    private static final Object CREATION = new Object();
+
+    public enum CreationRefusal {NAME_INVALID, NAME_TAKEN, FULL, FAILED}
+
+    /** Regles de creation, pour le client et pour le menu Heros. Renvoie null si le personnage est cree. */
+    public CreationRefusal createPlayer(String name, int sexe, int classe, int color1, int color2, int color3) {
+        if (!isValidPlayerName(name)) return CreationRefusal.NAME_INVALID;
+        // Une creation a la fois : deux demandes ne doivent pas trouver le meme nom ou la meme place libre.
+        synchronized (CREATION) {
+            if (DatabaseManager.get(PlayerData.class).exist(name)) return CreationRefusal.NAME_TAKEN;
+            if (this.getPlayers().size() >= MAX_PLAYERS) return CreationRefusal.FULL;
+            return Player.create(name, sexe, classe, color1, color2, color3, this) == null ? CreationRefusal.FAILED : null;
+        }
+    }
+
+    public static boolean isValidPlayerName(String playerName) {
+        String name = playerName.toLowerCase();
+        if (name.length() > 20 || name.length() < 3 || name.contains("modo") || name.contains("admin") || name.contains("puta"))
+            return false;
+        // Des lettres et 6 tirets au plus, pas au bord, et jamais trois fois la meme lettre de suite.
+        return playerName.matches("[A-Za-z][A-Za-z-]*[A-Za-z]") && name.chars().filter(c -> c == '-').count() <= 6
+                && !name.replace("-", "").matches(".*(.)\\1\\1.*");
     }
 
     public void deletePlayer(int guid) {
