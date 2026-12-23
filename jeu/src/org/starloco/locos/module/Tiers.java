@@ -217,16 +217,34 @@ public final class Tiers {
     }
 
     /**
-     * Donne les exemplaires de tier 2 ou plus parmi « quantity » equipements laches et renvoie combien restent a donner
-     * normalement. Appele en tenant le verrou du sac.
+     * Ecrit un butin dans la liste du paquet GE et tire le tier de chaque exemplaire, garde dans « tiers » pour la remise.
+     * Les exemplaires de tier 2 ou plus passent en tete : le client ne montre que les dix premiers objets.
      */
-    public static int giveDrops(Player owner, ObjectTemplate template, int quantity) {
-        if (!Modules.TIERS || !eligible(template)) return quantity;
-        int normal = 0;
-        for (int i = 0; i < quantity; i++) {
-            int tier = roll(ThreadLocalRandom.current().nextDouble(100));
-            if (tier == 1 || !give(owner, template, tier)) normal++;
+    public static void append(StringBuilder drops, ObjectTemplate template, int quantity, Map<ObjectTemplate, int[]> tiers) {
+        int[] rolled = new int[MAX + 1];
+        rolled[1] = quantity;
+        if (Modules.TIERS && eligible(template)) {
+            for (int i = 0; i < quantity; i++) {
+                int tier = roll(ThreadLocalRandom.current().nextDouble(100));
+                rolled[1]--;
+                rolled[tier]++;
+            }
+            tiers.put(template, rolled);
         }
+        if (rolled[1] > 0 || quantity <= 0) drops.append(drops.length() > 0 ? "," : "").append(template.getId()).append('~').append(rolled[1]);
+        String high = Aura.lignes(template.getId(), rolled);
+        if (!high.isEmpty()) drops.insert(0, high + (drops.length() > 0 ? "," : ""));
+    }
+
+    /**
+     * Donne les exemplaires de tier 2 ou plus tires par « append » et renvoie combien restent a donner normalement.
+     * Appele en tenant le verrou du sac.
+     */
+    public static int giveDrops(Player owner, ObjectTemplate template, int quantity, int[] rolled) {
+        if (rolled == null) return quantity;
+        int normal = rolled[1];
+        for (int tier = 2; tier < rolled.length; tier++)
+            for (int i = 0; i < rolled[tier]; i++) if (!give(owner, template, tier)) normal++;
         return normal;
     }
 
@@ -241,9 +259,17 @@ public final class Tiers {
         }
         if (owner.addItem(object, true, false)) World.world.addGameObject(object);
         else data.delete(object); // regroupe avec un exemplaire identique : la ligne creee ne sert plus
-        owner.sendMessage("<b>" + NAMES.get(tier) + " !</b> " + owner.getName() + " gagne « " + template.getName() + " », +"
-                + (PERCENT[tier] - 100) + " % de stats." + (tier < MAX ? " Trois exemplaires se fusionnent : écris .fusion" : ""));
+        String text = owner.getName() + " gagne « " + template.getName() + " », +" + (PERCENT[tier] - 100) + " % de stats.";
+        if (tier < Aura.SURPRISE) owner.sendMessage("<b>" + NAMES.get(tier) + " !</b> " + text + (tier < MAX ? " Trois exemplaires se fusionnent : écris .fusion" : ""));
+        else announce(owner, tier, text);
         return true;
+    }
+
+    /** Un tier III ou plus est tres rare : trois lignes en couleur, et des rayons autour du personnage si le client sait les montrer. */
+    private static void announce(Player owner, int tier, String text) {
+        String stars = "\u2605".repeat(tier), line = stars + " " + NAMES.get(tier).toUpperCase(Locale.ROOT) + " ! " + stars;
+        owner.send("cs<font color='#C25A00'><b>" + line + "\n" + text + "\n" + line + "</b></font>");
+        Aura.surprise(owner, tier);
     }
 
     private static void mark(GameObject object, int tier) {
@@ -416,6 +442,7 @@ public final class Tiers {
         SocketManager.GAME_SEND_STATS_PACKET(player);
         if (!success) return new Answer(true, "<b>Fusion ratée</b> : ton meilleur " + group.label() + " est gardé, les deux autres sont perdus. Coût : "
                 + group.cost() + " kamas.", "");
+        if (tier + 1 >= Aura.SURPRISE) announce(player, tier + 1, player.getName() + " a fusionné « " + group.template.getName() + " », +" + (PERCENT[tier + 1] - 100) + " % de stats.");
         return new Answer(true, "<b>Fusion réussie</b> : " + group.template.getName() + " est maintenant " + NAMES.get(tier + 1)
                 + " (+" + (PERCENT[tier + 1] - 100) + " % de stats). Coût : " + group.cost() + " kamas.", "");
     }

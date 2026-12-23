@@ -11,7 +11,7 @@ public final class Modules {
     private static final String PREFIX = "system.server.game.module.";
 
     public static boolean ARCHIMONSTRES = true, DROPS = true, ETOILES = true, MAITRE = true,
-            FORGEMAGIE = true, TROUSSEAU = true, AUTOPILOTE = true, COFFRE = true, HEROS = false, XPPALIER = true, XPMETIERS = true, RECOLTE = true, PARCHEMINS = true, ZONEDEGATS = true, SORTSABRAK = true, ANIMATIONS = true, FMFENETRE = true, APPARAT = true, RACCOURCIS = true, CLASSEUR = true, TIERS = true;
+            FORGEMAGIE = true, TROUSSEAU = true, AUTOPILOTE = true, COFFRE = true, HEROS = false, XPPALIER = true, XPMETIERS = true, RECOLTE = true, PARCHEMINS = true, ZONEDEGATS = true, SORTSABRAK = true, ANIMATIONS = true, FMFENETRE = true, APPARAT = true, RACCOURCIS = true, CLASSEUR = true, TIERS = true, AURA = true, AURA_TIER1 = true;
 
     private Modules() {
     }
@@ -38,6 +38,8 @@ public final class Modules {
         RACCOURCIS = active(properties, "raccourcis");
         CLASSEUR = active(properties, "classeur");
         TIERS = active(properties, "tiers");
+        AURA = active(properties, "aura");
+        AURA_TIER1 = active(properties, "aura.tier1");
         try {
             double chance = Double.parseDouble(properties.getProperty(PREFIX + "tiers.chance", "10").trim().replace(',', '.'));
             if (chance >= 0) Tiers.CHANCE = Math.min(100, chance);
