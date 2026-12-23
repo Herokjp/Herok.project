@@ -78,7 +78,7 @@ public class SocketManager {
 
     private static void sendToFight(Fight fight, int teams, String packet) {
         for (Player recipient : getFightPacketRecipients(fight, teams))
-            send(recipient, packet);
+            org.starloco.locos.module.Animations.send(fight, recipient, packet);
     }
 
     private static void sendToFightViewers(Fight fight, int teams, String packet) {
