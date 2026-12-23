@@ -11,7 +11,7 @@ public final class Modules {
     private static final String PREFIX = "system.server.game.module.";
 
     public static boolean ARCHIMONSTRES = true, DROPS = true, ETOILES = true, MAITRE = true,
-            FORGEMAGIE = true, TROUSSEAU = true, AUTOPILOTE = true, COFFRE = true, HEROS = false, XPPALIER = true, XPMETIERS = true, RECOLTE = true, PARCHEMINS = true, ZONEDEGATS = true, SORTSABRAK = true, ANIMATIONS = true, FMFENETRE = true, APPARAT = true, RACCOURCIS = true, CLASSEUR = true;
+            FORGEMAGIE = true, TROUSSEAU = true, AUTOPILOTE = true, COFFRE = true, HEROS = false, XPPALIER = true, XPMETIERS = true, RECOLTE = true, PARCHEMINS = true, ZONEDEGATS = true, SORTSABRAK = true, ANIMATIONS = true, FMFENETRE = true, APPARAT = true, RACCOURCIS = true, CLASSEUR = true, TIERS = true;
 
     private Modules() {
     }
@@ -37,6 +37,13 @@ public final class Modules {
         APPARAT = active(properties, "apparat");
         RACCOURCIS = active(properties, "raccourcis");
         CLASSEUR = active(properties, "classeur");
+        TIERS = active(properties, "tiers");
+        try {
+            double chance = Double.parseDouble(properties.getProperty(PREFIX + "tiers.chance", "10").trim().replace(',', '.'));
+            if (chance >= 0) Tiers.CHANCE = Math.min(100, chance);
+        } catch (NumberFormatException ignored) {
+            // valeur illisible : 10 %
+        }
     }
 
     static boolean active(Properties properties, String name) {

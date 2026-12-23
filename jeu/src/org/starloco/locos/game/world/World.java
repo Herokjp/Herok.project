@@ -442,6 +442,7 @@ public class World implements Scripted<SWorld> {
 
         World.world.loadExtraMonster();
         logger.debug("The adding of extra-monsters on the maps were done successfully.");
+        org.starloco.locos.module.ButinTiers.prepare();
 
         ((ServerData) DatabaseManager.get(ServerData.class)).update(time);
         logger.info("All data was loaded successfully at "
@@ -1739,6 +1740,13 @@ public class World implements Scripted<SWorld> {
             this.action = -1;
             this.level = -1;
             this.condition = "";
+        }
+
+        /** Butin deja gagne : le premier gagnant du combat le prend, une seule fois (action -2). */
+        public static Drop sure(int objectId) {
+            Drop drop = new Drop(objectId, null, 0, -2, -1, "");
+            drop.localPercent = 1_000_000;
+            return drop;
         }
 
         public int getObjectId() {

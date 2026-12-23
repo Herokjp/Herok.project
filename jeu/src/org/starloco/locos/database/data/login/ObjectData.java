@@ -352,6 +352,47 @@ public class ObjectData extends FunctionDAO<GameObject> {
         }
     }
 
+    /**
+     * Fusion du module Tiers : le nouvel objet, les trois exemplaires consommes, le sac et les kamas du joueur sont
+     * enregistres ensemble ou pas du tout. Les quantites en memoire (sous le verrou du sac) font foi : une pile
+     * agrandie par un butin n'est pas encore toujours a jour en base.
+     */
+    public synchronized CrusherBatch persistFusion(Player player, GameObject result, List<CrusherDebit> debits, long kamas) {
+        try (Connection connection = getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                if (!lockCrusherPlayer(connection, player.getId())) throw new SQLException("fusion : personnage absent");
+                try (PreparedStatement p = connection.prepareStatement(
+                        "UPDATE `world_objects` SET `quantity` = ?, `position` = ? WHERE `id` = ? AND `template` = ?")) {
+                    for (CrusherDebit debit : debits) {
+                        p.setInt(1, debit.originalQuantity);
+                        p.setInt(2, debit.source.getPosition());
+                        p.setInt(3, debit.source.getGuid());
+                        p.setInt(4, debit.source.getTemplate().getId());
+                        if (p.executeUpdate() != 1) throw new SQLException("fusion : exemplaire absent");
+                    }
+                }
+                insertCrusherFragment(connection, result);
+                debitCrusherSources(connection, debits);
+                persistCrusherOwnership(connection, player, result, debits);
+                try (PreparedStatement p = connection.prepareStatement("UPDATE `world_players` SET `kamas` = ? WHERE `id` = ?")) {
+                    p.setLong(1, kamas);
+                    p.setInt(2, player.getId());
+                    if (p.executeUpdate() != 1) throw new SQLException("fusion : kamas non enregistres");
+                }
+                connection.commit();
+                return new CrusherBatch(player, result, debits);
+            } catch (SQLException | RuntimeException e) {
+                connection.rollback();
+                throw e;
+            }
+        } catch (SQLException | RuntimeException e) {
+            result.setId(-1);
+            super.sendError(e);
+            return null;
+        }
+    }
+
     private static boolean isValidCrusherBatch(
             Player player, GameObject fragment, List<CrusherDebit> debits) {
         if (player == null || player.getId() <= 0 || fragment == null
