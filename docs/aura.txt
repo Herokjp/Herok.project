@@ -1,9 +1,8 @@
 AURA DES ÉQUIPEMENTS TIER
 
 CE QUI SE VOIT (sac, équipement porté, fiche d'objet, coffre, banque, échange, ligne de butin, menu F9)
-  Tier I    petit filet bronze et chiffre I
-  Tier II   fond et cadre bleus, chiffre II
-  Tier III  fond doré, rayons et étoile qui bougent, double cadre, chiffre III
+  Un petit chiffre romain en bas à gauche de l'objet, sans cadre ni lueur :
+  Tier I bronze, Tier II bleu, Tier III or
   (IV violet et V rouge sont prêts, inutilisés tant que le jeu s'arrête au tier III)
   Un objet sans marque n'est pas un équipement à tiers. Un équipement ordinaire EST un Tier I.
 Butin : les tiers II et III passent en tête de la ligne ; au survol, le nom dit « (Tier III) ».

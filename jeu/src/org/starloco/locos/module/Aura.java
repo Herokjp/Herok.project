@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * Aura des equipements Tier dans le vrai client : fond colore, cadre et chiffre romain sur chaque case d'objet, et un
+ * Aura des equipements Tier dans le vrai client : chiffre romain colore sur chaque case d'objet, et un
  * moment de surprise pour un tier III ou plus. Rien n'est change dans les objets ni dans la base.
  *
  * Le dessin est un petit fichier Flash a nous (scripts/aura), ajoute dans clips/extra du client : aucun fichier du jeu

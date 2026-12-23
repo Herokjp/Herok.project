@@ -136,8 +136,8 @@ function icone(type) {
 }
 /* Images du jeu : le serveur les lit dans le client installe sur ce PC. Sans image, le pictogramme du type reste. */
 const sansImage = new Set();
-function vignette(genre, id, type, tier = 0) {
-  const cadre = noeud('span', undefined, {className: 'vignette ' + genre + (tier ? ' aura aura-' + tier : '')}), adresse = `/img/${genre}/${id}.svg`;
+function vignette(genre, id, type) {
+  const cadre = noeud('span', undefined, {className: 'vignette ' + genre}), adresse = `/img/${genre}/${id}.svg`;
   const repli = () => { cadre.classList.add('dessin'); vider(cadre, icone(type)); };
   if (!catalogue?.images || sansImage.has(adresse)) repli();
   else {
@@ -163,7 +163,7 @@ function montrerFusion(f) {
     const li = ligne(o.nom + ' ', `Niveau ${o.niveau}, ${o.quantite} exemplaire${o.quantite > 1 ? 's' : ''}` + (o.confirmation ? ', porte des runes' : ''),
       o.possible ? 'Choisir' : 'Voir', () => choisir(cleFusion(o)), o.possible ? '' : 'second');
     li.dataset.cle = cleFusion(o);
-    li.prepend(vignette('objet', o.modele, o.type, o.tier));
+    li.prepend(vignette('objet', o.modele, o.type));
     li.querySelector('div').insertBefore(etiquetteTier(o.tier), li.querySelector('small'));
     if (manque > 0) li.querySelector('small').textContent += `, il en manque ${manque}`;
     return li;
@@ -193,9 +193,9 @@ function montrerChoix() {
   for (let i = 1; i <= 3; i++) {
     const la = o && i <= Math.min(o.quantite, besoin);
     $('u-c' + i).className = 'case-objet' + (la ? '' : ' manque');
-    vider($('u-c' + i), ...(la ? [vignette('objet', o.modele, o.type, o.tier), etiquetteTier(o.tier, true)] : []));
+    vider($('u-c' + i), ...(la ? [vignette('objet', o.modele, o.type), etiquetteTier(o.tier, true)] : []));
   }
-  vider($('u-resultat'), ...(o ? [vignette('objet', o.modele, o.type, o.tier + 1), etiquetteTier(o.tier + 1, true)] : []));
+  vider($('u-resultat'), ...(o ? [vignette('objet', o.modele, o.type), etiquetteTier(o.tier + 1, true)] : []));
   ecrire('u-nom', o ? o.nom : 'Choisis un équipement dans la liste');
   const trop = !!o && !!perso && perso.kamas < o.cout;
   ecrire('u-cout', !o ? '' : `Coût : ${nombre.format(o.cout)} kamas` + (trop ? `. Tu en as ${nombre.format(perso.kamas)}.` : ''));

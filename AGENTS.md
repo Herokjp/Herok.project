@@ -17,7 +17,7 @@ Le joueur est seul, sur son PC Windows, en local. Il parle français, n'est pas 
 
 - `module/Modules.java` : une clé `system.server.game.module.<nom>` par module, actif par défaut. Coupé, le jeu doit être comme avant.
 - `module/Tiers.java`, `ButinTiers.java` : Tier I à V. Butin : II 5 %, III 0,05 %. Fusion de 3 identiques : I→II 100 %, II→III 25 % (`SUCCESS`), un échec garde le meilleur. Réglage voulu par le joueur : II rare, III vraiment très rare.
-- `module/Aura.java` et `scripts/aura` : chiffre et lueur des Tiers dans le vrai client (petit SWF à nous, ajouté dans `clips/extra`).
+- `module/Aura.java` et `scripts/aura` : chiffre coloré des Tiers dans le vrai client (petit SWF à nous, ajouté dans `clips/extra`).
 - `module/Heros.java` : plusieurs personnages derrière une seule fenêtre.
 - `menu/` et `resources/menu/` : page des menus, `http://127.0.0.1:8097/`. `ImagesClient` + `SwfSvg` lisent les images dans le client du PC.
 - `fight/Fight.java` : butin de fin de combat. La Chance compte dans la prospection.
