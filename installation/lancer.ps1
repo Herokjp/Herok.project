@@ -232,7 +232,7 @@ if (Test-Port 5555) {
 # --- Blocage Internet dans le client : preloader.js modifie (original garde en preloader.js.original) ---
 function Get-Empreinte($f) { return (Get-FileHash -LiteralPath $f -Algorithm SHA1).Hash.ToLower() }
 $sceauOrigine = '1360aa6d23cbaf7f7cb4d6bab5c785998ef0368f'
-$sceauBlocage = '5c907cd5f32a662d23338911449c38cb36d94259'
+$sceauBlocage = 'ea3ae788e56fac1126b10786b4cdcc936db1b7d4'
 $sceauxAnciens = '1c02ffc98d481435d694cbddbc3ea8e74a70c11a', 'de66370bfe86cfafcd38925f99ba0fbb26ba0d29', 'c24cc6639fea45386db0688b92c779b16ce8698e', '8c1f38ac5dbf125d800e8e32220bfece08c3991e' # nos versions d'avant
 $bloc = Join-Path $root 'preloader.js'
 $pre = Join-Path $client 'resources/app/preloader.js'

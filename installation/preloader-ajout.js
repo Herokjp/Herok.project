@@ -319,6 +319,13 @@ if (process.type === 'browser') try {
           if ([5.2, 6.5, 8, 9.5].every(x => orange(s.px(x, l))) && blanc(s.px(2.6, l)) && blanc(s.px(13.4, l)) && blanc(s.px(5.2, d(-2.5))) && blanc(s.px(5.2, d(2.5)))) haut = l / s.ey - 6.6
           else if (rouge(s.px(28.5, l)) && blanc(s.px(22, l)) && blanc(s.px(36.5, l)) && [-1, -2, -3, -4].some(u => blanc(s.px(28.5, d(u)))) && [-5, -6, -7, -8, -9].some(u => rouge(s.px(28.5, d(u)))) && blanc(s.px(28.5, d(-11)))) haut = l / s.ey - 10.6
         }
+        // Selon l'affichage, le " + " est remplace par une etoile : la bouche rouge entre ses deux bords blancs suffit
+        for (let l = s.h - 1; l >= 0 && haut < 0; l--) {
+          if (![22.5, 37.5].every(x => [0, 2, 4, 6, 8].every(u => blanc(s.px(x, l + Math.round(u * s.ey)))))) continue
+          let n = 0
+          for (let x = 24; x < 36; x++) for (let u = 1; u < 13; u++) if (rouge(s.px(x, l + Math.round(u * s.ey)))) n++
+          if (n >= 8) haut = l / s.ey + 3
+        }
         if (haut >= 0) {
           let l = Math.round((haut + 3) * s.ey) // bord haut exact du blanc
           while (l > 0 && blanc(s.px(2.6, l - 1))) l--
