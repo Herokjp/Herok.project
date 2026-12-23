@@ -6,6 +6,7 @@ import org.apache.mina.core.session.IdleStatus;
 import org.apache.mina.filter.codec.ProtocolCodecFilter;
 import org.apache.mina.filter.codec.textline.LineDelimiter;
 import org.apache.mina.filter.codec.textline.TextLineCodecFactory;
+import org.apache.mina.transport.socket.SocketSessionConfig;
 import org.apache.mina.transport.socket.nio.NioSocketAcceptor;
 import org.slf4j.LoggerFactory;
 import org.starloco.locos.client.Account;
@@ -37,6 +38,8 @@ public class GameServer {
                 StandardCharsets.UTF_8, LineDelimiter.NUL, new LineDelimiter("\n\0"));
         codecFactory.setDecoderMaxLineLength(MAX_INBOUND_PACKET_LENGTH);
         this.acceptor.getFilterChain().addLast("codec", new ProtocolCodecFilter(codecFactory));
+        // Sans cela, un petit message peut attendre l'accuse de reception du precedent.
+        ((SocketSessionConfig) this.acceptor.getSessionConfig()).setTcpNoDelay(true);
         this.acceptor.getSessionConfig().setIdleTime(IdleStatus.BOTH_IDLE, 60 * 10 /*10 Minutes*/);
         this.acceptor.setHandler(new GameHandler());
 

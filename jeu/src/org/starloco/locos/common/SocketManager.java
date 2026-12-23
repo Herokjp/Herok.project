@@ -793,6 +793,7 @@ public class SocketManager {
 
     public static void GAME_SEND_GTR_PACKET_TO_FIGHT(Fight fight, int teams, int guid) {
         String packet = "GTR" + guid;
+        fight.onClientsAsked();
         sendToFight(fight, teams, packet);
     }
 

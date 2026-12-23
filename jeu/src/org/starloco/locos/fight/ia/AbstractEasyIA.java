@@ -1,5 +1,6 @@
 package org.starloco.locos.fight.ia;
 
+import org.starloco.locos.area.map.GameCase;
 import org.starloco.locos.fight.Fight;
 import org.starloco.locos.fight.Fighter;
 import org.starloco.locos.fight.ia.AbstractIA;
@@ -14,6 +15,9 @@ import java.util.List;
  * Created by Locos on 09/04/2018.
  */
 public abstract class AbstractEasyIA extends AbstractIA {
+
+    private static final short UNSET = Short.MIN_VALUE;
+    private boolean asked = false;
 
     protected byte flag = 0;
     protected short time = 0;
@@ -52,16 +56,39 @@ public abstract class AbstractEasyIA extends AbstractIA {
                 time = 1000;
             }
 
+            final int pa = this.fight.getCurFighterPa(), pm = this.fight.getCurFighterPm();
+            final GameCase cell = this.fighter.getCell();
+            final short waiting = this.time;
+            this.time = UNSET;
             this.run();
+            // Etape ou le monstre n'a rien fait : il n'y a qu'a laisser finir l'action precedente.
+            final boolean idle = this.time == UNSET && !this.stop && pa == this.fight.getCurFighterPa() && pm == this.fight.getCurFighterPm()
+                    && cell == this.fighter.getCell() && this.fight.getCurAction().isEmpty();
+            if(this.time == UNSET) this.time = waiting;
             this.flag++;
-            if(!this.fighter.isDead())
-                this.addNext(this::decrementCount, (int) time);
+            if(!this.fighter.isDead()) {
+                if(idle && this.time > 0) {
+                    if(!this.asked) this.fight.askClientsReady(this.fighter);
+                    this.asked = true;
+                    this.waitClients(System.currentTimeMillis() + this.time);
+                } else {
+                    this.asked = false;
+                    this.addNext(this::decrementCount, (int) time);
+                }
+            }
             else if(this.fight.getFighterByGameOrder() != null && this.fighter.getId() == this.fight.getFighterByGameOrder().getId())
                 this.endTurn();
         } else {
             this.stop = true;
             this.time = 500;
         }
+    }
+
+    /** Continue des que les joueurs ont vu la fin des animations, au plus tard apres l'attente habituelle. */
+    private void waitClients(long limit) {
+        final long left = limit - System.currentTimeMillis();
+        if(left <= 0 || this.fight.areClientsReady()) this.decrementCount();
+        else this.addNext(() -> this.waitClients(limit), (int) Math.min(left, 50));
     }
 
     public abstract void run();
