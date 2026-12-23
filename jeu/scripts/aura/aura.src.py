@@ -209,10 +209,20 @@ def lire(o):
 
 
 def habiller(ou, profondeur, tier, x, y, l, h):
-    """Pose, change ou retire le chiffre, en bas a gauche de la case ; meme taille partout."""
+    """Pose, change ou retire le fond leger (derriere l'image, sauf sur la fiche) et le petit chiffre en bas a gauche."""
     if ou._mcAura.tier != tier:
         ou._mcAura.removeMovieClip()
+        ou._mcAuraFond.removeMovieClip()
         if tier > 0:
+            if profondeur < 100:
+                f = ou.createEmptyMovieClip("_mcAuraFond", 15)
+                f.beginFill(_global.auraTiers.chiffres[tier], [0, 14, 34, 48, 48, 48][tier])
+                f.moveTo(0, 0)
+                f.lineTo(100, 0)
+                f.lineTo(100, 100)
+                f.lineTo(0, 100)
+                f.lineTo(0, 0)
+                f.endFill()
             m = ou.createEmptyMovieClip("_mcAura", profondeur)
             m.tier = tier
             _global.auraTiers.chiffre(m, tier)
@@ -220,10 +230,17 @@ def habiller(ou, profondeur, tier, x, y, l, h):
         return
     m = ou._mcAura
     # Ligne de butin : petites cases, et le client en coupe le bas
-    m._xscale = 80 if l < 30 else 100
+    m._xscale = 64 if l < 30 else 74
     m._yscale = m._xscale
     m._x = Math.round(x + 1)
     m._y = Math.round(y + h - (l * 0.16 if l < 30 else 1))
+    # Butin : l'objet est dessine en haut a gauche de sa case, le fond suit
+    f = ou._mcAuraFond
+    d = 0 if l < 30 else 1
+    f._x = x + d
+    f._y = y + d
+    f._xscale = l * 0.84 if l < 30 else l - 2
+    f._yscale = h * 0.84 if l < 30 else h - 2
 
 
 def installer(moi):
