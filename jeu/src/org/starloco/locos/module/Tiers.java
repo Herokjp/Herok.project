@@ -119,7 +119,7 @@ public final class Tiers {
     // ---------- Objets concernes ----------
 
     /** Equipement ordinaire dont au moins une stat monte avec le tier. */
-    static boolean eligible(ObjectTemplate template) {
+    public static boolean eligible(ObjectTemplate template) {
         if (template == null || !TYPES.contains(template.getType()) || !Butin.allowed(template)
                 || Constant.isIncarnationWeapon(template.getId())) return false;
         int set = template.getPanoId();
@@ -134,6 +134,13 @@ public final class Tiers {
             rises |= LIGHT.contains(effect);
         }
         return rises;
+    }
+
+    /** Part de chaque tier, en %, du tier 1 au plus haut. */
+    public static double[] parts() {
+        double[] parts = Arrays.copyOfRange(SHARE, 1, MAX + 1);
+        parts[0] = 100 - Arrays.stream(parts).sum();
+        return parts;
     }
 
     /** Ce que les monstres peuvent lacher en plus : les equipements qui se fabriquent, donc ni exclusifs ni objets MJ. */
@@ -153,8 +160,19 @@ public final class Tiers {
         return Pool.ITEMS;
     }
 
-    static double chance(Monster monster) {
-        return Math.min(100, CHANCE * (monster.isBoss() ? BOSS : monster.isArchMonster() || Archimonstres.managed(monster) ? ARCHI : 1));
+    /** Un objet fort est plus rare : multiplicateur de la chance aux niveaux 1, 50, 100, 150 et 200. */
+    private static final double[] RARITY = {1.5, 1.1, 0.7, 0.4, 0.2};
+
+    static double rarity(int itemLevel) {
+        double at = Math.max(0, Math.min(200, itemLevel)) / 50.0;
+        int i = Math.min(3, (int) at);
+        return RARITY[i] + (RARITY[i + 1] - RARITY[i]) * (at - i);
+    }
+
+    /** Chance, en %, que ce monstre lache l'equipement de ce niveau quand c'est lui qui est tire dans sa liste. */
+    public static double chance(Monster monster, int itemLevel) {
+        return Math.min(100, CHANCE * rarity(itemLevel)
+                * (monster.isBoss() ? BOSS : monster.isArchMonster() || Archimonstres.managed(monster) ? ARCHI : 1));
     }
 
     /** Bornes de niveau de l'objet pour un monstre de ce niveau. */
@@ -181,9 +199,8 @@ public final class Tiers {
         for (Fighter fighter : losers) {
             if (fighter.isInvocation() || fighter.getMob() == null) continue;
             Monster monster = fighter.getMob().getTemplate();
-            if (ThreadLocalRandom.current().nextDouble(100) >= chance(monster)) continue;
             ObjectTemplate template = ButinTiers.pick(monster, fighter.getLvl());
-            if (template != null) drops.add(World.Drop.sure(template.getId()));
+            if (template != null && ThreadLocalRandom.current().nextDouble(100) < chance(monster, template.getLevel())) drops.add(World.Drop.sure(template.getId()));
         }
     }
 

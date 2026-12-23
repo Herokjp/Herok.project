@@ -49,11 +49,20 @@ public final class Butin {
         return false;
     }
 
+    /** Coiffe, cape ou bouclier sans aucune stat : effets 983 (non echangeable) et 724 (titre) seulement, ou rien. */
+    static boolean decorative(ObjectTemplate template, int type) {
+        if (type != Constant.ITEM_TYPE_COIFFE && type != Constant.ITEM_TYPE_CAPE && type != Constant.ITEM_TYPE_BOUCLIER) return false;
+        for (String effect : template.getStrTemplate().split(","))
+            if (!effect.isEmpty() && !effect.startsWith("3d7#") && !effect.startsWith("2d4#")) return false;
+        return true;
+    }
+
     /** Faux pour un objet que ce module ne doit jamais donner. */
     public static boolean allowed(ObjectTemplate template) {
         if (template == null) return false;
         if (malformed(template.getStrTemplate())) return false;
         int type = template.getType();
+        if (decorative(template, type)) return false;
         if (BLOCKED_TYPES.contains(type) || template.getId() == FRAGMENT) return false;
         if (type == Constant.ITEM_TYPE_FAMILIER) return World.world.getPets(template.getId()) != null;
         if (type == Constant.ITEM_TYPE_OBJET_ELEVAGE) return !template.getStrTemplate().isEmpty();

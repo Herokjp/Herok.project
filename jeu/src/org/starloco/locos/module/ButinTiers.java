@@ -51,6 +51,36 @@ public final class ButinTiers {
         NAMES.put(id, name == null ? "" : name);
     }
 
+    public static String nameOf(int id) {
+        return NAMES.getOrDefault(id, "");
+    }
+
+    /** Part de chaque objet, entre 0 et 1, quand ce monstre lache un equipement : exactement ce que tire pick. */
+    public static Map<Integer, Double> shares(Monster monster, int level) {
+        List<Integer> list = list(monster.getId());
+        Map<Integer, Double> shares = new LinkedHashMap<>();
+        if (list.isEmpty()) {
+            List<ObjectTemplate> near = Tiers.pool().stream().filter(item -> near(level, item.getLevel())).toList();
+            near.forEach(item -> shares.put(item.getId(), 1.0 / near.size()));
+        } else for (int i = 0; i < list.size(); i++)
+            shares.merge(list.get(i), list.size() == 1 ? 1 : i == 0 ? STAR / 100.0 : (1 - STAR / 100.0) / (list.size() - 1), Double::sum);
+        return shares;
+    }
+
+    /** Chance totale, en %, qu'un monstre de ce niveau lache un equipement de sa liste. */
+    private static double total(Monster monster, int level) {
+        return shares(monster, level).entrySet().stream()
+                .mapToDouble(share -> share.getValue() * Tiers.chance(monster, World.world.getObjTemplate(share.getKey()).getLevel())).sum();
+    }
+
+    public static double total(Monster monster) {
+        return total(monster, level(monster));
+    }
+
+    private static String percent(double value) {
+        return String.format(Locale.FRANCE, value < 1 ? "%.2f %%" : "%.1f %%", value);
+    }
+
     // ---------- Calcul (sans serveur) ----------
 
     private static int mix(int monster, int item) {
@@ -198,11 +228,11 @@ public final class ButinTiers {
         List<String> lines = new ArrayList<>();
         Monster monster = found.get(0);
         List<Integer> list = list(monster.getId());
-        lines.add("<b>" + describe(monster) + "</b> : " + (int) Tiers.chance(monster) + " % de chance de lâcher un de ces équipements");
-        for (int id : list) {
+        lines.add("<b>" + describe(monster) + "</b> : " + percent(total(monster)) + " de chance de lâcher un de ces équipements");
+        shares(monster, level(monster)).forEach((id, share) -> {
             ObjectTemplate item = World.world.getObjTemplate(id);
-            lines.add(item.getName() + " (niveau " + item.getLevel() + ")" + (id == list.get(0) ? ", le plus fréquent" : ""));
-        }
+            lines.add(item.getName() + " (niveau " + item.getLevel() + ") : " + percent(share * Tiers.chance(monster, item.getLevel())));
+        });
         return lines;
     }
 

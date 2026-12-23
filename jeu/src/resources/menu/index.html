@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/menu.css">
 <script src="/menu.js" defer></script>
 <script src="/modules.js" defer></script>
+<script src="/encyclo.js" defer></script>
 </head>
 <body>
 <div class="titre"><h1>Menu du serveur</h1><button type="button" id="fermer" aria-label="Fermer le menu" title="Fermer (Échap)" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"/></svg></button></div>
@@ -34,8 +35,8 @@
 
 <nav role="tablist" aria-label="Rubriques">
   <button role="tab" id="t-objets" aria-controls="p-objets" aria-selected="true">Objets</button>
+  <button role="tab" id="t-encyclo" aria-controls="p-encyclo" aria-selected="false" tabindex="-1">Encyclopédie</button>
   <button role="tab" id="t-fusion" aria-controls="p-fusion" aria-selected="false" tabindex="-1" hidden>Fusion</button>
-  <button role="tab" id="t-butin" aria-controls="p-butin" aria-selected="false" tabindex="-1" hidden>Butin</button>
   <button role="tab" id="t-perso" aria-controls="p-perso" aria-selected="false" tabindex="-1">Personnage</button>
   <button role="tab" id="t-tp" aria-controls="p-tp" aria-selected="false" tabindex="-1">Téléportation</button>
   <button role="tab" id="t-auto" aria-controls="p-auto" aria-selected="false" tabindex="-1">Autopilote</button>
@@ -88,14 +89,25 @@
   <ul id="u-presque" class="liste"></ul>
 </section>
 
-<section role="tabpanel" id="p-butin" aria-labelledby="t-butin" hidden>
-  <p>Chaque monstre a sa liste d'équipements. Un équipement peut tomber en Tier I, II ou III.</p>
-  <h2>Que lâche ce monstre ?</h2>
-  <form id="f-butin" class="ligne"><label class="grand">Nom du monstre <input id="b-monstre" type="search" maxlength="60" required autocomplete="off" placeholder="bouftou, tofu, sanglier…"></label><button>Chercher</button></form>
-  <ul id="b-butin" class="liste" aria-live="polite"></ul>
-  <h2>Où trouver cet objet ?</h2>
-  <form id="f-ou" class="ligne"><label class="grand">Nom de l'objet <input id="b-objet" type="search" maxlength="60" required autocomplete="off" placeholder="coiffe du bouftou…"></label><button>Chercher</button></form>
-  <ul id="b-ou" class="liste" aria-live="polite"></ul>
+<section role="tabpanel" id="p-encyclo" aria-labelledby="t-encyclo" hidden>
+  <div id="e-vue-liste">
+    <div class="e-recherche">
+      <input id="e-q" type="search" maxlength="60" autocomplete="off" spellcheck="false" aria-label="Chercher dans l'encyclopédie" placeholder="Chercher un objet">
+      <div class="e-choix" role="group" aria-label="Que chercher"><button type="button" id="e-objets" aria-pressed="true">Objets</button><button type="button" id="e-monstres" aria-pressed="false">Monstres</button></div>
+    </div>
+    <div id="e-familles" class="raccourcis" role="group" aria-label="Famille"></div>
+    <div id="e-types" class="raccourcis e-types" role="group" aria-label="Type"></div>
+    <div class="e-filtres">
+      <span>Niveau <input id="e-min" type="number" min="0" max="1000" inputmode="numeric" aria-label="Niveau minimum" placeholder="1"> à <input id="e-max" type="number" min="0" max="1000" inputmode="numeric" aria-label="Niveau maximum" placeholder="200"></span>
+      <select id="e-tri" aria-label="Trier"></select>
+    </div>
+    <div class="e-bilan"><label class="case"><input id="e-drop" type="checkbox"> <span id="e-drop-texte"></span></label><span id="e-total" role="status"></span></div>
+    <ul id="e-rangs" class="e-rangs"></ul>
+  </div>
+  <div id="e-vue-fiche" hidden>
+    <div class="e-barre"><button type="button" id="e-retour">Retour</button><button type="button" id="e-accueil" class="second">Revenir à la liste</button></div>
+    <div id="e-fiche"></div>
+  </div>
 </section>
 
 <section role="tabpanel" id="p-perso" aria-labelledby="t-perso" hidden>

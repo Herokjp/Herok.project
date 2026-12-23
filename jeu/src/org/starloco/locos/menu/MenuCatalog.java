@@ -83,7 +83,8 @@ public final class MenuCatalog {
                 + "96 Écorces;98 Racines;103 Pattes;104 Ailes;105 Oeufs;106 Oreilles;107 Carapaces;108 Bourgeons;109 Yeux;110 Gelées;"
                 + "111 Coquilles;115 Fragments d'âme");
         types("Divers", "14 Dons;24 Objets de quête;25 Documents;27 Transformations;72 Oeufs de familier;80 Objets de mission;"
-                + "84 Clefs;88 Pierres magiques;119 Cartes d'archimonstre 1;120 Cartes d'archimonstre 2;121 Cartes d'archimonstre 3;"
+                + "29 Bénédictions;30 Malédictions;31 Bonus de rôle;32 Personnages suiveurs;77 Certificats de chanil;85 Pierres d'âme pleines;"
+                + "90 Fantômes de familier;84 Clefs;88 Pierres magiques;119 Cartes d'archimonstre 1;120 Cartes d'archimonstre 2;121 Cartes d'archimonstre 3;"
                 + "122 Cartes d'archimonstre 4;123 Paquets de cartes;126 Tourmenteurs, mutations");
 
         names(JOBS, "2 Bûcheron;11 Forgeur d'épées;13 Sculpteur d'arcs;14 Forgeur de marteaux;15 Cordonnier;16 Bijoutier;"
