@@ -257,6 +257,7 @@ async function montrerHeros() {
   }));
   vider($('h-autres'), ...h.autres.map(p => ligne(p.nom, `Niveau ${p.niveau}`, 'Connecter', faire('connecter', p.nom))));
   $('h-vide').hidden = h.autres.length > 0;
+  window.montrerPlaces?.(h); // creation.js
   $('t-heros').hidden = !h.heros;
   $('h-coffre').hidden = !h.coffre;
 }

@@ -600,62 +600,21 @@ public class GameClient {
 
     private void addCharacter(String packet) {
         String[] infos = packet.substring(2).split("\\|");
-        if (DatabaseManager.get(PlayerData.class).exist(infos[0])) {
-            SocketManager.GAME_SEND_NAME_ALREADY_EXIST(this);
-            return;
-        }
-        //Validation du nom du this.playernnage
-        boolean isValid = true;
-        String name = infos[0].toLowerCase();
-        //V?rifie d'abord si il contient des termes d?finit
-        if (name.length() > 20 || name.length() < 3 || name.contains("modo")
-                || name.contains("admin") || name.contains("putain")
-                || name.contains("administrateur") || name.contains("puta")) {
-            isValid = false;
-        }
-
-        //Si le nom passe le test, on v?rifie que les caract?re entr? sont correct.
-        if (isValid) {
-            int tiretCount = 0;
-            char exLetterA = ' ';
-            char exLetterB = ' ';
-            for (char curLetter : name.toCharArray()) {
-                if (!((curLetter >= 'a' && curLetter <= 'z') || curLetter == '-')) {
-                    isValid = false;
-                    break;
-                }
-                if (curLetter == exLetterA && curLetter == exLetterB) {
-                    isValid = false;
-                    break;
-                }
-                if (curLetter >= 'a') {
-                    exLetterA = exLetterB;
-                    exLetterB = curLetter;
-                }
-                if (curLetter == '-') {
-                    if (tiretCount >= 6) {
-                        isValid = false;
-                        break;
-                    } else {
-                        tiretCount++;
-                    }
-                }
-            }
-        }
-        //Si le nom est invalide
-        if (!isValid) {
-            SocketManager.GAME_SEND_NAME_ALREADY_EXIST(this);
-            return;
-        }
-        if (this.account.getPlayers().size() >= 5) {
-            SocketManager.GAME_SEND_CREATE_PERSO_FULL(this);
-            return;
-        }
-        if (this.account.createPlayer(infos[0], Integer.parseInt(infos[2]), Integer.parseInt(infos[1]), Integer.parseInt(infos[3]), Integer.parseInt(infos[4]), Integer.parseInt(infos[5]))) {
+        Account.CreationRefusal refusal = this.account.createPlayer(infos[0], Integer.parseInt(infos[2]), Integer.parseInt(infos[1]), Integer.parseInt(infos[3]), Integer.parseInt(infos[4]), Integer.parseInt(infos[5]));
+        if (refusal == null) {
+            send("TB"); // ecran de premiere connexion : pas pour une creation depuis le menu, le joueur est deja en jeu
             SocketManager.GAME_SEND_CREATE_OK(this);
             SocketManager.GAME_SEND_PERSO_LIST(this, this.account.getPlayers(), this.account.getSubscribeRemaining());
-        } else {
-            SocketManager.GAME_SEND_CREATE_FAILED(this);
+        } else switch (refusal) {
+            case NAME_INVALID:
+            case NAME_TAKEN:
+                SocketManager.GAME_SEND_NAME_ALREADY_EXIST(this);
+                break;
+            case FULL:
+                SocketManager.GAME_SEND_CREATE_PERSO_FULL(this);
+                break;
+            default:
+                SocketManager.GAME_SEND_CREATE_FAILED(this);
         }
     }
 

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import org.starloco.locos.area.map.GameCase;
 import org.starloco.locos.area.map.GameMap;
 import org.starloco.locos.area.map.ScriptMapData;
+import org.starloco.locos.client.Account;
 import org.starloco.locos.client.Player;
 import org.starloco.locos.common.SocketManager;
 import org.starloco.locos.database.DatabaseManager;
@@ -28,6 +29,7 @@ import org.starloco.locos.module.FenetreForge;
 import org.starloco.locos.module.Modules;
 import org.starloco.locos.object.GameObject;
 import org.starloco.locos.object.ObjectTemplate;
+import org.starloco.locos.util.generator.NameGenerator;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -48,10 +50,10 @@ import java.util.function.Supplier;
  * qu'un paquet envoye par ce personnage.
  */
 final class MenuActions {
-    static final Set<String> READS = Set.of("/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros", "/api/forge", "/api/apparats", "/api/fusions", "/api/encyclo", "/api/encyclo-taux", "/api/encyclo-objet", "/api/encyclo-monstre");
+    static final Set<String> READS = Set.of("/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros", "/api/heros-nom", "/api/forge", "/api/apparats", "/api/fusions", "/api/encyclo", "/api/encyclo-taux", "/api/encyclo-objet", "/api/encyclo-monstre");
     static final Set<String> ACTIONS = Set.of("/api/objet", "/api/xp", "/api/niveau", "/api/kamas", "/api/caracteristiques",
             "/api/points-sorts", "/api/vie", "/api/energie", "/api/sort", "/api/sorts-max", "/api/metier", "/api/metier-oublier",
-            "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver", "/api/autopilote", "/api/heros-action", "/api/animations", "/api/forge-rune", "/api/apparat", "/api/apparat-retirer", "/api/fusion");
+            "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver", "/api/autopilote", "/api/heros-action", "/api/heros-creer", "/api/animations", "/api/forge-rune", "/api/apparat", "/api/apparat-retirer", "/api/fusion");
 
     private static final long MAX_KAMAS = 1_000_000_000L; // meme plafond que la commande admin KAMAS
     private static final int MAX_QUANTITY = 10_000, MAX_STACK = 1_000_000, MAX_SINGLE = 10, MAX_LINES = 3_000;
@@ -89,6 +91,8 @@ final class MenuActions {
             case "/api/heros":
                 return org.starloco.locos.module.CommandesHeros.menu(connected().stream()
                         .filter(player -> player.getId() == queryInt(query, "perso", 0, 0, Integer.MAX_VALUE)).findFirst().orElse(null));
+            case "/api/heros-nom":
+                return Map.of("nom", randomName());
             case "/api/forge":
                 return locked(queryInt(query, "perso", 0, 1, Integer.MAX_VALUE), FenetreForge::etat);
             case "/api/apparats":
@@ -107,6 +111,15 @@ final class MenuActions {
             default:
                 throw new MenuException(404, "Action inconnue.");
         }
+    }
+
+    /** Meme generateur que le bouton du client. */
+    private static String randomName() {
+        for (int i = 0; i < 100; i++) {
+            String name = NameGenerator.nameGenerator.compose(2 + (int) (Math.random() * 2));
+            if (name.length() <= 12 && Account.isValidPlayerName(name) && !DatabaseManager.get(PlayerData.class).exist(name)) return name;
+        }
+        throw new MenuException("Aucun nom trouvé, réessaie.");
     }
 
     /** Personnage choisi dans le menu, ou null : les taux sont alors ceux d'une prospection de 100. */
@@ -344,6 +357,19 @@ final class MenuActions {
                 String action = body.path("action").asText(), name = body.path("nom").asText();
                 return with(body, player -> {
                     String[] answer = org.starloco.locos.module.CommandesHeros.menuAction(player, action, name);
+                    if (answer[0] != null) throw new MenuException(answer[0]);
+                    return answer[1];
+                });
+            }
+            case "/api/heros-creer": {
+                String name = text(body, "nom").trim();
+                if (name.isEmpty()) throw new MenuException(400, "Donne un nom à ton personnage.");
+                String shown = name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1); // comme le client
+                int breed = number(body, "classe", 1, 12, "La classe"), sex = number(body, "sexe", 0, 1, "Le sexe");
+                int[] colors = {number(body, "couleur1", -1, 0xFFFFFF, "La couleur"), number(body, "couleur2", -1, 0xFFFFFF, "La couleur"), number(body, "couleur3", -1, 0xFFFFFF, "La couleur")};
+                boolean call = flag(body, "appeler");
+                return with(body, player -> {
+                    String[] answer = org.starloco.locos.module.CommandesHeros.create(player, shown, breed, sex, colors, call);
                     if (answer[0] != null) throw new MenuException(answer[0]);
                     return answer[1];
                 });

@@ -11,6 +11,17 @@ En combat, rien à faire : la fenêtre passe à chaque personnage au début de s
 (vie, PA, PM, sorts), puis revient au meneur à la fin. « Prêt » et « Abandonner »
 valent pour toute l'équipe.
 
+CRÉER UN PERSONNAGE (F9, onglet Héros, « Créer un personnage »)
+- Nom (ou « Au hasard »), classe, sexe, trois couleurs, puis « Créer ». Même départ que
+  par l'écran du jeu : niveau, carte, kamas et sorts.
+- « L'appeler tout de suite » est coché : il te suit aussitôt. S'il ne peut pas venir ici
+  (carte interdite, équipe complète), il est créé quand même et reste dans « Peuvent venir ».
+- Il va sur le compte du personnage que tu joues : 8 au maximum par compte (5 avant).
+  L'écran de choix en montre 5 ; les flèches en bas font défiler les autres.
+- Compte plein : supprime un personnage depuis l'écran de choix, ou joue avec un autre compte.
+  Le menu ne crée jamais de compte.
+- Refusé en combat ou avec une fenêtre du jeu ouverte.
+
 BON À SAVOIR
 - Butin et kamas vont au meneur (module « maitre »). Chacun garde son XP.
 - Un personnage d'un autre compte doit avoir été joué une fois depuis ce PC.

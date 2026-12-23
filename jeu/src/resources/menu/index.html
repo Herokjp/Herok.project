@@ -11,6 +11,7 @@
 <script src="/menu.js" defer></script>
 <script src="/modules.js" defer></script>
 <script src="/encyclo.js" defer></script>
+<script src="/creation.js" defer></script>
 </head>
 <body>
 <div class="titre"><h1 id="titre">Menu du serveur</h1><button type="button" id="fermer" aria-label="Fermer le menu" title="Fermer (Échap)" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"/></svg></button></div>
@@ -207,12 +208,35 @@
 </section>
 
 <section role="tabpanel" id="p-heros" aria-labelledby="t-heros" hidden>
+  <div id="h-listes">
   <p class="discret">Joue plusieurs de tes personnages dans une seule fenêtre du jeu : ils te suivent, entrent dans tes combats, et la fenêtre passe à chacun quand vient son tour.</p>
+  <div class="boutons c-ouvrir"><button type="button" id="c-ouvrir">Créer un personnage</button><span id="c-places"></span></div>
   <h2>Dans cette fenêtre</h2>
   <ul id="h-equipe" class="liste"></ul>
   <h2>Peuvent venir</h2>
   <ul id="h-autres" class="liste"></ul>
   <p id="h-vide" class="discret" hidden>Aucun autre personnage. Un compte apparaît ici après avoir été joué une fois depuis ce PC.</p>
+  </div>
+  <form id="c-form" autocomplete="off" hidden>
+    <h2>Nouveau personnage</h2>
+    <div class="ligne">
+      <label class="grand">Nom <input id="c-nom" type="text" minlength="3" maxlength="20" required spellcheck="false" placeholder="3 à 20 lettres"></label>
+      <button type="button" id="c-hasard" class="second">Au hasard</button>
+    </div>
+    <div id="c-classes" class="c-classes" role="radiogroup" aria-label="Classe"></div>
+    <div class="c-corps">
+      <div id="c-apercu" class="c-apercu" role="img"></div>
+      <div class="c-reglages">
+        <p id="c-role"></p>
+        <div class="c-choix" role="radiogroup" aria-label="Sexe">
+          <label><input type="radio" name="sexe" value="0" checked><span>Homme</span></label><label><input type="radio" name="sexe" value="1"><span>Femme</span></label>
+        </div>
+        <div id="c-zones" class="c-choix" role="radiogroup" aria-label="Couleur à changer"></div>
+        <div id="c-palette" class="c-palette" role="group" aria-label="Palette"></div>
+      </div>
+    </div>
+    <div class="boutons"><label class="case"><input id="c-appeler" type="checkbox" checked> L'appeler tout de suite</label><button id="c-creer">Créer</button><button type="button" id="c-retour" class="second">Retour</button></div>
+  </form>
 </section>
 
 <section role="tabpanel" id="p-forge" aria-labelledby="t-forge" hidden>
