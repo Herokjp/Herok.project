@@ -1,0 +1,11 @@
+VRAIES IMAGES DU JEU DANS LE MENU (F9)
+- Encyclopédie, Objets, Fusion, Forgemagie, Apparats : chaque objet et chaque monstre a son image du jeu, dans une case comme celles du sac.
+- Encyclopédie : boutons « Liste / Grille ». En grille : une case par objet, le taux dessus, le nom au survol. Le choix est retenu.
+  Flèches du clavier pour passer d'une case à l'autre, Entrée pour ouvrir la fiche.
+- Rien à régler : le serveur cherche le client dans %LOCALAPPDATA%\Dofus141-local\client. Autre dossier : option Java -Dmenu.client=<dossier>.
+- Aucune image du jeu n'est dans le jar : il les lit dans le client de ce PC, à la demande. gfx.txt ne contient que des numéros.
+
+LIMITES
+- 23 objets sur 10 349 et 2 monstres sur 1 388 gardent le pictogramme (dessin absent du client, ou une image trop grande : objet 10057).
+- Image fixe, sans animation. Les monstres sont vus de trois quarts, comme en jeu. Un archimonstre a la même image que sa version normale.
+- Client introuvable : tout le menu garde les pictogrammes. Une image reste un jour dans la mémoire du navigateur.

@@ -1,0 +1,35 @@
+Modules XP (branche xp) - StarLoco, client 1.41.9 non modifie. Aucune table, aucun SQL.
+
+En jeu
+- xppalier : XP de combat x4 (niv. 1-59), x3 (60-119), x2 (120-189), x1 (190-200), en plus du taux XP
+  du menu web. Chaque membre du groupe selon son niveau. Un combat qui fait franchir un palier est
+  compte tranche par tranche. La guilde et la monture prennent leur part sur ce total.
+- xpmetiers : XP des metiers x3, en plus du taux metier du menu web (recolte comprise : avant, le taux
+  metier ne s'appliquait pas a la recolte). Les quetes et objets d'XP metier ne changent pas.
+- recolte : metier niveau 20 ou plus, 10 % de chances par recolte d'etre attaque par le protecteur.
+- parchemins : chez Salamon Rudy (carte [2,-1]), « Echanger » : 2 parchemins +1 d'une caracteristique
+  (petit, normal ou grand, une seule sorte par echange) contre 1 puissant parchemin +2.
+  Le modele ne donne pas de taux : « 2 contre 1 » est un choix (TAUX dans module/Parchemins.java).
+  Attention : un puissant permet de monter plus haut (jusqu'a 101) qu'un petit (25).
+- Securite ajoutee : un echange PNJ est annule si un objet propose a disparu ou change avant la
+  validation (actif meme module coupe). En test le serveur refuse deja de jeter, utiliser ou equiper
+  pendant l'echange : ce n'est qu'un filet.
+
+Desactiver (game.config.properties, puis redemarrer)
+  system.server.game.module.xppalier false
+  system.server.game.module.xpmetiers false
+  system.server.game.module.recolte false
+  system.server.game.module.parchemins false
+
+Verification hors serveur : test/org/starloco/locos/module/ModulesXpVerif.java
+
+A l'installation : deployer le jar ET le dossier scripts/ (Java.lua, Skills.lua, job_fisher.lua).
+
+Verifie sur serveur (32 controles sur 32) : parchemins 2 contre 1, coupure avant validation, double
+validation ; recolte de ble 600 XP (10 sans module) ; agression puis recolte de nouveau possible ;
+combat contre le protecteur au niveau 10 : 460 XP avec, 115 sans (x4) ; taux du menu 1 puis 2 pris en
+compte (115 puis 231 sans palier, 460 puis 924 avec).
+
+Non teste sur serveur : paliers x3/x2/x1 et franchissement d'un palier (verifies hors serveur), XP en
+groupe, guilde et monture, XP des ateliers et de forgemagie, coupure ou defaite contre le protecteur,
+et rien avec le vrai client.

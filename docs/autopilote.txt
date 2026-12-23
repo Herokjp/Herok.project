@@ -1,0 +1,40 @@
+AUTOPILOTE : le perso marche tout seul jusqu'à une position de la carte du monde
+Branche autopilote. Client 1.41.9 non modifié. Aucune table ni fichier de base ajouté.
+
+EN JEU (discussion générale)
+  .auto 4 -19      vers la position [4,-19] (même continent)
+  .auto bonta      vers une ville, un zaap ou une entrée de donjon (mêmes noms que le menu)
+  .auto            état du trajet et aide
+  .auto stop       arrêt (la marche en cours finit, le perso peut donc encore changer d'une carte)
+  Un clic pour marcher ailleurs arrête aussi, immédiatement.
+
+MENU WEB (http://127.0.0.1:8097/, onglet « Autopilote »)
+  Position X Y, ou recherche d'un lieu, bouton d'arrêt et état du trajet.
+
+CARTE DU MONDE
+  Avec un compte ordinaire, le client 1.41.9 n'envoie RIEN quand on clique sur sa carte.
+  Le double-clic n'envoie un paquet que pour un compte marqué MJ au login : dans ce cas le
+  serveur lance l'autopilote (un personnage d'un groupe staff garde la téléportation).
+
+IL S'ARRÊTE TOUT SEUL
+  combat, mort, prison, événement, fenêtre ouverte (PNJ, échange, banque, métier), action ou
+  récolte, surcharge, clic manuel, changement de carte par un autre moyen, déconnexion,
+  déplacement non confirmé par le client (15 s), plus de chemin, groupe agressif impossible à
+  contourner. Il ne traverse pas la prison ni les cartes à sortie spéciale.
+
+LIMITES
+  - Les longues routes à monstres agressifs peuvent échouer : le contournement se décide carte
+    par carte. En test, Astrub -> Brâkmar et Brâkmar -> Astrub ont parfois réussi, parfois
+    buté sur des groupes (ils changent à chaque démarrage du serveur). Le perso reste alors
+    sur une carte normale ; prends un zaap ou finis à la main.
+  - Pour éviter les groupes il fait des détours : le trajet peut être bien plus long que le
+    nombre de cartes annoncé au départ.
+  - Seulement à pied : ni zaap, ni zaapi, ni diligence, donc pas d'un continent à l'autre.
+  - Pas de potion ni de durée comme sur Abrak : les potions d'Abrak n'existent pas dans le
+    client 1.41.9. Gratuit et illimité.
+  - Commande serveur : .auto ne marche que sur ce serveur.
+
+DÉSACTIVER
+  Dans game.config.properties, ajouter la ligne :
+  system.server.game.module.autopilote false
+  puis redémarrer le serveur.

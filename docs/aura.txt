@@ -1,0 +1,26 @@
+AURA DES ÉQUIPEMENTS TIER
+
+CE QUI SE VOIT (sac, équipement porté, fiche d'objet, coffre, banque, échange, ligne de butin, menu F9)
+  Tier I    petit filet bronze et chiffre I
+  Tier II   fond et cadre bleus, chiffre II
+  Tier III  fond doré, rayons et étoile qui bougent, double cadre, chiffre III
+  (IV violet et V rouge sont prêts, inutilisés tant que le jeu s'arrête au tier III)
+  Un objet sans marque n'est pas un équipement à tiers. Un équipement ordinaire EST un Tier I.
+Butin : les tiers II et III passent en tête de la ligne ; au survol, le nom dit « (Tier III) ».
+Tier III gagné ou fusionné : grand « TIER III ! » doré pendant 4,5 s (les clics passent au travers), rayons autour du personnage, message orange.
+
+INSTALLER
+  game-modules.jar -> game\ (garder l'ancien). Puis relancer le serveur ET le jeu. Rien d'autre.
+  Au démarrage, le serveur ajoute 4 petits fichiers à nous dans le client : clips\extra\aura.swf, aura3.swf, aura4.swf, aura5.swf.
+  Aucun fichier du jeu n'est modifié, ni preloader.js, ni la base, ni les objets.
+
+RÉGLAGES (game.config.properties, puis redémarrer)
+  system.server.game.module.aura false         tout couper : les 4 fichiers sont retirés
+  system.server.game.module.aura.tier1 false   ne plus marquer les Tier I
+RETOUR ARRIÈRE : mettre « aura false », démarrer une fois, puis remettre l'ancien jar.
+
+LIMITES
+  Vu dans le vrai client 1.41.9, mais lancé avec Ruffle (lecteur Flash libre), pas avec le Flash de Windows.
+  Si l'aura ne se charge pas, le jeu reste comme avant.
+  Dans la fenêtre de panoplie, les petites images portent aussi le I (elles montrent le modèle, pas ton exemplaire).
+  Fait pour le client 1.41.9 : avec une autre version, rien ne s'affiche.

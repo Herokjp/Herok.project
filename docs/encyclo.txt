@@ -1,0 +1,19 @@
+ENCYCLOPEDIE (onglet du menu, F9)
+- Tape un nom : la liste se filtre tout de suite, sans accents, meme avec une faute de frappe. Boutons Objets / Monstres a droite.
+- Filtres : famille, type, niveau, "Seulement ce qui se drop", tri par niveau, nom ou meilleur taux.
+- Clic sur un objet : ou il tombe et a quel taux, effets, conditions, recette, panoplie, vendeurs, ce qu'il sert a fabriquer. "Me le donner" l'ajoute au sac.
+- Clic sur un monstre : ou il vit ("A pied" = autopilote, "Teleporter"), tout son butin, ses niveaux.
+- "Retour" (ou la touche Retour arriere) revient a la fiche d'avant, puis a la liste, a la meme place.
+- L'onglet Butin est remplace par celui-ci. Les commandes .butin et .ou restent.
+
+LE TAUX AFFICHE
+Chance d'avoir l'objet par monstre tue, pour le personnage choisi en haut. Compris : sa prospection, le taux de butin du serveur, le bonus fixe de 1 %.
+Pas compris : etoiles du groupe et defis reussis (ils augmentent le butin). "Tirage d'equipement" : la liste d'equipements de chaque monstre (module Tiers), qui ne depend ni de la prospection ni du taux du serveur.
+Sur ce serveur, la Chance n'augmente pas le butin, meme si le jeu l'ajoute a la prospection affichee.
+
+LIMITES
+- Dans le jeu, Echap ferme tout le menu (c'est preloader.js qui prend la touche) ; en rouvrant, on retrouve la meme fiche.
+- Les 3 505 armes etherees n'apparaissent que par la recherche ou par Armes > Armes etherees.
+- Monstres de quete : notes "introuvables sur les cartes". Echanges chez les PNJ : pas affiches.
+- Si le butin est recharge en base pendant que le serveur tourne, relancer le serveur pour mettre l'encyclopedie a jour.
+Couper : rien a regler, ce n'est que de la lecture. Aucune table SQL en plus.

@@ -1,0 +1,75 @@
+MODULES « FAÇON ABRAK » POUR TON SERVEUR DOFUS RETRO
+=====================================================
+
+Ce paquet ajoute à ton serveur :
+  1. Archimonstres : un monstre d'un groupe peut être remplacé par son archimonstre.
+     Un seul exemplaire de chaque archimonstre à la fois. Tué, il revient
+     après 1 h 30 (niveau 1) à 9 h (niveau 200).
+  2. Butin d'Abrak : nouvelle table de butin, sans palier de prospection.
+     Étoiles des groupes : +10 % d'expérience et de butin par heure, 150 % au plus.
+  3. Avec .maitre, le butin et les kamas des suiveurs vont au maître.
+  4. Forgemagie : exo PA/PM 2 %, PO 1 %, 101 de poids au plus par ligne,
+     33 de prospection au plus, chances et pertes relevées en jeu.
+     Commandes dans la discussion :
+       .runes          sort toutes les runes de la banque
+       .runes ranger   les remet en banque
+       .jets           montre les jets de l'objet posé dans l'atelier
+       .rune fo        pose une rune et fusionne (aussi : .rune vita ra, .rune pa)
+  5. Trousseau de clefs : chaque personnage en reçoit un. Il ouvre une fois
+     chaque donjon à clef et se recharge le dimanche et le mercredi à minuit.
+
+Le client Dofus 1.41.9 ne change pas.
+
+
+INSTALLATION (serveur arrêté)
+-----------------------------
+1. Sauvegarde ton dossier game (game.jar, scripts) et ta base.
+2. Remplace game\game.jar par celui de ce paquet (aucun script à changer).
+3. Installe le butin dans la base. Dans une invite de commandes, dans ce dossier :
+     mariadb -u starloco -p --default-character-set=utf8mb4
+   puis, une fois connecté :
+     source sql/01_module_drops.sql
+   (tu peux relancer ce fichier autant de fois que tu veux)
+4. Redémarre le serveur.
+
+Ce fichier ne modifie AUCUNE table existante : il crée seulement la table
+module_drops. Tes personnages, objets, banques et métiers ne sont pas touchés.
+
+
+ACTIVER / DÉSACTIVER UN MODULE
+------------------------------
+Ajoute une ligne dans game\game.config.properties, puis redémarre :
+  system.server.game.module.archimonstres false
+  system.server.game.module.drops false
+  system.server.game.module.etoiles false
+  system.server.game.module.maitre false
+  system.server.game.module.forgemagie false
+  system.server.game.module.trousseau false
+Sans ligne, le module est actif. Mets true (ou enlève la ligne) pour le réactiver.
+
+
+ANNULER
+-------
+- Butin : source sql/annuler_01_module_drops.sql  (supprime module_drops ;
+  le butin d'origine revient tout seul).
+- Tout le reste : remets ton ancien game.jar.
+- Les archimonstres tués sont notés dans game\archimonstres.txt. Supprime ce
+  fichier pour les faire tous revenir.
+
+
+À SAVOIR
+--------
+- Chaque personnage reçoit un trousseau de clefs à sa prochaine connexion.
+- La plupart des viandes ne tombent plus que pour un chasseur équipé d'une arme de chasse
+  (comme sur le vrai jeu). Les objets de quête de donjon (Firefact, broches...)
+  tombent une fois par personnage.
+- Le palier de prospection (rate.dropThreshold) n'est plus utilisé quand le
+  module drops est actif.
+- Si tu ne lances pas le fichier SQL, le serveur démarre quand même et garde
+  l'ancien butin.
+- Les archimonstres apparaissaient déjà de temps en temps, en plusieurs
+  exemplaires. Ils suivent maintenant la règle ci-dessus.
+- Les potions de forgemagie (éléments d'arme) et la forgemagie à deux
+  (atelier public) gardent l'ancien calcul.
+- Deux objets mal décrits dans la base (Hache du Pandawa n° 12793, Médaille en
+  diamant n° 12721) ne tombent plus : ils pouvaient bloquer un personnage.

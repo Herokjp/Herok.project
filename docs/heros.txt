@@ -1,0 +1,29 @@
+MODE HÉROS : jouer plusieurs de tes personnages dans une seule fenêtre
+======================================================================
+Dans la discussion du jeu, ou dans le menu (F9, onglet Héros) :
+  .heros              qui est là, qui peut venir
+  .connecter Nom      appelle un personnage (8 au maximum, toi compris)
+  .jouer Nom          hors combat : tu joues ce personnage, les autres le suivent
+  .passer Nom         en combat, il passe ses tours tout seul (retaper pour annuler)
+  .deconnecter Nom    ou .deconnecter tous
+
+En combat, rien à faire : la fenêtre passe à chaque personnage au début de son tour
+(vie, PA, PM, sorts), puis revient au meneur à la fin. « Prêt » et « Abandonner »
+valent pour toute l'équipe.
+
+BON À SAVOIR
+- Butin et kamas vont au meneur (module « maitre »). Chacun garde son XP.
+- Un personnage d'un autre compte doit avoir été joué une fois depuis ce PC.
+- .jouer est refusé en plein tour de combat, en marche, en autopilote ou fenêtre ouverte.
+- Un héros ne peut pas être appelé sur une carte où la téléportation est interdite.
+- Un héros mort (plus d'énergie) ne peut pas être appelé : connecte-le normalement pour le ranimer.
+- .anim (animations coupées) se règle pour chaque personnage : joue-le, puis tape la commande.
+- Fenêtre fermée hors combat : tout le monde part. En combat : reconnecte-toi
+  (retape ton mot de passe si le jeu dit « tu viens de déconnecter un personnage »), tu reprends la main sur tous. Sans retour, il est retiré
+  du combat au bout de 20 de ses tours (10 à 15 minutes) et les héros partent avec lui.
+- Pendant le tour des monstres, le coeur, les PA et les PM affichés peuvent être ceux
+  d'un autre personnage de l'équipe ; ils sont justes dès que ton tour commence.
+
+COUPER LE MODULE : system.server.game.module.heros false dans
+game\game.config.properties, puis relancer. Le menu cache alors l'onglet Héros.
+Aucun SQL à passer.

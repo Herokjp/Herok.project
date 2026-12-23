@@ -1,0 +1,24 @@
+ATELIER : fenêtre de forgemagie, apparats, raccourcis, classeur de cartes (branche « atelier »)
+
+EN JEU
+  Forgemagie : ouvre un atelier, pose l'objet, puis menu web (http://127.0.0.1:8097/), onglet « Forgemagie »
+               (ou .rune <stat> [pa|ra], .jets, .runes [ranger] dans la discussion).
+  Apparats   : onglet « Apparats » du menu, ou .apparat / .apparat coiffe <nom> / .apparat retirer coiffe.
+               Il faut un Mimibiote (objet n° 4).
+  Raccourcis : la barre d'objets du client, maintenant gardée après un redémarrage du serveur.
+  Classeur   : .classeur, .recycleur, .brillante. Paquets = objets 14001 et suivants.
+
+DÉSACTIVER (game.config.properties, puis redémarrer) : une ligne par module
+  system.server.game.module.fmfenetre false
+  system.server.game.module.apparat false
+  system.server.game.module.raccourcis false
+  system.server.game.module.classeur false
+
+CORRIGÉ EN PLUS
+  Après une fusion, le serveur d'origine ne disait pas au client que l'objet avait été remplacé ni qu'une rune
+  avait été utilisée : ancien objet et ancien nombre de runes restaient affichés jusqu'à la reconnexion.
+
+LIMITES
+  - Rien n'a été essayé avec le vrai client 1.41.9 (tests avec un faux client qui lit les paquets).
+  - La correction de forgemagie n'a été testée que pour les runes, pas pour les potions.
+  - L'historique des essais de la page Forgemagie est effacé au redémarrage.

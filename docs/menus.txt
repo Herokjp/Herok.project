@@ -1,0 +1,21 @@
+MENUS SEPARES DANS LE JEU
+Cinq petits boutons au-dessus de la discussion, a la suite de la chaise :
+  Coffre     Outils        se donner des objets, Personnage, Serveur, coffre partage
+  Livre      Encyclopedie  objets et monstres
+  Marteau    Atelier       Fusion, Forgemagie, Apparats
+  Boussole   Voyage        Teleportation, Autopilote
+  Deux tetes Heros         jouer plusieurs personnages dans la meme fenetre
+- Un clic ouvre, un second clic ferme, un clic sur un autre bouton change de menu.
+- Le bouton du menu ouvert devient orange. F9 rouvre le dernier menu ; Echap et la croix ferment.
+- Chaque menu garde son onglet, sa recherche et sa place tant que le jeu reste ouvert.
+- Un module coupe (game\game.config.properties, puis relancer) cache son onglet, et le bouton si le menu est vide.
+
+LIMITES
+- Fenetre du jeu tres petite (500 x 420) : les boutons ne s'affichent pas, F9 marche.
+- Serveur arrete avant l'entree en jeu : seul le coffre s'affiche.
+
+FICHIERS A INSTALLER (les trois ensemble)
+preloader.js, lancer.ps1  -> a cote de l'ancien lancer.ps1
+game-modules.jar          -> game\ (contient aussi le mode heros)
+login.jar                 -> inchange, celui de livrable-menujeu
+sha256 de game-modules.jar : 14f3c208c73d7419f5765ff1c8c490f06f1caba1a4487ecff04c4214153b5fd5

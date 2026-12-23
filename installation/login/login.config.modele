@@ -1,0 +1,17 @@
+# StarLoco - Login. By Locos.
+#Auto-Generated Config File
+
+#System
+system.server.exchange.ip 127.0.0.1
+system.server.exchange.port 666
+system.server.exchange.key @@KEY@@
+
+#Login server
+system.server.login.port 450
+system.server.login.version 1.41.9
+
+database.login.host 127.0.0.1
+database.login.port @@DBPORT@@
+database.login.user starloco
+database.login.pass @@DBPASS@@
+database.login.name starloco_login

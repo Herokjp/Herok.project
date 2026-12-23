@@ -1,0 +1,35 @@
+COMBATS SANS ANIMATION (module « animations »)
+
+EN JEU (dans la discussion, aussi pendant un combat)
+  .anim               voir le réglage du personnage
+  .anim sorts off     couper les animations des sorts et des coups d'arme
+  .anim morts off     couper les animations de mort
+  .anim sorts on      les remettre   (idem pour morts)
+Ou menu web (http://127.0.0.1:8097/), onglet du personnage, « Combats plus rapides » : deux cases.
+
+Par défaut tout reste affiché. Le réglage est propre à chaque personnage et gardé dans
+animations.properties, à côté de game.config.properties (aucune base modifiée).
+
+DÉSACTIVER LE MODULE
+  system.server.game.module.animations false   dans game.config.properties, puis redémarrer.
+
+CE QUI CHANGE
+  - Seul ce que reçoit TON personnage change. Dégâts, base et affichage des autres : inchangés.
+  - Sorts coupés : plus d'effet visuel ni de geste du lanceur. Coup d'arme : plus de geste, et la ligne
+    « X attaque avec ... » disparaît de la discussion (les dégâts restent affichés).
+  - Morts coupées : le corps disparaît aussitôt, sans la ligne « X est mort ».
+  - Pauses du serveur raccourcies (tours des monstres, délai entre deux sorts) seulement si tous les
+    personnages qui reçoivent le combat ont coupé les animations de SORT.
+
+LIMITES (client non modifié)
+  - Les déplacements, poussées, téléportations gardent leur durée ; un piège déclenché aussi.
+  - La mort est quand même animée (1,5 s) pour : ton personnage, tes propres invocations (sinon le
+    compteur d'invocations du client resterait faux), le combattant qui meurt pendant son propre tour,
+    un porteur ou un porté (Pandawa).
+  - Non vérifié avec le vrai client 1.41.9 : le comportement du client a été lu dans une source plus
+    récente. Si un corps reste affiché, un sort bloque ou le combat se fige : .anim sorts on, .anim morts on.
+
+DURÉES MESURÉES (un Crâ contre un groupe de 7 monstres, faux client : ordre de grandeur, un essai chacun)
+  tout affiché 130 s ; sorts coupés 67 s ; morts coupées 120 s ; les deux coupés 58 s.
+  Le faux client n'attend pas les animations : avec le vrai client l'écart peut être différent.
+  Si un autre joueur du combat garde les animations de sort, les pauses du serveur restent entières.

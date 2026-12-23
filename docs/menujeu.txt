@@ -1,0 +1,23 @@
+MENU DANS LE JEU
+- Touche F9, ou le petit coffre au-dessus de la discussion, a cote de la chaise : ouvre et ferme le menu. Echap ou la croix ferment aussi.
+- Le bouton "Ouvrir le coffre partage" est tout en haut.
+- Le menu se ferme tout seul quand le coffre s'ouvre ou quand l'autopilote part.
+- Double-clic sur la carte du monde : l'autopilote part vers cet endroit.
+Couper le double-clic : dans login\login.config.properties, ajouter la ligne
+  system.server.login.doubleClicCarte false
+puis relancer le serveur.
+
+FICHIERS A INSTALLER
+preloader.js, lancer.ps1  -> a cote de l'ancien lancer.ps1 (le lanceur pose preloader.js dans le client)
+game-modules.jar          -> game\
+login.jar                 -> login\  (ne pas toucher a login.config.properties)
+
+FUSION, ENCYCLOPEDIE, IMAGES (onglets du menu)
+- Fusion : 3 exemplaires du meme equipement au meme tier. I vers II : 100 %. II vers III : 25 %. III est le tier maximum.
+  Rate : le meilleur des trois est garde, les deux autres et les kamas sont perdus.
+- Encyclopedie : remplace l'ancien onglet Butin (.butin et .ou restent). Images lues dans le client de ce PC.
+- Tiers en butin : I 94,95 %, II 5 %, III 0,05 %. Couper le module : system.server.game.module.tiers false (game\game.config.properties).
+- Aucune table SQL nouvelle. sql\modules\01_module_drops.sql (butin) et 02_module_coffre.sql (coffre) doivent etre en place.
+LIMITES
+- Quelques images absentes du client : un pictogramme les remplace.
+- Revenir a un ancien game.jar sans tiers efface la mention du tier (les stats restent).

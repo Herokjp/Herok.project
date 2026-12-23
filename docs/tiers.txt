@@ -1,0 +1,48 @@
+MODULE TIERS (branche « tiers », client 1.41.9 non modifié, aucune table SQL)
+
+EN JEU
+- Chaque monstre vaincu a 10 % de chance de lâcher un équipement en plus de son butin : 30 % pour un archimonstre, 50 % pour un boss.
+  Le taux de butin du serveur ne multiplie pas cette chance (mais un taux à 0 coupe tout le butin).
+- Chaque monstre a une liste fixe de 6 à 8 équipements : son butin d'origine, les objets qui portent son nom, puis des objets de son niveau.
+  Le premier de la liste sort une fois sur deux.
+- Tier I : 80 %. Tier II : 17 %, +15 % de stats. Tier III : 3 %, +30 %. Les équipements du butin normal reçoivent aussi un tier.
+- « Tier II » ou « Tier III » est écrit dans l'infobulle de l'objet. Un objet sans mention est Tier I (fabriqué, acheté, déjà possédé).
+- Montent : vitalité, force, intelligence, chance, agilité, sagesse, initiative, pods (arrondi au-dessus, au moins +1 par tier) ;
+  dommages, % dommages, soins, prospection, pièges, résistances fixes (arrondi au plus proche).
+  Ne montent pas : PA, PM, PO, invocations, critiques, renvoi, % de résistance, malus, dégâts de l'arme.
+
+COMMANDES
+  .fusion              liste des fusions possibles
+  .fusion 2            fusionne la ligne 2          .fusion coiffe du bouftou    par le nom
+  .fusion oui          confirme quand un des trois exemplaires porte des runes ou un exo
+  .butin bouftou       équipements que ce monstre peut lâcher
+  .ou coiffe du bouftou    monstres qui lâchent cet objet
+
+FUSION : 3 exemplaires du même objet au même tier donnent 1 exemplaire du tier suivant, réussite 100 %.
+  Coût : niveau x 10 kamas (I vers II), niveau x 50 (II vers III).
+  Le meilleur des trois sert de base et garde ses runes et exos ; les deux moins bons du sac sont consommés.
+  Le bonus porte sur le jet naturel : un Tier III fait +30 %, pas +15 % puis +30 %.
+  Refusé en combat, fenêtre ouverte, avec un objet équipé, ou deux fois en moins de 1,5 seconde (double clic).
+
+FORGEMAGIE : le maximum normal de l'objet monte avec son tier. Un Tier III n'est donc ni refusé, ni réduit, ni pénalisé, et .jets
+  affiche ces maximums. Au-delà, la limite de 101 de poids par ligne reste. Une rune ratée peut faire baisser une ligne, comme sur
+  tout objet ; le tier, lui, reste. Avec le module forgemagie coupé, l'ancien calcul voit un Tier II/III comme déjà au-dessus du maximum.
+
+RÉGLAGES (game.config.properties)
+  system.server.game.module.tiers false        coupe butin en plus et fusion ; les objets obtenus gardent leur tier
+  system.server.game.module.tiers.chance 10    chance par monstre en % (archimonstre x3, boss x5, plafond 100)
+  Autres réglages en haut de module/Tiers.java et module/ButinTiers.java. Pour 5 tiers : MAX = 5. Ne pas le baisser ensuite.
+
+API DU MENU (mêmes protections que les autres routes)
+  GET  /api/fusions?perso=ID   {actif, necessaire, objets:[{modele, nom, type, niveau, tier, quantite, possible, cout, confirmation}]}
+  POST /api/fusion             {perso, modele, tier, confirmation}
+       confirmation : vide d'habitude. Si la liste en donne une, demander l'accord du joueur puis la renvoyer telle quelle.
+  GET  /api/butin?q=nom et /api/ou?q=nom      {lignes:[texte, ...]}
+
+LIMITES
+- Exclus : panoplies de classe, armes éthérées, incarnations, objets avec objet vivant ou apparence, et objets sans stat qui monte (Gelano).
+- Des runes posées sans dépasser le maximum ni signature ne se reconnaissent pas : pas de confirmation dans ce cas.
+- Pas de fenêtre à trois cases en jeu : à faire par le menu, avec les routes ci-dessus.
+- Revenir à un game.jar sans ce module fait perdre la mention du tier (les stats restent).
+- Le marqueur est l'effet 990 (texte libre). Les effets 1015 à 1020 d'Astral Retro n'existent pas dans le client 1.41.9.
+- sql/modules/01_module_drops.sql est conseillé (butin d'origine plus riche) mais pas obligatoire.

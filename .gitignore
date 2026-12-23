@@ -1,3 +1,18 @@
 build/
 .gradle/
 __pycache__/
+
+# Propre a chaque PC : jamais dans le depot
+*.config.properties
+!jeu/docker/*.properties
+!login/docker.config.properties
+installation/base.ok
+installation/modules.ok
+installation/surveillance.txt
+installation/preloader.js
+installation/web/lang/
+installation/web/maps.zip*
+installation/sql/installation.tmp
+installation/**/Logs/
+installation/**/logs/
+installation/game/animations.properties

@@ -1,0 +1,21 @@
+Modules combat (branche combat) - StarLoco, client 1.41.9 non modifie. Aucune table, aucun SQL.
+
+En jeu (rien a taper)
+- zonedegats : les degats directs des sorts de zone perdent 10 % par case depuis le centre de la zone
+  (joueurs ET monstres). Ne touche ni les armes, ni les poisons, ni les vols de vie, ni les degats en %
+  de vie.
+- sortsabrak : 9 sorts de classe (39 niveaux) aux valeurs du modele : Glyphe d'Aveuglement, Corruption,
+  Devouement, Roue de la Fortune, Mot de Silence, Mot de Reconstitution, Epee Divine, Fleche
+  d'Immobilisation, Chatiment Vitalesque. Remplacement en memoire au chargement : la base n'est pas
+  modifiee, et un niveau retouche a la main en base est laisse tel quel.
+
+Desactiver (game.config.properties, puis redemarrer)
+  system.server.game.module.zonedegats false
+  system.server.game.module.sortsabrak false
+
+Limites
+- Le client garde ses anciennes descriptions de sorts (portee, PA, degats affiches) : c'est le serveur
+  qui fait foi. Le plus visible : Mot de Reconstitution niveau 1 coute 8 PA (affiche 4) et porte a 4
+  cases (affiche 7). Effet exact cote client non verifie.
+- Aucun combat joue a la main avec le vrai client : verifie par un programme qui charge le monde et
+  lance chaque sort sur le serveur (sans reseau).

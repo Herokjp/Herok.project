@@ -1,0 +1,67 @@
+Corrections des donjons (scripts Lua seulement : pas de Java, pas de base modifiée)
+
+INSTALLER
+1. Arrêter le serveur de jeu.
+2. Sauvegarder le dossier game/scripts/data (pour pouvoir revenir en arrière).
+3. Copier le contenu de scripts/data/ dans game/scripts/data/ :
+   Dungeons.lua, dungeons.zip, maps.zip, npcs.zip (ils remplacent les anciens).
+4. Redémarrer le serveur.
+Annuler : remettre les 4 fichiers sauvegardés.
+
+CE QUI EST CORRIGÉ
+On restait bloqué :
+- Sorties manquantes, reprises de la base d'origine : entrée des Rats du château d'Amakna (9638),
+  entrée du Donjon Ensablé (10155), entrée de l'Arche d'Otomaï (11066), entrée des Blops (11878),
+  fosse des Scarafeuilles (9777).
+- Sorties sans la clef (Grotte Hesque, Arche d'Otomaï, laboratoire du Tynril, Goulet du Rasboul,
+  Canopée du Kimbo) : on revient à l'entrée, sans les cadeaux.
+- Fungus : le PNJ de sortie testait la carte 111942 au lieu de 11942. Après le dernier combat,
+  on arrivait chez les Canidés : on arrive maintenant dans la salle de sortie.
+- Fungus : les portes à dalles (non gérées) bloquaient tout : on passe en marchant devant la porte.
+- Labyrinthe du Dragon Cochon : les dalles de la salle d'entrée ne menaient nulle part, donc tout le
+  donjon était inaccessible. Les 16 dalles de la base sont remises. Les 8 du centre manquaient aussi
+  dans la base : elles ont été déduites de la grille 5 × 5.
+- Firefoux : la porte de Touchparak (case 86) est infranchissable : le battre fait passer.
+  La salle de Peki Peki (8349) était vide : il y est maintenant. La porte libre vers la salle de la
+  récompense est fermée. Peki Peki donne enfin son familier (mauvais numéro de réponse).
+- Kralamoure : après la victoire, on arrivait dans le laboratoire du Tynril : retour à l'antre (10700).
+- Laboratoire du Tynril : le boss était posé sur la salle du boss de l'Arche (même carte 11235
+  écrite dans deux fichiers). Il est remis dans sa salle (10812).
+- Arrivées sur une case infranchissable corrigées : Rats du château d'Amakna (5 salles), Blops
+  (4 salles), Bworker, Koulosse, Canidés, Kimbo, salle des trous des Tofus.
+- Groupes posés sur une case infranchissable déplacés : Rats de Bonta (6 salles), Abraknyde 8718,
+  Arche 11068. Cases de placement de combat invalides : Pandikazes 8282, Bulbes 8293,
+  Ensablé 10157, Scarafeuilles 9779.
+- Entrée du donjon des Squelettes : la case de la porte (295) est infranchissable : la case devant
+  (281) fait entrer.
+- Incarnam : une case de la carte de départ des Crâ (10292) envoyait dans la salle du Kralamoure.
+
+Mauvaise destination :
+- Tina Montini (Grotte Hesque) et le Capitaine Flams (Arche) envoyaient dans le donjon d'Incarnam.
+  Tina laissait aussi entrer sans clef.
+- Clef des Blops : on arrive dans la 1re salle (avant : la 3e). Clef du Rat Noir : 1re salle (avant : la 5e).
+- Entrée du Maître Corbac : ses sorties étaient celles de l'entrée des Forgerons.
+- Dark Vlad : une sortie de la carte 410 rendait 5 salles inaccessibles.
+
+Salles vides remplies avec les données de la base d'origine (mobgroups_fix, endfight_action) :
+- Koulosse : toutes les salles avaient les monstres du Rasboul ; le Koulosse manquait.
+- Donjon des Kitsounes (8 salles) et donjon des Larves (8 salles, entrée libre qui bloquait).
+- Boss manquants : Dark Vlad (325), Moon (1836), Touchparak (8279), Peki Peki (8349).
+Fichier : data/dungeons/SallesRestaurees.lua (dans dungeons.zip).
+
+Autres :
+- Dragon Cochon : perdre dans la salle 3/7 téléportait quand même plus loin.
+- Gardien du Dofus Cawotte (148) : rien que lui parler retirait les 3 objets.
+
+NON CORRIGÉ (signalé)
+- Île du Minotoror : aucune sortie à pied (pareil dans la base d'origine).
+- Donjon des Gelées : inaccessible, PNJ non programmés.
+- Hors donjons, cartes sans retour : Duty Free (10114-10122), 10206, 10224-10226, 6824-6826,
+  10417, 10800, 11337-11338.
+- Maître Corbac et salles à boss mobile : vérifiés seulement par lecture du script.
+
+VÉRIFIÉ
+Analyse automatique de tous les scripts avec le vrai moteur Lua (outils/), puis serveur lancé :
+démarrage sans erreur, 70 contrôles en jeu (40 passages à pied, 21 groupes, 9 dialogues),
+menu web et parcours normal intacts. Les combats n'ont pas été joués jusqu'au bout : les
+destinations de fin de combat sont vérifiées en exécutant les scripts.

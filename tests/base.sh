@@ -1,0 +1,2 @@
+#!/bin/bash
+/home/claude/env-menus/shell.sh bash -c 'ss -ltn | grep -q :3311 || (setsid /home/claude/mdb/srv/bin/mariadbd --no-defaults --user=mysql --basedir=/home/claude/mdb/srv --datadir=/home/claude/env-menus/data --socket=/home/claude/env-menus/m.sock --port=3311 --bind-address=127.0.0.1 --pid-file=/home/claude/env-menus/data/m.pid >/home/claude/env-menus/m.log 2>&1 </dev/null &); sleep 6; ss -ltn'
