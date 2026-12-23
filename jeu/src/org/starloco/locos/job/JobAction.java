@@ -3500,6 +3500,10 @@ public class JobAction {
                     this.rejectMagingAttempt(isReapeat);
                     return;
                 }
+                // sans ces paquets, le client garde l'ancien objet et l'ancien nombre de runes
+                notifyMagingCommit(this.player, this.player, sourceGameObject, this.player, runeObject,
+                        signingObject == null ? null : this.player, signingObject, newObject);
+                org.starloco.locos.module.FenetreForge.noter(this.player, sourceGameObject, newObject, runeObject, result, criticSuccess, neutralSuccess);
                 if (winXP > 0)
                     this.SM.addXp(this.player, winXP);
                 this.player.send("JX|" + this.SM.getTemplate().getId() + ";"
@@ -3657,6 +3661,10 @@ public class JobAction {
                 this.rejectMagingAttempt(isReapeat);
                 return;
             }
+            // sans ces paquets, le client garde l'ancien objet et l'ancien nombre de runes
+            notifyMagingCommit(this.player, this.player, sourceGameObject, this.player, runeObject,
+                    signingObject == null ? null : this.player, signingObject, newObject);
+            org.starloco.locos.module.FenetreForge.noter(this.player, sourceGameObject, newObject, runeObject, result, criticSuccess, neutralSuccess);
             if (pendingXp > 0)
                 this.SM.addXp(this.player, pendingXp);
             this.player.send(result == 1 ? "Im0194" : "Im0117");

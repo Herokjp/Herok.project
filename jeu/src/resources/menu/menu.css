@@ -78,3 +78,9 @@ progress::-moz-progress-bar { background: var(--ambre); }
   nav { padding-inline: 4px; }
   nav button { font-size: .93rem; padding-inline: 3px; }
 }
+nav { overflow-x: auto; }
+.jets { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.jets th, .jets td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--trait); }
+.jets th:first-child, .jets td:first-child { text-align: left; }
+.jets th { color: var(--doux); font-weight: 550; font-size: .85rem; }
+.jets .au-dessus td { color: var(--ambre-vif); }

@@ -44,6 +44,13 @@ public class ItemHash {
         this.hash = hash(this.templateId, item.getStats(), item.getTxtStat());
     }
 
+    /** Empreinte deja calculee, relue en base par le module raccourcis. */
+    public ItemHash(int templateId, String strStats, String hash) {
+        this.templateId = templateId;
+        this.strStats = strStats;
+        this.hash = hash;
+    }
+
     private static String hash(int templateID, Stats stats, Map<Integer, String> txtStats) {
         // Sort stats in effectID order, we need determinism
         List<Pair<Integer, Integer>> sortedStats = stats.getEffects().entrySet().stream()

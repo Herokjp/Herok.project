@@ -1861,7 +1861,9 @@ public class Player implements Scripted<SPlayer>, Actor {
         if (_guildMember != null)
             SocketManager.GAME_SEND_gS_PACKET(this, _guildMember);
         SocketManager.GAME_SEND_ZONE_ALLIGN_STATUT(client);
+        org.starloco.locos.module.Raccourcis.load(this.getId(), _itemShortcuts);
         sendItemShortcuts();
+        org.starloco.locos.module.Classeur.connexion(this);
         SocketManager.GAME_SEND_EMOTE_LIST(this, getCompiledEmote(this.emotes));
         SocketManager.GAME_SEND_RESTRICTIONS(client);
         SocketManager.GAME_SEND_Ow_PACKET(this);
@@ -6199,7 +6201,8 @@ public class Player implements Scripted<SPlayer>, Actor {
 
     private boolean addItemHashShortcutSend(int position, ItemHash hash) {
         // Free up previously used slot if needed
-        removeItemShortcutByHash(hash).ifPresent(p -> {
+        Optional<Integer> previous = removeItemShortcutByHash(hash);
+        previous.ifPresent(p -> {
             send("OrR"+p);
         });
 
@@ -6209,6 +6212,7 @@ public class Player implements Scripted<SPlayer>, Actor {
                 String.valueOf(hash.templateId),
                 hash.strStats
         ));
+        org.starloco.locos.module.Raccourcis.save(this.getId(), _itemShortcuts, previous.stream().mapToInt(Integer::intValue).toArray());
         return true;
     }
 
@@ -6225,6 +6229,7 @@ public class Player implements Scripted<SPlayer>, Actor {
         if(_itemShortcuts.remove(position) != null) {
             // GOOD
             send("OrR"+position);
+            org.starloco.locos.module.Raccourcis.save(this.getId(), _itemShortcuts, position);
             return true;
         }
         return false;

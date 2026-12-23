@@ -9,6 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23e39a45'/%3E%3Cpath d='M4 5h8M4 8h8M4 11h5' stroke='%23221a12' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/menu.css">
 <script src="/menu.js" defer></script>
+<script src="/modules.js" defer></script>
 </head>
 <body>
 <header>
@@ -32,6 +33,8 @@
   <button role="tab" id="t-tp" aria-controls="p-tp" aria-selected="false" tabindex="-1">Téléportation</button>
   <button role="tab" id="t-auto" aria-controls="p-auto" aria-selected="false" tabindex="-1">Autopilote</button>
   <button role="tab" id="t-heros" aria-controls="p-heros" aria-selected="false" tabindex="-1">Coffre et héros</button>
+  <button role="tab" id="t-forge" aria-controls="p-forge" aria-selected="false" tabindex="-1">Forgemagie</button>
+  <button role="tab" id="t-apparat" aria-controls="p-apparat" aria-selected="false" tabindex="-1">Apparats</button>
   <button role="tab" id="t-serveur" aria-controls="p-serveur" aria-selected="false" tabindex="-1">Serveur</button>
 </nav>
 
@@ -157,6 +160,25 @@
   <h2>Peuvent venir</h2>
   <ul id="h-autres" class="liste"></ul>
   <p id="h-vide" class="discret" hidden>Aucun autre personnage. Un compte apparaît ici après avoir été joué une fois depuis ce PC.</p>
+</section>
+
+<section role="tabpanel" id="p-forge" aria-labelledby="t-forge" hidden>
+  <p id="f-etat" class="discret" role="status"></p>
+  <div id="f-objet" hidden>
+    <h2 id="f-nom"></h2>
+    <p id="f-poids" class="discret"></p>
+    <table class="jets"><thead><tr><th>Stat</th><th>Min.</th><th>Max.</th><th>Actuel</th><th>Poids</th></tr></thead><tbody id="f-lignes"></tbody></table>
+    <h2>Runes (sac et banque)</h2>
+    <ul id="f-runes" class="liste"></ul>
+  </div>
+  <h2>Historique des essais</h2>
+  <ul id="f-histo" class="liste haute"></ul>
+</section>
+
+<section role="tabpanel" id="p-apparat" aria-labelledby="t-apparat" hidden>
+  <p class="discret">Donne à un objet porté l'apparence d'un autre du même type, d'un niveau pas plus haut. Il faut un Mimibiote (objet n° 4) ; il revient quand tu retires l'apparence. Détruire ou vendre l'objet transformé emporte aussi l'objet absorbé.</p>
+  <p id="a-mimi"></p>
+  <div id="a-cases"></div>
 </section>
 
 <section role="tabpanel" id="p-serveur" aria-labelledby="t-serveur" hidden>
