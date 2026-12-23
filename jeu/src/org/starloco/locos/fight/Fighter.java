@@ -799,7 +799,12 @@ public abstract  class Fighter implements Comparable<Fighter>, Scripted<Object>,
     }
 
     int getPros() {
-        return getTotalStats().getEffect(Constant.STATS_ADD_PROS);
+        return prospection(getTotalStats());
+    }
+
+    /** 10 Chance = 1 prospection, comme le client l'affiche ; le serveur d'origine l'oubliait dans le butin. */
+    public static int prospection(org.starloco.locos.client.other.Stats stats) {
+        return stats.getEffect(Constant.STATS_ADD_PROS) + Math.max(0, stats.getEffect(Constant.STATS_ADD_CHAN)) / 10;
     }
 
     public int getCurPa(Fight fight) {

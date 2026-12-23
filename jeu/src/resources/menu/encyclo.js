@@ -339,7 +339,7 @@ function explication(c, equipement) {
     noeud('p', `Compris : la prospection (${fois(Math.max(1, c.prospection / 100))}), le taux de butin du serveur (${fois(c.serveur)}), le bonus fixe du serveur (× 1,01)`
       + (c.conquete > 1 ? ` et ton bonus de conquête (${fois(c.conquete)})` : '') + '.'),
     noeud('p', 'Pas compris : les étoiles du groupe et les défis réussis. Ils augmentent encore le butin.'),
-    noeud('p', 'La Chance ne compte pas : sur ce serveur, seule la prospection de la classe et des objets sert au butin.'));
+    noeud('p', '10 points de Chance ajoutent 1 de prospection. Les archimonstres, rares, sont classés après les autres.'));
   if (equipement) d.append(noeud('p', 'Le tirage d\'équipement est à part : une seule chance par monstre, la même pour tous, sans prospection ni taux du serveur.'));
   d.append(noeud('p', 'Avec plusieurs héros, chacun tente sa chance pour le butin.'));
   if (!c.nom) d.append(noeud('p', 'Aucun personnage connecté : calcul fait avec une prospection de 100.'));

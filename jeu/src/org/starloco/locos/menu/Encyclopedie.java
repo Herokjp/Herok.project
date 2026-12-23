@@ -322,7 +322,7 @@ public final class Encyclopedie {
         boolean verrou = false;
         try {
             verrou = client != null && client.actionLock.tryLock(50, TimeUnit.MILLISECONDS);
-            return new Facteurs(joueur.getName(), joueur.getTotalStats(true).getEffect(Constant.STATS_ADD_PROS),
+            return new Facteurs(joueur.getName(), org.starloco.locos.fight.Fighter.prospection(joueur.getTotalStats(true)),
                     World.world.getConquestBonus(joueur), serveur);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -452,7 +452,7 @@ public final class Encyclopedie {
 
         List<Gain> gains = new ArrayList<>();
         for (Monster monstre : sources.getOrDefault(id, Set.of())) gains.addAll(gains(monstre, id, f));
-        gains.sort(Comparator.comparing((Gain gain) -> !presences.containsKey(gain.monstre.getId())).thenComparingDouble(gain -> -gain.taux)
+        gains.sort(Comparator.comparing((Gain gain) -> !presences.containsKey(gain.monstre.getId())).thenComparing(gain -> presences.containsKey(gain.monstre.getId()) && presences.get(gain.monstre.getId()).rare).thenComparingDouble(gain -> -gain.taux)
                 .thenComparingInt(gain -> gain.monstre.getId()));
         fiche.put("drops", gains.stream().map(gain -> {
             Map<String, Object> ligne = resume(gain.monstre);

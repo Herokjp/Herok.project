@@ -189,7 +189,7 @@ final class MenuActions {
                 info.put("vieMax", player.getMaxPdv());
                 info.put("pods", player.getPodUsed());
                 info.put("podsMax", player.getMaxPod());
-                info.put("prospection", player.getTotalStats(true).getEffect(Constant.STATS_ADD_PROS));
+                info.put("prospection", org.starloco.locos.fight.Fighter.prospection(player.getTotalStats(true)));
                 Map<Integer, Integer> jobs = new LinkedHashMap<>();
                 for (JobStat job : player.getMetiers().values()) jobs.put(job.getTemplate().getId(), job.get_lvl());
                 info.put("metiers", jobs);
