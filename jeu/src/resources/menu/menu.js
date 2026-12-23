@@ -49,7 +49,8 @@ async function agir(chemin, corps, bouton) {
   if (bouton) bouton.disabled = true;
   try {
     const texte = (await appel(chemin, corps)).message;
-    message(texte);
+    // Une fusion ratee est acceptee par le serveur, mais s'affiche en rouge.
+    message(texte, chemin === '/api/fusion' && texte.startsWith('Fusion ratée'));
     // Dans la fenetre du jeu, laisser voir le coffre qui s'ouvre ou le personnage qui part.
     if (corps.action === 'coffre' || (chemin === '/api/autopilote' && texte.startsWith('Autopilote vers '))) fermerMenu();
     return true;

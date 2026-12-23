@@ -216,7 +216,7 @@ async function fusionner(bouton, confirmation) {
   const fait = await surPerso('/api/fusion', {modele: o.modele, tier: o.tier, confirmation}, bouton);
   vuFusion = '';
   await lireModules();
-  if (fait) $('u-resultat').animate([{transform: 'scale(1.25)'}, {transform: 'none'}], 250);
+  if (fait && !$('message').classList.contains('erreur')) $('u-resultat').animate([{transform: 'scale(1.25)'}, {transform: 'none'}], 250);
 }
 $('u-fusionner').addEventListener('click', e => {
   const o = fusions.find(x => cleFusion(x) === choix);
