@@ -1,6 +1,6 @@
-# Dofus Retro 1.41.9 en local
+#  Retro 1.41.9 en local
 
-Serveur StarLoco pour jouer seul sur son PC, avec des modules ajoutés : menus dans le jeu, encyclopédie des drops, équipements Tier I à V et fusion, mode héros, autopilote, coffre partagé, forgemagie…
+Serveur pour jouer seul sur son PC, avec des modules ajoutés : menus dans le jeu, encyclopédie des drops, équipements Tier I à V et fusion, mode héros, autopilote, coffre partagé, forgemagie…
 
 ## Installer sur un PC (Windows 10 ou 11)
 
