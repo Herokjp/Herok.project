@@ -33,7 +33,7 @@ try:
     pan("document.getElementById('fermer').click()"); time.sleep(.3); ok('croix ferme',geo()[2] is None)
     # une action par menu, par de vrais clics de page
     msg=lambda: pan("document.getElementById('message').textContent+'|'+document.getElementById('message').className")
-    clic('admin'); time.sleep(.5); pan("document.querySelector('#o-liste button').click()"); time.sleep(1.2); m=msg(); ok('admin : donner',m.endswith('|') and len(m)>1,m)
+    clic('admin'); time.sleep(.5); pan("document.querySelector('#o-liste li button:last-child').click()"); time.sleep(1.2); m=msg(); ok('admin : donner',m.endswith('|') and len(m)>1,m)
     clic('atelier'); pan("document.getElementById('t-fusion').click()"); time.sleep(1.5); print('fusion',pan("[document.getElementById('u-nom').textContent,document.getElementById('u-fusionner').disabled]")); pan("document.getElementById('u-fusionner').click()"); time.sleep(1.5); m=msg(); ok('atelier : fusionner',m.startswith('Fusion'),m); photo('3-fusion')
     clic('encyclo'); time.sleep(.5); pan("ouvrirFiche('objet',2411)"); time.sleep(1); photo('3-fiche'); pan("[...document.querySelectorAll('#e-fiche button')].find(b=>/donner/.test(b.textContent)).click()"); time.sleep(1); m=msg(); ok('encyclo : donner',m.endswith('|') and len(m)>1,m)
     pan("ouvrirFiche('monstre',101)"); time.sleep(1); n=len(g.log); pan("[...document.querySelectorAll('#e-fiche button')].find(b=>/Téléporter/.test(b.textContent)).click()"); time.sleep(1.5); m=msg(); ok('encyclo : teleporter',any(z.startswith('GDM') for z in g.log[n:]),m)

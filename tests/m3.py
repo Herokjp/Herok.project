@@ -23,7 +23,7 @@ try:
     bh('Connecter','Herodeux'); ok('Connecter (meme compte)','Herodeux' in eq(),msg()); bh('Connecter','Herotrois'); ok('Connecter (autre compte)',len(eq())==3,msg()); photo('11-heros-equipe')
     bh('Passer','Herotrois'); ok('Passer',eq()['Herotrois']['passe'],msg()); bh('Rejouer','Herotrois'); ok('Rejouer',not eq()['Herotrois']['passe'],msg())
     bh('Jouer','Herodeux'); time.sleep(2.5); ok('Jouer : la fenetre du jeu passe au heros',g.moi==H2,g.moi); ok('la page suit',qui()=='Herodeux',qui()); photo('12-heros-joue')
-    clic('admin'); time.sleep(.6); c0=sum(q for m,q in sac(H2).values()); pan("document.getElementById('o-q').value='gelano';chercherObjets()"); time.sleep(1); clicpan("document.querySelector('#o-liste button')"); ok('objet donne au heros joue','pour Herodeux' in msg() and sum(q for m,q in sac(H2).values())==c0+1,msg())
+    clic('admin'); time.sleep(.6); c0=sum(q for m,q in sac(H2).values()); pan("document.getElementById('o-q').value='gelano';chercherObjets()"); time.sleep(1); clicpan("document.querySelector('#o-liste li button:last-child')"); ok('objet donne au heros joue','pour Herodeux' in msg() and sum(q for m,q in sac(H2).values())==c0+1,msg())
     x('touche','F9'); dire(g,'.jouer Heroun'); time.sleep(1); clic('heros'); time.sleep(1.5); ok('apres .jouer tape en jeu, menu ferme puis rouvert',g.moi==H1 and qui()=='Heroun',(g.moi,qui()))
     bh('Retirer','Herotrois'); ok('Retirer',len(eq())==2 and qui()=='Heroun',msg()); bh('Connecter','Herotrois'); ok('Reconnecter',len(eq())==3,msg())
     # combat : chaque heros lance un sort de sa classe, menu ouvert

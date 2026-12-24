@@ -8,7 +8,7 @@ with sync_playwright() as p:
     err=[]; ext=[]; pg.on('console',lambda m: err.append(m.text) if m.type in('error','warning') else None); pg.on('pageerror',lambda e: err.append(str(e)))
     pg.on('request',lambda r: ext.append(r.url) if not r.url.startswith(('http://127.0.0.1:8097/','data:')) else None)
     pg.goto('http://127.0.0.1:8097/'); pg.wait_for_selector('#o-liste li'); pg.wait_for_timeout(300); pg.screenshot(path=D+'0-aucun-personnage.png')
-    pg.click('#o-liste li button'); pg.wait_for_selector('#message.erreur'); print(pg.inner_text('#message'))
+    pg.click('#o-liste li button:last-child'); pg.wait_for_selector('#message.erreur'); print(pg.inner_text('#message'))
     g=jeu(); pg.wait_for_timeout(4000); print('selection auto',pg.inner_text('#perso'))
     pg.fill('#o-q','gelano'); pg.wait_for_timeout(700); n=len(g.log); pg.click('#o-liste button'); pg.wait_for_selector('#message:not(.erreur)'); print(pg.inner_text('#message'),[m[:30] for m in g.log[n:]])
     pg.fill('#o-q','bois'); pg.click('[data-qte="100"]'); pg.wait_for_timeout(700); pg.screenshot(path=D+'1-objets.png')

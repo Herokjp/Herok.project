@@ -203,7 +203,7 @@ function montrerFicheObjet(garder = false) {
     parties.push(portees);
   }
   parties.push(noeud('p', seul ? 'Seul cet exemplaire change.' + (f.quantite > 1 ? ` Il sortira de sa pile de ${nombre.format(f.quantite)}.` : '') + (f.tier > 1 ? ' Écris les valeurs finales, bonus de tier compris.' : '')
-    : 'Les prochains exemplaires donnés, achetés, fabriqués ou lâchés auront ces stats.' + (f.guid || f.refus ? '' : ' Pour n\'en changer qu\'un, passe par « Modifier un de mes objets ».')));
+    : f.refus ? 'Vaut pour tous les exemplaires, tout de suite.' : 'Les prochains exemplaires donnés, achetés, fabriqués ou lâchés auront ces stats.' + (f.guid ? '' : ' Pour n\'en changer qu\'un, passe par « Modifier un de mes objets ».')));
 
   parties.push(noeud('h2', 'Effets'));
   if (f.refus) parties.push(noeud('p', f.refus));
