@@ -6,6 +6,7 @@ import org.starloco.locos.entity.monster.MobGroupDef;
 import org.starloco.locos.entity.monster.Monster;
 import org.starloco.locos.entity.monster.MonsterGrade;
 import org.starloco.locos.game.world.World;
+import org.starloco.locos.menu.Encyclopedie;
 import org.starloco.locos.menu.MenuCatalog;
 import org.starloco.locos.object.ObjectTemplate;
 import org.starloco.locos.util.Pair;
@@ -15,30 +16,12 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 /**
- * Chaque monstre a une petite liste fixe d'equipements : ceux de son butin d'origine, ceux qui portent son nom, puis
- * d'autres de son niveau. Elle se recalcule a l'identique a chaque demarrage (aucun hasard, seulement les numeros).
+ * Chaque monstre a une petite liste fixe d'equipements, ceux de sa famille (voir Familles). Elle se recalcule a l'identique a chaque demarrage (aucun hasard, seulement les numeros).
  */
 public final class ButinTiers {
     // ---------- Reglages ----------
-    /** Equipements par monstre : taille normale, et maximum quand il en faut plus pour que chaque objet existe. */
-    static final int SIZE = 6, MAX_SIZE = 8;
     /** Part, en %, du premier objet de la liste (l'objet « vedette ») ; les autres se partagent le reste. */
     static final int STAR = 30;
-    /** Mots trop courants pour rapprocher un objet d'un monstre. */
-    private static final Set<String> COMMON = Set.of("royal", "royale", "grand", "grande", "petit", "petite", "maitre", "chef", "noir",
-            "noire", "blanc", "blanche", "rouge", "bleu", "bleue", "vert", "verte", "jaune", "rose", "violet", "guerrier", "sauvage", "jeune",
-            "sombre", "malade", "ancien", "ancienne", "fou", "folle", "bois", "pierre", "terre", "chance", "force", "esprit", "gardien",
-            "garde", "seigneur", "legendaire", "magique", "forgeron", "boulanger", "mineur", "chasseur", "voleur", "guerriere", "fantome",
-            "invisible", "mort", "vivant", "glace", "geant", "geante", "sacre", "sacree", "dragon", "cochon", "champ", "champs", "plaines",
-            "foret", "village", "marteau", "epee", "baton", "anneau", "amulette", "coiffe", "ceinture", "bottes", "baguette", "dague", "dagues",
-            "pelle", "hache", "bouclier", "cape", "guerre", "eau", "feu", "air", "neutre", "aventurier", "dopeul", "disciple", "apprenti");
-
-    record Mob(int id, String name, int level, List<Integer> own, boolean present) {
-    }
-
-    record Item(int id, String name, int level) {
-    }
-
     /** Noms des monstres : le serveur ne les garde pas en memoire. Remplis par MonsterData. */
     private static final Map<Integer, String> NAMES = new HashMap<>();
     private static volatile Map<Integer, List<Integer>> lists = Map.of();
@@ -83,57 +66,17 @@ public final class ButinTiers {
 
     // ---------- Calcul (sans serveur) ----------
 
-    private static int mix(int monster, int item) {
+    /** Nombre fixe pour un couple monstre-objet : departage toujours pareil. */
+    static int mix(int monster, int item) {
         int h = monster * 0x9E3779B1 + item * 0x85EBCA6B;
         h ^= h >>> 15;
         h *= 0xC2B2AE35;
         return (h ^ h >>> 13) & 0x7FFFFFFF;
     }
 
-    static Set<String> words(String name) {
-        return Arrays.stream(MenuCatalog.normalize(name).split(" ")).map(word -> word.length() > 5 && (word.endsWith("s") || word.endsWith("x"))
-                ? word.substring(0, word.length() - 1) : word).filter(word -> word.length() >= 4 && !COMMON.contains(word)).collect(Collectors.toSet());
-    }
-
     static boolean near(int monster, int item) {
         int[] range = Tiers.levels(monster);
         return item >= range[0] && item <= range[1];
-    }
-
-    static Map<Integer, List<Integer>> plan(List<Mob> mobs, List<Item> items) {
-        Map<Integer, List<Integer>> result = new TreeMap<>();
-        Map<Integer, Set<String>> itemWords = new HashMap<>();
-        items.forEach(item -> itemWords.put(item.id, words(item.name)));
-        for (Mob mob : mobs) {
-            Set<String> words = words(mob.name);
-            List<Integer> list = new ArrayList<>(mob.own.stream().distinct().limit(SIZE - 1).toList());
-            Map<Integer, Integer> common = new HashMap<>();
-            for (Item item : items)
-                if (item.level <= mob.level * 12 / 10 + 10 && item.level >= mob.level / 2 - 10) {
-                    int count = (int) itemWords.get(item.id).stream().filter(words::contains).count();
-                    if (count > 0) common.put(item.id, count);
-                }
-            common.keySet().stream().filter(id -> !list.contains(id)).sorted(Comparator.comparingInt((Integer id) -> -common.get(id))
-                    .thenComparingInt(id -> mix(mob.id, id)).thenComparingInt(id -> id)).limit(Math.max(0, SIZE - 1 - list.size())).forEach(list::add);
-            result.put(mob.id, list);
-        }
-        // Chaque objet sur au moins un monstre present en jeu : celui de son niveau dont la liste est la plus courte.
-        List<Mob> present = mobs.stream().filter(Mob::present).toList();
-        Set<Integer> covered = present.stream().flatMap(mob -> result.get(mob.id).stream()).collect(Collectors.toSet());
-        for (Item item : items.stream().sorted(Comparator.comparingInt((Item item) -> -item.level).thenComparingInt(Item::id)).toList()) {
-            if (covered.contains(item.id)) continue;
-            present.stream().filter(mob -> result.get(mob.id).size() < MAX_SIZE)
-                    .min(Comparator.comparingInt((Mob mob) -> near(mob.level, item.level) ? 0 : Math.abs(mob.level - item.level) + 1)
-                            .thenComparingInt(mob -> result.get(mob.id).size()).thenComparingInt(mob -> mix(mob.id, item.id)).thenComparingInt(Mob::id))
-                    .ifPresent(mob -> result.get(mob.id).add(item.id));
-        }
-        for (Mob mob : mobs) {
-            List<Integer> list = result.get(mob.id);
-            items.stream().filter(item -> near(mob.level, item.level) && !list.contains(item.id))
-                    .sorted(Comparator.comparingInt((Item item) -> mix(mob.id, item.id)).thenComparingInt(Item::id))
-                    .limit(Math.max(0, SIZE - list.size())).forEach(item -> list.add(item.id));
-        }
-        return result;
     }
 
     /** Objet tire dans une liste ; « roll » est entre 0 et 1. */
@@ -160,23 +103,53 @@ public final class ButinTiers {
                 for (MobGroupDef group : map.getStaticGroups())
                     for (Pair<Integer, List<Integer>> mob : group.gradesForMobs) seen.add(mob.first);
             }
-            List<Item> items = Tiers.pool().stream().map(item -> new Item(item.getId(), item.getName(), item.getLevel())).toList();
-            List<Mob> mobs = new ArrayList<>();
-            for (Monster monster : World.world.getMonstres()) {
-                if (monster == null || Archimonstres.normal(monster.getId()) != monster.getId()) continue;
-                int level = level(monster);
-                mobs.add(new Mob(monster.getId(), NAMES.getOrDefault(monster.getId(), ""), level, own(monster, level), seen.contains(monster.getId())));
-            }
-            mobs.sort(Comparator.comparingInt(Mob::id));
-            Map<Integer, List<Integer>> plan = plan(mobs, items);
+            Familles.Plan families = Familles.plan(mobs(seen), items(), droppers(), recipes());
+            Map<Integer, List<Integer>> plan = families.lists();
             present = seen;
             lists = plan;
             Set<Integer> found = seen.stream().flatMap(id -> plan.getOrDefault(id, List.of()).stream()).collect(Collectors.toSet());
-            long count = items.stream().filter(item -> found.contains(item.id)).count();
-            World.world.logger.info("Module tiers : " + count + " equipements sur " + items.size() + " existent sur les " + seen.size() + " monstres des cartes.");
+            long count = Tiers.pool().stream().filter(item -> found.contains(item.getId())).count();
+            World.world.logger.info("Module tiers : " + count + " equipements sur " + Tiers.pool().size() + " existent sur les " + seen.size() + " monstres des cartes.");
         } catch (RuntimeException e) {
             World.world.logger.error("Module tiers : listes non calculees, tirage par niveau", e);
         }
+    }
+
+    static List<Familles.Mob> mobs(Set<Integer> seen) {
+        return World.world.getMonstres().stream().filter(monster -> monster != null && Archimonstres.normal(monster.getId()) == monster.getId())
+                .map(monster -> new Familles.Mob(monster.getId(), nameOf(monster.getId()), level(monster), own(monster, level(monster)),
+                        seen.contains(monster.getId()), monster.isBoss())).toList();
+    }
+
+    /** Les equipements qui se fabriquent, et ceux qui n'existent que dans un butin d'origine. */
+    static List<Familles.Item> items() {
+        Set<ObjectTemplate> all = new LinkedHashSet<>(Tiers.pool());
+        for (Monster monster : World.world.getMonstres())
+            if (monster != null) own(monster, level(monster)).forEach(id -> all.add(World.world.getObjTemplate(id)));
+        Set<ObjectTemplate> pool = new HashSet<>(Tiers.pool());
+        return all.stream().map(item -> new Familles.Item(item.getId(), item.getName(), item.getLevel(), item.getType(), Math.max(0, item.getPanoId()),
+                Encyclopedie.setName(item.getPanoId()), recipe(item.getId()), pool.contains(item))).toList();
+    }
+
+    private static Map<Integer, Integer> recipe(int item) {
+        Map<Integer, Integer> recipe = new TreeMap<>();
+        List<World.Couple<Integer, Integer>> craft = World.world.getCraft(item);
+        if (craft != null) craft.forEach(part -> recipe.merge(part.first, part.second, Integer::sum));
+        return recipe;
+    }
+
+    static Map<Integer, Map<Integer, Integer>> recipes() {
+        return World.world.getObjTemplates().stream().map(ObjectTemplate::getId).filter(id -> World.world.getCraft(id) != null)
+                .collect(Collectors.toMap(id -> id, ButinTiers::recipe, (a, b) -> a));
+    }
+
+    /** Ressource -> monstres dont elle est le butin. Une ligne valable pour tous les monstres ne dit rien : elle est ecartee. */
+    static Map<Integer, Set<Integer>> droppers() {
+        Map<Integer, Set<Integer>> result = new HashMap<>();
+        for (Monster monster : World.world.getMonstres()) if (monster != null) for (World.Drop drop : monster.getDrops())
+            if (drop.getAction() == -1) result.computeIfAbsent(drop.getObjectId(), id -> new TreeSet<>()).add(Archimonstres.normal(monster.getId()));
+        result.values().removeIf(monsters -> monsters.size() > 200);
+        return result;
     }
 
     /** Equipements du butin d'origine, sans condition de quete et pas trop au-dessus du monstre. */

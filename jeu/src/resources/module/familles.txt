@@ -1,0 +1,68 @@
+# Familles de monstres. nom;monde;mots des equipements;monstres (~ : variante, jamais seule a donner un objet)
+Bouftous;champs;bouf;101 134 147 148 149 793 952 1232 ~971 ~972 ~973 ~984
+Boufcouls;montagne;boufcoul boufcool koulosse;670 671 672
+Tofus;champs;tofu kaskofu batofu;98 111 382 473 657 794 796 800 801 802 803 804 805 806 807 808 1011 1012 1013 ~970 ~841 ~868 ~847
+Moskitos;champs;moski kitano;61 ~974
+Champ Champs;champs;champ champcoiffe champetre bolet;59 371 652 653 654 655 ~978
+Champodontes;champs;mouche tromperelle ougah ougal ougam ougat ougar panoplignon chapignon champignon panoplycelium mycosine champman lamelle sous+bois bolete amunite capignon caprin;1153 1154 1155 1156 1157 1158 1159 ~2600
+Plantes des champs;champs;tournesol fleurie pissenlit paysan ceinturemuda;48 78 79 467 799 ~979 ~980 ~981 ~999 ~1003
+Larves;champs;larv;31 34 46 412 413 414 456 457 ~411 ~975 ~976 ~977
+Pious;champs;piou;236 489 490 491 492 493 993 2790
+Araknes;foret;arak;52 255 259 474 520 ~982
+Sangliers;foret;sanglier sanglature porkass;104 297 343 344 ~983 ~366 ~395 ~40
+Prespics;foret;prespic;103 ~849 ~1180 ~1179
+Abraknydes;foret;abra chene ancestral automnal;47 173 253 254 256 257 258 260 650 651 917 919 989 990 991 992 2771
+Scarafeuilles;foret;scara;194 198 240 241 795 797 798
+Flammèches;foret;flammech;242 243 244 245
+Mulous;foret;mulou meulou meulette amuloumulette;102 159 232 ~1001
+Troolls;foret;trool;233 791
+Dragoeufs;foret;dragoeuf dragoss crocabulia dragueuse dragoco;75 76 82 87 88 89 90 91 93 94 95 170 408 848 853 854 855 858 862 877 878 879 884 885 886 892 893 894 895 902 903 904 905 ~2800 ~2801 ~158 ~2795
+Gelées;foret;gelax gelee gelamu gelocoiffe geloture gelano;55 56 57 58 85 86 429 430
+Kwaks;montagne;kwa amukwak;81 83 84 235 265 266 267 268 269 270 271 272 615 637 638 639 640 641 642 643 644 645 646 647 ~901
+Craqueleurs;montagne;craqu;106 293 295 483 669 693 694 695 696 697 698 699 700 701 702 703 809 810 811 812 826 1025 1026 2789 ~869
+Bworks;montagne;bwork ventre assacre ripage erforee blitere tore repane harnage;53 74 478 479 484 485 486 487 488 792 876 2664 2680
+Gobelins;montagne;gobelin karne leprechaun;62 178 1247 2627
+Cochons;montagne;cochon dracochoune kaiser farle shika;113 123 600 601 603
+Blops;plaines;blop;273 274 275 276 277 278 279 280 1181 1182 1183 1184 1185 1186 1187 1188
+Dragodindes;plaines;dindo dragodinde;171 200 666
+Corbacs;plaines;corba corbo renarbo;281 289 818 819 820 823 824 825
+Créatures de Cania;plaines;kanigrou serpentin;287 288 ~840
+Créatures des landes;plaines;kolerat ouginak croc scorbute;298 299 300 301 397 2622
+Bandits;villes;bandit roublard sombre voleur assassin;118 119 153 155 466 1119 2793 2796
+Brigandins;villes;brigandin robot bricoleur;248 438 439 440 441 443 444 445 ~283
+Miliciens;villes;milicien garde guerrier soldat;296 372
+Rats;villes;rat egout sphincter hyoactif ceremoni;442 447 449 450 465 475 935 936 937 938 939 940 941 942 943 944 945 946 947
+Dopeuls;villes;dopeul gladiateur feca osamodas enutrof sram xelor ecaflip eniripsa iop sadida sacrieur;160 161 162 163 164 165 166 167 168 169 303 304 305 306 308 310 337 345 346 347 348 349 350 351 353 355 356 357 359 360 384 385 386 387 388 389 390 391 392 393 422 455 570 575 576 2691 2840 2841 2842 ~364
+Chafers;nuit;chafer squelette ossement;54 108 110 290 291 292 369 396 415 2685 ~996
+Vampires;nuit;vampire vampyr vlad;107 124 126 127
+Monstres de la nuit;nuit;citwouille kwoan noeul gargrouille demon;112 150 154 207 249 498
+Ouassingues;nuit;ouassingue vassale souverain;495 496 1057 1058 1059 1096
+Fantômes;nuit;fantome jorbak arepo ectoplasm;378 379 380 616 617 618 619 620 621 622 623 624 625 626 627 628 629 630 631 632 634 635 636 659 660 661 662 663 665 765 766 767 768 769 770 788 789 790 813 814 815 816 817 932 1004 1005 1037 1038 1079 1095 1270 2602 2603 2604 2605 2606 2607 2621 2672 2772 2782 2828 2829 2830 2831 2832 2833 2834 2835
+Wabbits;wabbits;wabbit cawotte wobot;64 65 68 72 96 97 99 179 180 181 182 1015 1039 ~899
+Tortues;moon;tortue cara;220 221 222 223
+Pirates de Moon;moon;pirate boomba nakunbra chouque dorf corsaire;228 229 230 231 1082 1229 1230 1231
+Plantes de Moon;moon;fourb kokoko trukikol gloutovore;208 209 215 216 217 218
+Kannibouls;moon;kannibou moon;211 212 213 214 225 226
+Crocodailles;marais;croco;251 261 263
+Crabes;plages;crab;63 ~998
+Pichons;plages;pichon eponge;920 921 922 923 924 926 927 928
+Pandawas;pandala;panda pandi pandul pandore touchparak peki;514 517 534 537 547 549 557 558 559 560 561 566 578 579 580 581 582 599 605 606 607 609 612 1016 1113
+Gardes de Pandala;pandala;akwadala aerdala terrdala feudala;504 507 508 509 510 511 512 513
+Créatures de Pandala;pandala;cooleuvre tanuk braconnier;522 525 568
+Plantes de Pandala;pandala;bulb bambouto;515 518 519 524 546 548
+Kitsous;pandala;kitsou;523 530 531 532 ~896
+Firefoux;pandala;firefoux leopardo;527 528 529 535 ~864
+Fantômes de Pandala;pandala;;583 584 585 586 587 588 589 590 594 595 596 597 598 608 611 1017 1018
+Koalaks;koalaks;koalak warko;744 745 746 747 748 749 751 752 753 754 755 756 758 759 760 761 762 763 783 784 785 786
+Skeunk;koalaks;skeunk poupee emeraude rubis saphir diamant;673 674 675 676 677 681 780
+Minos;minos;mino scaratos gamino;121 668 827 828 829 830 831 832 834 835 836 837 2611 2843
+Plaines herbeuses;otomai;kilibriss mufafah kido rasboul bitouf;1019 1068 1069 1070 1071 1081 1084
+Plage de corail;otomai;corail crustorail palmifleur;1022 1027 1060 1061 1062 1063 1064 1065 1066 1067
+Kralamoure;otomai;krala annolamour;423 424 428 1090 1091 1092 1093 1094
+Jungle sombre;otomai;abrakleur+sombre tynril brouture nerbe floribonde fecorce chiendent;1029 1041 1072 1073 1074 1075 1076 1077 1085 1086 1087
+Arbre Hakam;otomai;abrakleur+clair abrakleur meupette poolay kaskargo kask skargo kimbo claire;1020 1043 1044 1045 1046 1047 1088
+Arche d'Otomaï;otomai;flib gourlo sparo barbroussa;1048 1049 1050 1051 1078 1080
+Zoths;otomai;zoth;1052 1053 1054 1055 1056 1098 1099 1100 1101 1102 1103 1104 1105 1106 1107
+Ilyzaelle;sanctuaires;ilyza arc+adie ceinture+plumes;1170 1204 1205 1206 1207 1211 1212 1213 1214 1215 1216
+Qu'Tan;sanctuaires;qu+tan tane tanee tanneau;1195 1197 1209 1210 1217 1218 1219 1220
+Nowel;nowel;nowel fwetar glagla;~70 ~499 ~2819 ~839 ~842 ~843 ~844 ~845 ~846 ~851 ~867 ~870 ~871 ~872 ~874 ~880 ~881 ~882 ~887 ~888 ~889 ~890 ~891 ~906 ~907 ~1189 ~1190 ~1191 ~1192 ~1193 ~1194 ~1196

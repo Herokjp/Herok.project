@@ -3,8 +3,9 @@ MODULE TIERS (branche « tiers », client 1.41.9 non modifié, aucune table SQL)
 EN JEU
 - Chaque monstre vaincu a 10 % de chance de lâcher un équipement en plus de son butin : 30 % pour un archimonstre, 50 % pour un boss.
   Le taux de butin du serveur ne multiplie pas cette chance (mais un taux à 0 coupe tout le butin).
-- Chaque monstre a une liste fixe de 6 à 8 équipements : son butin d'origine, les objets qui portent son nom, puis des objets de son niveau.
-  Le premier de la liste sort une fois sur deux.
+- Chaque monstre a une liste fixe d'équipements, ceux de sa famille (bouftous, tofus, kwaks...) : 6 à 8 d'habitude, moins quand
+  rien d'autre ne va avec lui, jusqu'à 12 pour un boss, qui a toute une panoplie de sa famille quand elle existe.
+  Les petites pièces sont sur les petits monstres, les meilleures sur les gros. Le premier objet de la liste sort 3 fois sur 10.
 - Tier I : 80 %. Tier II : 17 %, +15 % de stats. Tier III : 3 %, +30 %. Les équipements du butin normal reçoivent aussi un tier.
 - « Tier II » ou « Tier III » est écrit dans l'infobulle de l'objet. Un objet sans mention est Tier I (fabriqué, acheté, déjà possédé).
 - Montent : vitalité, force, intelligence, chance, agilité, sagesse, initiative, pods (arrondi au-dessus, au moins +1 par tier) ;
@@ -37,9 +38,18 @@ API DU MENU (mêmes protections que les autres routes)
   GET  /api/fusions?perso=ID   {actif, necessaire, objets:[{modele, nom, type, niveau, tier, quantite, possible, cout, confirmation}]}
   POST /api/fusion             {perso, modele, tier, confirmation}
        confirmation : vide d'habitude. Si la liste en donne une, demander l'accord du joueur puis la renvoyer telle quelle.
-  GET  /api/butin?q=nom et /api/ou?q=nom      {lignes:[texte, ...]}
+
+FAMILLES (module/Familles.java, liste des familles dans src/resources/module/familles.txt)
+- Lien objet-famille, du plus sûr au moins sûr : butin d'origine, nom de l'objet ou de sa panoplie, recette (une ressource que seule
+  une famille lâche compte beaucoup, une ressource commune presque pas), reste de la panoplie, même région, niveau.
+- familles.txt : nom;région;débuts ou fins de mots des objets;numéros des monstres. « ~ » : variante (Incarnam, Nowel, quête) qui donne
+  les objets de la famille, sans qu'un objet puisse n'exister que sur elle. Changer une ligne suffit, puis recompiler.
+- Bornes : jamais plus de 1,3 fois le niveau du monstre + 15 ; pas moins de la moitié - 10, sauf la panoplie du boss.
+- Chaque équipement qui se fabrique reste trouvable sur un monstre des cartes. Aucun hasard : mêmes listes à chaque démarrage.
+- Essai sans serveur : test/.../FamillesSimu.java (chiffres et tableau par famille).
 
 LIMITES
+- Quelques familles n'ont presque pas d'objets à elles (crabes, flammèches, fantômes, gobelins, Nowel) : région ou niveau.
 - Exclus : panoplies de classe, armes éthérées, incarnations, objets avec objet vivant ou apparence, et objets sans stat qui monte (Gelano).
 - Des runes posées sans dépasser le maximum ni signature ne se reconnaissent pas : pas de confirmation dans ce cas.
 - Pas de fenêtre à trois cases en jeu : à faire par le menu, avec les routes ci-dessus.

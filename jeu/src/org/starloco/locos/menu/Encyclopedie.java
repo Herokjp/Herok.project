@@ -114,6 +114,10 @@ public final class Encyclopedie {
         SETS.put(id, nom == null ? "" : nom);
     }
 
+    public static String setName(int id) {
+        return SETS.getOrDefault(id, "");
+    }
+
     static synchronized Encyclopedie get() {
         if (shared == null) shared = new Encyclopedie();
         return shared;
