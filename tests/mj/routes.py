@@ -12,7 +12,7 @@ B={'/api/objet':dict(id=2469,quantite=1),'/api/xp':dict(montant=10),'/api/niveau
  '/api/objets-modele':dict(id=303,niveau=5,pods=2,prix=7),'/api/objets-exemplaire':dict(guid=1,effets=[]),'/api/objets-annuler':dict(tout=True,confirme=True),
  '/api/autopilote':dict(stop=True),'/api/heros-action':dict(action='passer',nom='Personne'),'/api/heros-creer':dict(nom='ab',classe=1,sexe=0,couleur1=-1,couleur2=-1,couleur3=-1),'/api/animations':dict(sorts=False,morts=False),
  '/api/forge-rune':dict(rune=1),'/api/apparat':{'case':'coiffe','source':1},'/api/apparat-retirer':{'case':'coiffe'},'/api/fusion':dict(modele=2469,tier=1)}
-L={'/api/objets':'q=gelano','/api/objets-fiche':'id=2469','/api/cartes':'x=4&y=-19','/api/pnj-fiche':'pnj=100','/api/pnj-cherche':'q=ban','/api/pnj-phrases':'q=merci','/api/encyclo-objet':'id=2469','/api/encyclo-monstre':'id=101'}
+L={'/api/objets':'q=gelano','/api/fusion-objet':'id=1','/api/fusion-apercu':'exemplaires=1,2,3','/api/objets-fiche':'id=2469','/api/cartes':'x=4&y=-19','/api/pnj-fiche':'pnj=100','/api/pnj-cherche':'q=ban','/api/pnj-phrases':'q=merci','/api/encyclo-objet':'id=2469','/api/encyclo-monstre':'id=101'}
 verif('toutes les actions essayees',set(B)==ACTE,set(B)^ACTE); verif('joueur : routes connues',JOUEUR<=LECT|ACTE,JOUEUR-LECT-ACTE)
 def appel(r,perso,**k):
     if r in LECT: return http_('GET',f'{r}?perso={perso}&'+L.get(r,''))
@@ -32,7 +32,7 @@ if MODE=='cle':
     print('=== compte normal'); time.sleep(3); av=fige(z)
     for r in sorted(LECT|ACTE):
         s,d=appel(r,z.moi); mj=r not in JOUEUR
-        verif(f'normal {"MJ    " if mj else "joueur"} {r} {s}',(s==403 and 'comptes MJ' in d.get('message','')) if mj else s in ((200,) if r in LECT else (200,400,409)),str(d)[:150])
+        verif(f'normal {"MJ    " if mj else "joueur"} {r} {s}',(s==403 and 'comptes MJ' in d.get('message','')) if mj else s in ((200,) if r in LECT and not r.startswith('/api/fusion-') else (200,400,409)),str(d)[:150])
     ap=fige(z); verif('normal : rien n a change',ap==av,[(a,b) for x,y in zip(av,ap) for a,b in zip(x.split('\t'),y.split('\t')) if a!=b])
     aide,bot._mj=bot._mj,lambda: None # l'aide des essais complete sinon la demande
     for r in sorted((LECT|ACTE)-JOUEUR): # sans personnage, ou avec un numero qui n'est pas en jeu : jamais accepte
@@ -40,7 +40,7 @@ if MODE=='cle':
         s,d=(http_('GET',r) if r in LECT else http_('POST',r,{k:v for k,v in B[r].items()})); verif(f'refus {r} sans perso',s in (400,409),(s,str(d)[:80]))
     bot._mj=aide; print('=== compte MJ'); http_('POST','/api/teleport',{'perso':m.moi,'carte':7411}); time.sleep(1)
     for r in ['/api/niveau','/api/objet','/api/xp','/api/kamas','/api/caracteristiques','/api/points-sorts','/api/vie','/api/energie','/api/sort','/api/sorts-max','/api/metier','/api/metier-oublier','/api/zaaps','/api/teleport','/api/taux','/api/sauver','/api/pnj','/api/pnj-poser','/api/pnj-fiche','/api/pnj-cherche','/api/pnj-phrases','/api/pnj-place','/api/pnj-vente','/api/pnj-dit','/api/pnj-annuler','/api/objets','/api/cartes','/api/objets-fiche','/api/objets-sac','/api/objets-changes','/api/objets-modele','/api/objets-exemplaire','/api/objets-annuler','/api/mj']+sorted(JOUEUR):
-        s,d=appel(r,m.moi); time.sleep(.3); verif(f'MJ     {r} {s}',s in ((200,) if r in LECT else (200,409,400)) and (r in JOUEUR or s!=400),str(d)[:150]); r in ACTE and r not in JOUEUR and print('        ',d.get('message','')[:110])
+        s,d=appel(r,m.moi); time.sleep(.3); verif(f'MJ     {r} {s}',s in ((200,) if r in LECT and not r.startswith('/api/fusion-') else (200,409,400)) and (r in JOUEUR or s!=400),str(d)[:150]); r in ACTE and r not in JOUEUR and print('        ',d.get('message','')[:110])
     post(m,'/api/teleport',carte=7411); time.sleep(1); verif('mode console : coche',etat_(m.moi)['console'] and console(m)); verif('double-clic en mode console : teleporte',bam(m,2,1)[0]); s,d=post(m,'/api/mj',actif=False); verif('decoche, toujours MJ',s==200 and etat_(m.moi)['mj'] and not etat_(m.moi)['console'] and 'disparaît' not in d['message'],d)
     verif('sans console : commande ignoree',not console(m)); b=bam(m,2,-1); verif('compte MJ sans console : autopilote, pas de teleportation',not b[0] and b[1],b); post(m,'/api/autopilote',stop=True)
     b=bam(z,1,1); verif('compte normal : double-clic = autopilote',not b[0],b); verif('compte normal : console ignoree',not console(z) and not z.fin); post(z,'/api/autopilote',stop=True)

@@ -10,8 +10,10 @@
 <link rel="stylesheet" href="/menu.css">
 <link rel="stylesheet" href="/pnj.css">
 <link rel="stylesheet" href="/objets.css">
+<link rel="stylesheet" href="/fusion.css">
 <script src="/menu.js" defer></script>
 <script src="/modules.js" defer></script>
+<script src="/fusion.js" defer></script>
 <script src="/encyclo.js" defer></script>
 <script src="/creation.js" defer></script>
 <script src="/pnj.js" defer></script>
@@ -93,26 +95,28 @@
 </section>
 
 <section role="tabpanel" id="p-fusion" aria-labelledby="t-fusion" hidden>
-  <div class="fusion">
-    <div class="cases">
-      <span id="u-c1" class="case-objet"></span><span id="u-c2" class="case-objet"></span><span id="u-c3" class="case-objet"></span>
-      <svg class="fleche" viewBox="0 0 24 16" aria-hidden="true"><path d="M1 5h12V1l10 7-10 7v-4H1z"/></svg>
-      <span id="u-resultat" class="case-objet resultat"></span>
+  <div id="u-zone">
+    <div class="u-haut">
+      <div id="u-cercle">
+        <svg viewBox="0 0 138 148" aria-hidden="true"><path d="M69 28V68M24 116L69 68L114 116"/></svg>
+        <div id="u-c1" class="u-place"></div><div id="u-c2" class="u-place"></div><div id="u-c3" class="u-place"></div>
+        <button type="button" id="u-centre" aria-label="Voir le résultat"></button>
+      </div>
+      <div class="u-cote">
+        <div class="u-vues" role="group" aria-label="Que montrer"><button type="button" id="u-v-objet">Objet</button><button type="button" id="u-v-apres">Après fusion</button></div>
+        <div id="u-fiche" role="status"></div>
+      </div>
     </div>
-    <p id="u-nom"></p>
-    <p id="u-chance"></p>
-    <p id="u-cout"></p>
-    <div id="u-action"><button type="button" id="u-fusionner" disabled>Fusionner</button></div>
+    <div id="u-pied">
+      <p id="u-chance"></p>
+      <div class="u-bas"><span id="u-cout"></span><button type="button" id="u-vider" class="second">Vider</button><button type="button" id="u-fusionner" disabled>Fusionner</button></div>
+    </div>
     <div id="u-accord" role="alertdialog" aria-labelledby="u-alerte" hidden>
-      <p id="u-alerte">Un des trois objets porte des runes ou un exo. Le meilleur garde les siens. Ceux des deux autres seront perdus.</p>
+      <p id="u-alerte"></p>
       <button type="button" id="u-oui">Fusionner quand même</button> <button type="button" id="u-non" class="second">Annuler</button>
     </div>
   </div>
-  <p id="u-info"></p>
-  <h2 id="u-t-possible">Fusions possibles</h2>
-  <ul id="u-possible" class="liste"></ul>
-  <h2 id="u-t-presque">Plus qu'un exemplaire à trouver</h2>
-  <ul id="u-presque" class="liste"></ul>
+  <div id="u-sac"></div>
 </section>
 
 <section role="tabpanel" id="p-encyclo" aria-labelledby="t-encyclo" hidden>

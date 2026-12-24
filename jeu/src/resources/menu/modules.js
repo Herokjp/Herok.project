@@ -1,5 +1,5 @@
 'use strict';
-/* Pages des modules : forgemagie, apparats, fusion d'equipements. Utilise les fonctions de menu.js. */
+/* Pages des modules : forgemagie, apparats ; la fusion est dans fusion.js. Utilise les fonctions de menu.js. */
 let vuForge = '', vuApparat = '', enLecture = false;
 
 async function lireModules() {
@@ -14,13 +14,13 @@ async function lireModules() {
       $('f-objet').hidden = true;
       vider($('a-cases'));
       vider($('f-histo'));
-      montrerFusion({objets: [], necessaire: 3});
+      montrerFusion({objets: [], autres: [], necessaire: 3});
       vuForge = vuApparat = '';
     } else if (forge) montrerForge(await appel('/api/forge?perso=' + perso.id));
     else if (fusion) montrerFusion(await appel('/api/fusions?perso=' + perso.id));
     else montrerApparat(await appel('/api/apparats?perso=' + perso.id));
   } catch (e) {
-    ecrire(forge ? 'f-etat' : fusion ? 'u-info' : 'a-mimi', e.message);
+    ecrire(forge ? 'f-etat' : fusion ? 'u-chance' : 'a-mimi', e.message);
   } finally {
     enLecture = false;
   }
@@ -98,7 +98,6 @@ function montrerApparat(a) {
   }));
 }
 
-/* Fusion d'equipements */
 const ROMAIN = ['', 'I', 'II', 'III', 'IV', 'V'];
 // Petits dessins faits pour ce menu, un par famille d'objet (numeros de type du serveur).
 const DESSINS = (() => {
@@ -121,9 +120,6 @@ const DESSINS = (() => {
   return {1: d.amulette, 2: d.arc, 3: d.baton, 4: d.baton, 5: d.epee, 6: d.epee, 7: d.marteau, 8: d.pelle, 9: d.anneau, 10: d.ceinture,
     11: d.bottes, 16: d.coiffe, 17: d.cape, 19: d.hache, 81: d.sac, 82: d.bouclier, 102: d.arc};
 })();
-let vuFusion = '', fusions = [], choix = '', accord = false, besoin = 3;
-const cleFusion = o => o.modele + '-' + o.tier;
-
 function icone(type) {
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), trace = document.createElementNS(ns, 'path');
   svg.setAttribute('viewBox', '0 0 24 24');
@@ -149,80 +145,6 @@ function vignette(genre, id, type) {
   return cadre;
 }
 const etiquetteTier = (tier, court) => noeud('span', (court ? '' : 'Tier ') + ROMAIN[tier], {className: 'tier tier-' + tier});
-
-function montrerFusion(f) {
-  const vu = (perso ? perso.id + '-' + perso.kamas : '') + JSON.stringify(f);
-  if (vu === vuFusion) return;
-  vuFusion = vu;
-  besoin = f.necessaire;
-  fusions = [...f.objets].sort((a, b) => b.possible - a.possible || b.quantite - a.quantite);
-  if (!fusions.some(o => cleFusion(o) === choix && o.quantite > 1)) choisir('', false);
-  if (!choix) choix = fusions.filter(o => o.possible).map(cleFusion)[0] || '';
-  const entree = o => {
-    const manque = besoin - o.quantite;
-    const li = ligne(o.nom + ' ', `Niveau ${o.niveau}, ${o.quantite} exemplaire${o.quantite > 1 ? 's' : ''}` + (o.confirmation ? ', porte des runes' : ''),
-      o.possible ? 'Choisir' : 'Voir', () => choisir(cleFusion(o)), o.possible ? '' : 'second');
-    li.dataset.cle = cleFusion(o);
-    li.prepend(vignette('objet', o.modele, o.type));
-    li.querySelector('div').insertBefore(etiquetteTier(o.tier), li.querySelector('small'));
-    if (manque > 0) li.querySelector('small').textContent += `, il en manque ${manque}`;
-    return li;
-  };
-  const possibles = fusions.filter(o => o.possible), presque = fusions.filter(o => !o.possible && o.quantite === besoin - 1);
-  vider($('u-possible'), ...possibles.map(entree));
-  vider($('u-presque'), ...presque.map(entree));
-  $('u-t-possible').hidden = !possibles.length;
-  $('u-t-presque').hidden = !presque.length;
-  const seuls = fusions.length - possibles.length - presque.length;
-  ecrire('u-info', !perso ? 'Aucun personnage connecté.' : possibles.length ? ''
-    : `Rien à fusionner pour le moment. Il faut ${besoin} fois le même équipement, au même tier, dans ton sac et non équipé.`
-      + (seuls ? ` Tu as ${seuls} équipement${seuls > 1 ? 's' : ''} en un seul exemplaire.` : ''));
-  montrerChoix();
-}
-
-function choisir(cle, dessiner = true) {
-  choix = cle;
-  accord = false;
-  if (!dessiner) return;
-  montrerChoix();
-  document.querySelector('main').scrollTop = 0;
-}
-
-function montrerChoix() {
-  const o = fusions.find(x => cleFusion(x) === choix);
-  for (let i = 1; i <= 3; i++) {
-    const la = o && i <= Math.min(o.quantite, besoin);
-    $('u-c' + i).className = 'case-objet' + (la ? '' : ' manque');
-    vider($('u-c' + i), ...(la ? [vignette('objet', o.modele, o.type), etiquetteTier(o.tier, true)] : []));
-  }
-  vider($('u-resultat'), ...(o ? [vignette('objet', o.modele, o.type), etiquetteTier(o.tier + 1, true)] : []));
-  ecrire('u-nom', o ? o.nom : 'Choisis un équipement dans la liste');
-  const trop = !!o && !!perso && perso.kamas < o.cout;
-  ecrire('u-cout', !o ? '' : `Coût : ${nombre.format(o.cout)} kamas` + (trop ? `. Tu en as ${nombre.format(perso.kamas)}.` : ''));
-  ecrire('u-chance', !o ? '' : `${o.chance} % de réussite.` + (o.chance < 100 ? ' Si ça rate, tu gardes ton meilleur exemplaire et tu perds les deux autres.' : ''));
-  $('u-cout').className = trop ? 'trop' : '';
-  if (!o || !o.possible || !o.confirmation || trop) accord = false;
-  $('u-fusionner').disabled = !o || !o.possible || trop;
-  $('u-action').hidden = accord;
-  $('u-accord').hidden = !accord;
-  for (const li of document.querySelectorAll('#p-fusion li')) li.classList.toggle('choisi', li.dataset.cle === choix);
-}
-
-async function fusionner(bouton, confirmation) {
-  const o = fusions.find(x => cleFusion(x) === choix);
-  if (!o) return;
-  accord = false;
-  const fait = await surPerso('/api/fusion', {modele: o.modele, tier: o.tier, confirmation}, bouton);
-  vuFusion = '';
-  await lireModules();
-  if (fait && !$('message').classList.contains('erreur')) $('u-resultat').animate([{transform: 'scale(1.25)'}, {transform: 'none'}], 250);
-}
-$('u-fusionner').addEventListener('click', e => {
-  const o = fusions.find(x => cleFusion(x) === choix);
-  if (o?.confirmation) { accord = true; montrerChoix(); $('u-non').focus(); } else fusionner(e.currentTarget, '');
-});
-$('u-oui').addEventListener('click', e => fusionner(e.currentTarget, fusions.find(x => cleFusion(x) === choix)?.confirmation || ''));
-$('u-non').addEventListener('click', () => { accord = false; montrerChoix(); });
 
 for (const id of ['t-forge', 't-apparat', 't-fusion']) $(id).addEventListener('click', lireModules);
 $('perso').addEventListener('change', lireModules);

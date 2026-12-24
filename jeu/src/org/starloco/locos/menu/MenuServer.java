@@ -37,17 +37,19 @@ public final class MenuServer {
     private static final int MAX_BODY = 4096;
     private static final Set<String> HOSTS = Set.of("127.0.0.1:" + PORT, "localhost:" + PORT);
     private static final Set<String> ORIGINS = Set.of("http://127.0.0.1:" + PORT, "http://localhost:" + PORT);
-    private static final Map<String, String[]> FILES = Map.of(
-            "/", new String[]{"index.html", "text/html; charset=utf-8"},
-            "/menu.css", new String[]{"menu.css", "text/css; charset=utf-8"},
-            "/menu.js", new String[]{"menu.js", "text/javascript; charset=utf-8"},
-            "/modules.js", new String[]{"modules.js", "text/javascript; charset=utf-8"},
-            "/encyclo.js", new String[]{"encyclo.js", "text/javascript; charset=utf-8"},
-            "/creation.js", new String[]{"creation.js", "text/javascript; charset=utf-8"},
-            "/pnj.css", new String[]{"pnj.css", "text/css; charset=utf-8"},
-            "/pnj.js", new String[]{"pnj.js", "text/javascript; charset=utf-8"},
-            "/objets.css", new String[]{"objets.css", "text/css; charset=utf-8"},
-            "/objets.js", new String[]{"objets.js", "text/javascript; charset=utf-8"});
+    private static final Map<String, String[]> FILES = Map.ofEntries(
+            Map.entry("/", new String[]{"index.html", "text/html; charset=utf-8"}),
+            Map.entry("/menu.css", new String[]{"menu.css", "text/css; charset=utf-8"}),
+            Map.entry("/menu.js", new String[]{"menu.js", "text/javascript; charset=utf-8"}),
+            Map.entry("/modules.js", new String[]{"modules.js", "text/javascript; charset=utf-8"}),
+            Map.entry("/encyclo.js", new String[]{"encyclo.js", "text/javascript; charset=utf-8"}),
+            Map.entry("/creation.js", new String[]{"creation.js", "text/javascript; charset=utf-8"}),
+            Map.entry("/pnj.css", new String[]{"pnj.css", "text/css; charset=utf-8"}),
+            Map.entry("/pnj.js", new String[]{"pnj.js", "text/javascript; charset=utf-8"}),
+            Map.entry("/objets.css", new String[]{"objets.css", "text/css; charset=utf-8"}),
+            Map.entry("/objets.js", new String[]{"objets.js", "text/javascript; charset=utf-8"}),
+            Map.entry("/fusion.css", new String[]{"fusion.css", "text/css; charset=utf-8"}),
+            Map.entry("/fusion.js", new String[]{"fusion.js", "text/javascript; charset=utf-8"}));
     private static final Pattern PERSO = Pattern.compile("/img/perso/([0-9]{1,2})-([01])-([0-9a-f]{6}|x)-([0-9a-f]{6}|x)-([0-9a-f]{6}|x)\\.svg");
     private static final Pattern IMAGE = Pattern.compile("/img/(objet|monstre|classe|pnj)/([0-9]{1,9})\\.svg");
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -171,7 +173,8 @@ public final class MenuServer {
                 throw new MenuException(400, "Demande illisible.");
             }
             if (node == null || !node.isObject()) throw new MenuException(400, "Demande illisible.");
-            sendJson(exchange, 200, Map.of("ok", true, "message", actions.act(path, node)));
+            Object answer = actions.act(path, node);
+            sendJson(exchange, 200, answer instanceof Map ? answer : Map.of("ok", true, "message", answer));
         }
     }
 
