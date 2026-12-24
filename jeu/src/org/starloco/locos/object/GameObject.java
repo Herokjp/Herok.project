@@ -275,6 +275,15 @@ public class GameObject {
         Stats = SS;
     }
 
+    /** Module Objets : prend les effets d'une copie preparee a part. Numero, quantite et place ne changent pas. */
+    public void remplacer(GameObject autre) {
+        Stats = autre.Stats;
+        Effects = autre.Effects;
+        SortStats = autre.SortStats;
+        txtStats = autre.txtStats;
+        puit = autre.puit;
+    }
+
     public ArrayList<String> getSpellStats() {
         return SortStats;
     }

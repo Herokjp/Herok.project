@@ -1,0 +1,25 @@
+/* Admin > Objets : modifier un objet */
+.objet-ouvert dl, .objet-ouvert .acces { display: none !important; } /* laisse la place a la fiche */
+#m-acces { margin: 0 0 6px; }
+#m-acces button { flex: 1 1 auto; }
+#m-sac .e-barre input { flex: 1; min-width: 0; }
+#m-sac .tier { margin-right: 4px; }
+#m-fiche .tier { display: inline-block; margin-top: 3px; color: #fff; font-size: 9px; }
+#m-fiche .tier-3 { color: #2a1a00; }
+#m-portee { margin: 7px 0 4px; }
+.m-effets { margin: 0; padding: 0; list-style: none; }
+.m-effet { display: flex; align-items: center; gap: 4px; min-height: 25px; padding: 2px 5px; background: var(--l1); }
+.m-effet:nth-child(even) { background: #d5cfaa; }
+.m-effet span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.m-effet i { font-style: normal; }
+.m-effet input:not([type=checkbox]) { flex: none; width: 48px; text-align: right; }
+.m-x { flex: none; width: 19px; padding: 0; font-size: 12px; line-height: 14px; }
+.m-ajout { display: flex; gap: 5px; margin-top: 5px; }
+.m-ajout select { flex: 1; min-width: 0; }
+.m-champs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+#m-apercu .autre { font-style: italic; }
+.m-actions { position: sticky; z-index: 2; bottom: -6px; display: flex; flex-wrap: wrap; gap: 5px; margin: 8px -6px -6px; padding: 6px; background: var(--l2); box-shadow: 0 -1px 0 var(--champ); }
+#m-accord { position: sticky; z-index: 4; bottom: -6px; margin: 8px 0 0; padding: 7px 8px; border: 1px solid var(--orange); border-radius: 5px; background: var(--clair); box-shadow: 0 -2px 6px rgba(81, 74, 60, .4); }
+#m-accord p { margin: 0 0 6px; }
+#m-fiche .e-carte { padding: 5px 7px; }
+#m-fiche .e-carte .vignette { width: 46px; height: 46px; }

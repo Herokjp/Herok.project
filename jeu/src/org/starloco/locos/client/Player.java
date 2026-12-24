@@ -2658,7 +2658,7 @@ public class Player implements Scripted<SPlayer>, Actor {
         if (object.getQuantity() < qua)//Si il a moins d'item que ce qu'on veut Del
             qua = object.getQuantity();
 
-        int price = qua * (object.getTemplate().getPrice() / 10);//Calcul du prix de vente (prix d'achat/10)
+        long price = (long) qua * (object.getTemplate().getPrice() / 10);//Calcul du prix de vente (prix d'achat/10)
         int newQua = object.getQuantity() - qua;
 
         if (newQua <= 0) {

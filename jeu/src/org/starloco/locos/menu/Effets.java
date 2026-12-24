@@ -75,8 +75,19 @@ final class Effets {
             String portee = objet.getPOmax() > 1 ? ", portée " + valeur(objet.getPOmin(), objet.getPOmax()) : "";
             lignes.add(List.of(objet.getPACost() + " PA par coup" + portee + critique + (objet.isTwoHanded() ? ", à deux mains" : ""), "arme"));
         }
+        lignes.addAll(lire(objet.getStrTemplate()));
+        return lignes;
+    }
+
+    /** Texte d'un effet du module Objets, « # » a la place de la valeur. */
+    static String gabarit(int effet) {
+        return STATS.getOrDefault(effet, DEGATS.get(effet));
+    }
+
+    static List<List<String>> lire(String stats) {
+        List<List<String>> lignes = new ArrayList<>();
         boolean autre = false;
-        for (String brut : objet.getStrTemplate().split(",")) {
+        for (String brut : stats.split(",")) {
             String[] mots = brut.split("#", -1);
             if (mots.length < 2) continue;
             int effet = hexa(mots[0]), min = hexa(mots[1]), max = mots.length > 2 ? hexa(mots[2]) : 0, trois = mots.length > 3 ? hexa(mots[3]) : 0;

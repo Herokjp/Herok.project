@@ -1802,6 +1802,7 @@ public class CommandAdmin extends AdminUser {
                     break;
                 case "ITEMS":
                     DatabaseManager.get(ObjectTemplateData.class).loadFully();
+                    org.starloco.locos.module.Objets.reappliquer();
                     DatabaseManager.get(ObjectActionData.class).loadFully();
                     break;
                 case "SCRIPTS":

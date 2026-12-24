@@ -233,6 +233,11 @@ public class World implements Scripted<SWorld> {
         }
     }
 
+    /** L'objet s'il est deja charge, sans aller le lire en base. */
+    public GameObject getLoadedObject(int id) {
+        return objects.get(id);
+    }
+
     public GameObject getGameObject(int id) {
         GameObject object = objects.get(id);
         if (object == null) {
@@ -443,6 +448,7 @@ public class World implements Scripted<SWorld> {
         World.world.loadExtraMonster();
         logger.debug("The adding of extra-monsters on the maps were done successfully.");
         org.starloco.locos.module.ButinTiers.prepare();
+        org.starloco.locos.module.Objets.demarrer(); // apres les listes de butin
         org.starloco.locos.module.Aura.preparer();
 
         ((ServerData) DatabaseManager.get(ServerData.class)).update(time);

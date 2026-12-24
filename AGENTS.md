@@ -21,6 +21,7 @@ Le joueur est seul, sur son PC Windows, en local. Il parle français, n'est pas 
 - `module/Aura.java` et `scripts/aura` : dans le vrai client, case en dégradé (II bleu, III or ; I sans marque) et nom coloré avec le chiffre sur la fiche. Petit SWF à nous, ajouté dans `clips/extra`. Le joueur ne veut ni cadre, ni lueur, ni chiffre sur l'image.
 - `module/Heros.java` : plusieurs personnages derrière une seule fenêtre.
 - `module/Pnj.java`, `TextesClient.java`, `menu/MenuPnj.java` : console MJ et onglet PNJ (voir docs/pnj.txt). Textes ajoutés au client par une copie complétée des fichiers de langue ; table `module_pnj`.
+- `module/Objets.java`, `menu/MenuObjets.java` : objets modifiés depuis Admin > Objets (voir docs/objets.txt). Table `module_objets`, posée par-dessus `item_template` après le calcul des listes de butin.
 - `module/Mj.java` : qui est MJ (clé `system.server.game.mj.comptes`, compte du meneur de la fenêtre). Toute route `/api/*` absente de `MenuActions.JOUEUR` est réservée aux MJ (voir docs/admin.txt).
 - `menu/` et `resources/menu/` : page des menus, `http://127.0.0.1:8097/`. `ImagesClient` + `SwfSvg` lisent les images dans le client du PC.
 - `fight/Fight.java` : butin de fin de combat. La Chance compte dans la prospection.

@@ -109,7 +109,7 @@ public final class MenuCatalog {
         areas.forEach((id, name) -> AREAS[id] = name);
     }
 
-    final List<Item> items;
+    volatile List<Item> items;
     final Map<String, Place> places = new LinkedHashMap<>();
     final Map<Integer, String> spells = new LinkedHashMap<>();
 
@@ -137,7 +137,8 @@ public final class MenuCatalog {
         return new ArrayList<>(byMap.values());
     }
 
-    MenuCatalog() {
+    /** Les niveaux et les pods ont pu changer (module Objets). */
+    void relire() {
         List<Item> items = new ArrayList<>();
         for (ObjectTemplate template : World.world.getObjTemplates()) {
             if (refusal(template) != null) continue;
@@ -147,6 +148,10 @@ public final class MenuCatalog {
         }
         items.sort(Comparator.comparing(Item::search).thenComparing(Item::id));
         this.items = Collections.unmodifiableList(items);
+    }
+
+    MenuCatalog() {
+        relire();
 
         for (Object[] town : TOWNS) addPlace("ville", (String) town[0], (int) town[1], -1);
         new TreeMap<>(Constant.ZAAPS).entrySet().stream()

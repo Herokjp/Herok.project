@@ -1,0 +1,61 @@
+MODIFIER UN OBJET (comptes MJ)
+Menu Admin > Objets. Module : system.server.game.module.objets
+
+OU
+- « Modifier » a cote de « Donner », dans la recherche ; aussi sur la fiche d'un objet dans l'encyclopedie : tous les exemplaires.
+- « Modifier un de mes objets » : sac et equipement du personnage joue ; un seul exemplaire, ou tous.
+- « Objets modifies » : la liste, avec Modifier, Annuler et Tout annuler.
+
+TOUS LES EXEMPLAIRES
+- Effets (min et max), niveau, poids, prix ; pour une arme : PA, portee, critique, bonus critique, echec critique ; enlever les conditions.
+- Vaut pour les prochains objets donnes, achetes, fabriques, laches, et pour la forgemagie (nouveaux maximums).
+- Ceux qui existent deja gardent leurs stats, sauf si on coche « Changer aussi les exemplaires deja la » : sacs, equipements, banques,
+  coffres, tous les personnages, connectes ou non. Ils sont refaits comme neufs : jets, runes, exos et signature du forgemage perdus.
+  Restent : tier (bonus recalcule), proprietaire, apparence, objet vivant attache, quantite. Une pile recoit un seul jet.
+  Pas touches : objets en vente (hotel de vente, encheres) et ceux modifies un par un.
+- Niveau, prix, poids, conditions et caracteristiques d'arme valent toujours pour tous, tout de suite.
+
+SEULEMENT CELUI-CI
+- Effets seulement, une valeur par stat (min et max pour les degats). Valeur finale : bonus de tier compris, le tier reste.
+- Pris dans une pile, il en sort. Porte, le personnage est recalcule tout de suite (vie max comprise).
+
+CA RESTE
+Table module_objets (base du jeu), creee toute seule, relue au demarrage. item_template n'est jamais modifiee. Un exemplaire garde ses stats
+dans sa propre ligne (world_objects), comme apres une forgemagie ; la table ne garde que ses stats d'avant, pour annuler.
+Module coupe : modeles d'origine ; les exemplaires deja changes gardent leurs stats ; les reglages restent en base.
+
+ANNULER
+- Un modele : les prochains exemplaires sont d'origine. Ceux deja crees gardent leurs stats, sauf si on coche « Remettre aussi... »
+  (meme perte de jets et de runes que plus haut).
+- Un exemplaire : ses stats d'avant la premiere modification ; une forgemagie faite depuis est perdue. Vendu, detruit ou consomme par une
+  fusion, il sort de la liste. Le resultat d'une fusion garde les stats, sans annulation possible.
+
+REFUSE
+- Tant qu'un personnage (heros compris) est en combat ou a une fenetre ouverte : banque, coffre, echange, atelier, boutique.
+- Effets des familiers, objets vivants, armes d'incarnation, objets de panoplie de classe, et de ce qui ne s'equipe pas : niveau, poids et prix
+  seulement. Les lignes que la page ne connait pas (arme de chasse, usure, sorts...) restent telles quelles.
+- Hors bornes : caracteristiques 5000, vitalite, initiative et pods 20000, PA/PM/PO/invocations 30, degats d'arme 5000, resistances 100 %,
+  niveau 200, poids 1000, prix 10 millions, 40 effets. Une valeur d'origine plus grande peut rester.
+Demande confirmation : plus de 2 PA ou PM, 3 PO, 5 invocations, 50 % de resistance ; un PNJ qui vend moins cher que la revente ;
+exemplaires refaits ; tout annuler.
+
+CE QUE LE JEU AFFICHE
+Suit le serveur : effets d'un objet du sac, porte, en banque, en coffre, en echange, dans une boutique de PNJ ; caracteristiques du personnage ;
+prix d'une boutique ; pods portes. Encyclopedie et recherche du menu aussi.
+Ne change pas (lu par le client dans son fichier de langue items_fr) : nom, description, et sur l'infobulle le niveau, le poids, le prix, les
+conditions, les PA, la portee et les critiques de l'arme. Le serveur, lui, applique les nouvelles valeurs. Consequence : le client ne laisse pas
+viser plus loin que la portee d'origine, et peut griser l'arme s'il croit qu'il manque des PA.
+Solution propre, non faite : ajouter ces valeurs a une copie completee de items_fr, servie par web.jar, comme TextesClient le fait pour
+dialog_fr et npc_fr. Visible apres avoir ferme et rouvert le jeu ; a verifier sur le vrai client.
+
+LIMITES
+- Le butin des monstres reste celui calcule au demarrage avec les niveaux d'origine : changer un niveau ne deplace pas l'objet vers d'autres
+  monstres (la chance de tomber, elle, suit le nouveau niveau).
+- Monter un niveau ou remettre une condition ne desequipe pas tout de suite un objet deja porte.
+- « Echec critique + » et quelques malus d'origine (coups critiques, soins, % dommages, invocations) ne font rien dans les combats de ce
+  serveur : modifiables s'ils sont deja sur l'objet, pas proposes.
+- Un raccourci de la barre vers un objet modifie est a refaire.
+
+CODE : module/Objets.java, menu/MenuObjets.java, resources/menu/objets.js et objets.css.
+Au passage, Player.sellItem calcule la vente sur 64 bits : une grosse pile chere donnait un montant negatif.
+ESSAIS : tests/objets (objets.sh o1.py | o2.py | o3.py | page.py).

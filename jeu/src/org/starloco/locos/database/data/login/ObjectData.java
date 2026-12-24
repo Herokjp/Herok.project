@@ -72,7 +72,7 @@ public class ObjectData extends FunctionDAO<GameObject> {
     }
 
     @Override
-    public GameObject load(int id) {
+    public synchronized GameObject load(int id) {
         try {
             return getData("SELECT * FROM " + getTableName() + " WHERE `id` IN (" + id + ");", result -> {
                 if(!result.next()) return null;
@@ -921,7 +921,66 @@ public class ObjectData extends FunctionDAO<GameObject> {
         return ObjectData.class;
     }
 
-    public void loads(String ids) {
+    /** Modele de chacune de ces lignes, ou null si la lecture echoue. */
+    public Map<Integer, Integer> modeles(Set<Integer> ids) {
+        Map<Integer, Integer> trouves = new HashMap<>();
+        try (Connection connection = getConnection(); PreparedStatement p = connection.prepareStatement(
+                "SELECT `id`, `template` FROM `world_objects` WHERE `quantity` > 0 AND `id` IN (" + placeholders(ids.size()) + ")")) {
+            int i = 0;
+            for (int id : ids) p.setInt(++i, id);
+            try (ResultSet lignes = p.executeQuery()) {
+                while (lignes.next()) trouves.put(lignes.getInt("id"), lignes.getInt("template"));
+            }
+            return trouves;
+        } catch (SQLException e) {
+            super.sendError(e);
+            return null;
+        }
+    }
+
+    /**
+     * Module Objets : refait les effets de tous les exemplaires d'un modele, charges ou non, en une transaction. Quantite,
+     * place et proprietaire ne changent pas. Renvoie les exemplaires refaits (null en face d'un numero non charge), ou null si rien n'a change.
+     */
+    public synchronized Map<Integer, GameObject> refaire(int template, Set<Integer> exclus, java.util.function.UnaryOperator<GameObject> neuf) {
+        Map<Integer, GameObject> faits = new HashMap<>(), apres = new HashMap<>();
+        try (Connection connection = getConnection()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement lire = connection.prepareStatement("SELECT * FROM `world_objects` WHERE `template` = ? AND `quantity` > 0 FOR UPDATE");
+                 PreparedStatement ecrire = connection.prepareStatement("UPDATE `world_objects` SET `stats` = ?, `puit` = ? WHERE `id` = ?")) {
+                lire.setInt(1, template);
+                try (ResultSet ligne = lire.executeQuery()) {
+                    while (ligne.next()) {
+                        int id = ligne.getInt("id");
+                        if (exclus.contains(id)) continue;
+                        GameObject charge = World.world.getLoadedObject(id);
+                        if (charge != null && charge.getTemplate().getId() != template) continue;
+                        GameObject refait = neuf.apply(charge != null ? charge : World.world.newObjet(id, template, ligne.getInt("quantity"),
+                                ligne.getInt("position"), ligne.getString("stats"), ligne.getInt("puit")));
+                        ecrire.setString(1, refait.parseToSave());
+                        ecrire.setInt(2, refait.getPuit());
+                        ecrire.setInt(3, id);
+                        ecrire.executeUpdate();
+                        faits.put(id, charge);
+                        apres.put(id, refait);
+                    }
+                }
+                connection.commit();
+            } catch (SQLException | RuntimeException e) {
+                connection.rollback();
+                throw e;
+            }
+        } catch (SQLException | RuntimeException e) {
+            super.sendError(e);
+            return null;
+        }
+        faits.forEach((id, charge) -> {
+            if (charge != null) charge.remplacer(apres.get(id));
+        });
+        return faits;
+    }
+
+    public synchronized void loads(String ids) {
         try {
             getData("SELECT * FROM " + getTableName() + " WHERE `id` IN (" + ids + ");", result -> {
                 while (result != null && result.next()) {

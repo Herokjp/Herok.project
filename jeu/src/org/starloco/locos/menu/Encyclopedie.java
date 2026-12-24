@@ -107,7 +107,7 @@ public final class Encyclopedie {
     private final Map<Integer, Integer> panoplies = new HashMap<>();
     private final Map<Integer, List<Map<String, Object>>> vendeurs = new HashMap<>();
     private final Map<Integer, int[]> etherees = new HashMap<>();
-    private final Map<String, Object> liste;
+    private volatile Map<String, Object> liste;
 
     /** Nom d'une panoplie, note par ObjectSetData : le serveur ne le garde pas. */
     public static void setName(int id, String nom) {
@@ -121,6 +121,11 @@ public final class Encyclopedie {
     static synchronized Encyclopedie get() {
         if (shared == null) shared = new Encyclopedie();
         return shared;
+    }
+
+    /** Les niveaux ont pu changer (module Objets). */
+    static synchronized void relire() {
+        if (shared != null) shared.liste = shared.construireListe();
     }
 
     // region Index

@@ -51,8 +51,8 @@ import java.util.function.Supplier;
  * qu'un paquet envoye par ce personnage.
  */
 final class MenuActions {
-    static final Set<String> READS = avec(MenuPnj.READS, "/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros", "/api/heros-nom", "/api/forge", "/api/apparats", "/api/fusions", "/api/encyclo", "/api/encyclo-taux", "/api/encyclo-objet", "/api/encyclo-monstre");
-    static final Set<String> ACTIONS = avec(MenuPnj.ACTIONS, "/api/objet", "/api/xp", "/api/niveau", "/api/kamas", "/api/caracteristiques",
+    static final Set<String> READS = avec(MenuPnj.READS, MenuObjets.READS, "/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros", "/api/heros-nom", "/api/forge", "/api/apparats", "/api/fusions", "/api/encyclo", "/api/encyclo-taux", "/api/encyclo-objet", "/api/encyclo-monstre");
+    static final Set<String> ACTIONS = avec(MenuPnj.ACTIONS, MenuObjets.ACTIONS, "/api/objet", "/api/xp", "/api/niveau", "/api/kamas", "/api/caracteristiques",
             "/api/points-sorts", "/api/vie", "/api/energie", "/api/sort", "/api/sorts-max", "/api/metier", "/api/metier-oublier",
             "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver", "/api/autopilote", "/api/heros-action", "/api/heros-creer", "/api/animations", "/api/forge-rune", "/api/apparat", "/api/apparat-retirer", "/api/fusion");
 
@@ -66,8 +66,9 @@ final class MenuActions {
     private static final String BROKEN_ITEM = "Cet objet est mal décrit dans la base du serveur. Il pourrait bloquer ton personnage : il n'a pas été donné.";
     private static final int MAX_CAPITAL = 10_000, MAX_SPELL_POINTS = 1_000, MAX_RATE = 1_000, PAGE = 60;
 
-    private static Set<String> avec(Set<String> autres, String... chemins) {
-        Set<String> tous = new HashSet<>(autres);
+    private static Set<String> avec(Set<String> pnj, Set<String> objets, String... chemins) {
+        Set<String> tous = new HashSet<>(pnj);
+        tous.addAll(objets);
         tous.addAll(List.of(chemins));
         return tous;
     }
@@ -94,6 +95,8 @@ final class MenuActions {
         if (!JOUEUR.contains(path)) exigerMj(find(queryInt(query, "perso", 0, 1, Integer.MAX_VALUE)));
         if (MenuPnj.READS.contains(path))
             return locked(queryInt(query, "perso", 0, 1, Integer.MAX_VALUE), player -> MenuPnj.read(path, query, player));
+        // Sans le verrou du client : MenuObjets n'en a pas besoin pour lire, et une modification les prend tous.
+        if (MenuObjets.READS.contains(path)) return MenuObjets.read(path, query, find(queryInt(query, "perso", 0, 1, Integer.MAX_VALUE)));
         switch (path) {
             case "/api/catalogue":
                 return catalogue();
@@ -159,7 +162,7 @@ final class MenuActions {
                 "niveauMax", World.world.getExperiences().players.maxLevel(),
                 "metierMax", World.world.getExperiences().jobs.maxLevel(),
                 "images", ImagesClient.get().disponible(), "quantiteMax", MAX_QUANTITY, "tauxMax", MAX_RATE,
-                "modules", Map.of("forge", Modules.FORGEMAGIE && Modules.FMFENETRE, "apparat", Modules.APPARAT, "tiers", Modules.TIERS, "auto", Modules.AUTOPILOTE, "pnj", Modules.PNJ));
+                "modules", Map.of("forge", Modules.FORGEMAGIE && Modules.FMFENETRE, "apparat", Modules.APPARAT, "tiers", Modules.TIERS, "auto", Modules.AUTOPILOTE, "pnj", Modules.PNJ, "objets", Modules.OBJETS));
     }
 
     private Map<String, Object> state() {
@@ -272,6 +275,7 @@ final class MenuActions {
         if (!JOUEUR.contains(path)) exigerMj(find(body));
         if (MenuPnj.ACTIONS.contains(path))
             return withPlayer(find(body), player -> MenuPnj.act(path, body, player), MenuPnj.libre(path));
+        if (MenuObjets.ACTIONS.contains(path)) return with(body, player -> MenuObjets.act(path, body, player));
         switch (path) {
             case "/api/taux":
                 return rates(body);

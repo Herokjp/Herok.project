@@ -442,7 +442,7 @@ function dessinerObjet(o) {
   else {
     const don = noeud('form', undefined, {className: 'e-don mj-seul'}), l = noeud('label', 'Quantité '), q = noeud('input', undefined, {type: 'number', min: 1, max: catalogue?.quantiteMax || 10000, value: 1, required: true});
     l.append(q);
-    don.append(noeud('button', 'Me le donner'), l);
+    don.append(noeud('button', 'Me le donner'), l, window.boutonModifier?.(o.id, o.nom) || '');
     don.addEventListener('submit', e => { e.preventDefault(); surPerso('/api/objet', {id: o.id, quantite: Number(q.value), parfait: $('o-parfait').checked}, e.submitter); });
     morceaux.push(don);
   }

@@ -270,6 +270,11 @@ public final class Tiers {
         object.addTxtStat(MARKER, NAMES.get(tier));
     }
 
+    /** Remet le bonus de son tier a un exemplaire dont les stats viennent d'etre tirees au jet normal (module Objets). */
+    static void remonter(GameObject object) {
+        if (of(object) > 1) object.setStats(new Stats(raise(object.getStats().getEffects(), Forgemagie.naturalMax(object), 1, of(object))));
+    }
+
     // ---------- Fusion ----------
 
     /** Trois exemplaires choisis : le meilleur sert de base, les deux moins bons sont consommes. */

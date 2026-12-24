@@ -1,0 +1,39 @@
+# o2.py : boutique, fabrication, combat a l'arme, butin, tiers et fusion, forgemagie, redemarrage, module coupe
+from outils import *
+sys.path.append('/home/claude/env-objets/tp')
+compte2('zun'); sql("update world_accounts set subscribe=4102444800000 where account='zun'"); g=entrer('Objetcombat',9); P=g.moi; N={P:'x'}
+A=lambda p,**k: http_('POST','/api/'+p,{'perso':g.moi,**k})
+A('niveau',niveau=200); A('kamas',montant=5000000)
+def nouveaux(av): return [(i,o) for i,o in bag(g).items() if i not in av or o[1]>av[i][1]]
+print('--- boutique'); tp(g,8731,250); T=2475
+A('pnj-poser',pnj=100); s,d=A('pnj-vente',pnj=100,geste='ajouter',objet=2469); s,m=modele(g,2469,effets=[[111,1,1],[126,12,34]],prix=5000); verif('prix change',s==200,m); print(A('pnj-vente',pnj=100,geste='prix',objet=2469,prix=700))
+g.tx('GI'); n=len(g.log); tp(g,8731,250); i=next(int(e[1:].split(';')[3]) for x in g.log[n:] if x.startswith('GM|') for e in x[3:].split('|') if e.count(';')>5 and e[1:].split(';')[5]=='-4' and e[1:].split(';')[4]=='100')
+s,m=modele(g,2469,prix=10000); verif('prix d achat sous la revente : prevenu',s==428 and 'revend 1' in m and '700' in m,(s,m))
+n=len(g.log); tx(g,f'ER0|{i}'); el=next((x for x in g.log[n:] if x.startswith('EL')),''); verif('boutique : effets du nouveau modele dans le paquet','2469;6f#1#0#0#0d0+1,7e#c#22#0#1d23+11;;700' in el,el[:300]); av=bag(g); r=tx(g,'EB2469|2'); tx(g,'EV'); a=[o for _,o in nouveaux(av) if o[0]==2469]; verif('achat : nouvelles stats',a and all(12<=o[3].get(126,0)<=34 and o[3][111]==1 for o in a),a)
+print('--- fabrication'); s,m=modele(g,39,effets=[[124,60,60],[123,7,9]]); A('metier',id=16,niveau=100); donne(g,491,1); equiper(g,obj(g,491),1); donne(g,441,3); donne(g,473,3); ok=False
+for c in (211,213,240,241,212,214,227,226,228,242,255,197,198,256+15,256-14):
+    s,d,_=tp(g,5958,c)
+    if s!=200: continue
+    for cell in (256,211,283):
+        r=tx(g,f'GA500{cell};12',1)
+        if any(x.startswith('ECK') for x in r): ok=True; break
+    if ok: break
+verif('atelier de bijoutier',ok); av=bag(g); tx(g,f'EMO+{obj(g,441)}|1'); tx(g,f'EMO+{obj(g,473)}|1'); r=tx(g,'EK',2); s,m=modele(g,39,effets=[[124,1,1]]); verif('atelier ouvert : refuse',s==409 and 'fenêtre' in m,m); tx(g,'EV'); a=[o for _,o in nouveaux(av) if o[0]==39]; verif('fabrique : nouvelles stats',a and a[0][3].get(124)==60 and 7<=a[0][3].get(123,0)<=9,(a,[x[:80] for x in r]))
+print('--- arme'); W=44; av=bag(g); donne(g,W,1); i,o=le(g,W); r=equiper(g,i,1); verif('condition Force > 14 : ne s equipe pas',le(g,W,1)[0] is None,r[:3]); f=fiche(g,W); print(f['arme'],f['conditions'],f['effets'])
+s,m=modele(g,W,effets=[[100,60,60],[94,40,40],[125,500,500]],arme=[1,1,63,0,0,0],sansConditions=True,niveau=1,exemplaires=True,confirme=True); verif('arme changee, conditions enlevees',s==200 and fiche(g,W)['sansConditions'],m); verif('exemplaire en sac refait','5e' in ligne_(i)[2] and stats(ligne_(i)[2])[125]==500,ligne_(i)); equiper(g,obj(g,491,None,1),-1); equiper(g,i,1); verif('s equipe',le(g,W,1)[0]==i); print(As(g))
+print('--- butin : tous les equipements jusqu au niveau 20'); L=[]; sauver(); g.close(); time.sleep(2); srv('stop'); V=[]
+for l in jeu_("select id,level,pod,prix from item_template where type in (1,2,3,4,5,6,7,8,9,10,11,16,17,19,81,82) and level<=20").split('\n'):
+    i_,lv,po,px=map(int,l.split('\t'))
+    if i_ in (W,2469,39): continue
+    L.append(i_); V.append("('modele',%d,'%s')"%(i_,json.dumps(dict(stats='76#14d#0#0#0d0+333',niveau=lv,pods=po,prix=px,conditions='',arme=None))))
+jeu_('insert into module_objets values '+','.join(V)); t0=time.time(); srv('start'); print(len(L),'modeles poses au demarrage',round(time.time()-t0),'s'); g=entrer('Objetcombat',9); print(le(g,W),fiche(g,W)['arme'],fiche(g,W)['sansConditions'],As(g)); verif('arme toujours portee apres redemarrage',le(g,W,1)[0]==i,le(g,W)); verif('redemarrage avec mille objets changes',fiche(g,L[5])['effets']==[[118,333,333]])
+src=open(E+'/t-tiers/hh.py').read(); exec('DIR={15:1,14:3,-15:5,-14:7}\n'+src[src.index('def monstres(L)'):src.index('m,n=combat(); verif')].replace('GA300161;{c}','GA303{c}'))
+le(g,W,1)[0] or equiper(g,i,1); A('animations',sorts=True,morts=True); A('vie'); av=bag(g); m,n=combat(); verif('combat lance',m,m); time.sleep(1.5); s,t=modele(g,W,effets=[]); verif('en combat : refuse',s==409 and 'combat' in t,t); g.tx('GR1'); t,f=jouer(n,240); verif('combat fini',f=='fin',(f,len(t))); time.sleep(3)
+pa=[x for x in g.log[n:] if x.startswith('GA;102;%d;'%P)]; dg=[x for x in g.log[n:] if x.startswith('GA;100;')]; print(pa[:3],dg[:8]); verif('un coup coute 1 PA',pa and all(x.endswith(',-1') for x in pa),pa[:4]) # degats : voir o3.py, ces monstres meurent au premier coup
+a=nouveaux(av); eqp=[o for _,o in a if o[0] in L]; print('  gagne',eqp[:6]); verif('butin : stats du nouveau modele, bonus de tier compris',eqp and all(o[3].get(118) in (333,383,433) for o in eqp),a)
+print('--- tiers'); X=2443; modele(g,X,effets=[[125,100,100],[118,10,10],[121,10,10]],confirme=True); donne(g,X,3); s,d=fus(g,X,1); o=le(g,X)[1]; t2=[(i,o) for i,o in bag(g).items() if o[0]==X and tier(o)==2]; verif('fusion : +15 % sur les nouvelles stats',s==200 and t2 and (t2[0][1][3][125],t2[0][1][3][118],t2[0][1][3][121])==(115,12,12),(d,t2)); s,m=modele(g,X,effets=[[125,200,200],[111,1,1]],exemplaires=True,parfait=True,confirme=True); o=bag(g)[t2[0][0]]; verif('exemplaire tier II refait : tier garde, bonus recalcule',tier(o)==2 and o[3][125]==230 and o[3][111]==1 and 118 not in o[3],(m,o))
+s,m=post(g,'exemplaire',guid=t2[0][0],effets=[[125,500,500]]); o=bag(g)[t2[0][0]]; verif('exemplaire tier II regle : tier garde, valeur finale',tier(o)==2 and o[3][125]==500,(m,o)); 
+print('--- redemarrage'); s,m=modele(g,W,effets=[[96,11,22]],arme=[2,1,5,40,50,9]); sauver(); B={i:(o[0],o[1],o[3]) for i,o in bag(g).items()}; F={x:fiche(g,x) for x in (W,X,2469)}; K=jeu_('select count(*) from module_objets'); g.close(); time.sleep(2); srv('stop'); srv('start'); g=entrer('Objetcombat',9); verif('modeles gardes',F=={x:fiche(g,x) for x in F},(F,[fiche(g,x) for x in F])); verif('exemplaires gardes',B=={i:(o[0],o[1],o[3]) for i,o in bag(g).items()}); av=bag(g); donne(g,W,1); a=[o for _,o in nouveaux(av) if o[0]==W]; verif('nouveau apres redemarrage',a and a[0][3].get(96)==11,a); s,m=post(g,'annuler',genre='exemplaire',id=t2[0][0]); verif('annuler apres redemarrage : tier et stats d avant',s==200 and bag(g)[t2[0][0]][3]=={990:'Tier II',125:230,111:1},(m,bag(g)[t2[0][0]]))
+s,m=post(g,'exemplaire',guid=t2[0][0],effets=[[125,555,555]]); sauver()
+print('--- module coupe'); C_=E+'/game/game.config.properties'; c0=open(C_).read(); open(C_,'w').write(c0+'\nsystem.server.game.module.objets false\n'); g.close(); time.sleep(2); srv('stop'); srv('start'); g=entrer('Objetcombat',9); verif('routes refusees',http_('GET',f'/api/objets-fiche?perso={g.moi}&id={W}')[0]==409 and post(g,'annuler',tout=True,confirme=True)[0]==409 and http_('GET','/api/catalogue')[1]['modules']['objets'] is False); av=bag(g); donne(g,W,1); a=[o for _,o in nouveaux(av) if o[0]==W]; verif('modele d origine',a and 100 in a[0][3] and 96 not in a[0][3],a); verif('exemplaire regle garde',bag(g)[t2[0][0]][3][125]==555); verif('table gardee',jeu_('select count(*) from module_objets')==str(int(K)),(K,jeu_('select count(*) from module_objets')))
+open(C_,'w').write(c0); g.close(); time.sleep(2); srv('stop'); srv('start'); g=entrer('Objetcombat',9); verif('module remis : changements revenus',fiche(g,W)['effets']==[[96,11,22]]); sauver(); d=base(X); verif('aucun double',d[1]==0,d); t0=time.time(); s,m=post(g,'annuler',tout=True,confirme=True); verif('tout annuler',s==200 and jeu_('select count(*) from module_objets')=='0' and fiche(g,W)['effets']==[[100,4,10]] and bag(g)[t2[0][0]][3][125]==230,(m,round(time.time()-t0,1))); g.close(); fini()

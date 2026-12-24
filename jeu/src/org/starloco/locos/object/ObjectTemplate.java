@@ -108,6 +108,22 @@ public class ObjectTemplate {
         }
     }
 
+    /** Module Objets. arme : PA, portee min, portee max, 1/critique, 1/echec, bonus critique ; null si ce n'est pas une arme. */
+    public void modifier(String strTemplate, int level, int pod, int price, String conditions, int[] arme) {
+        this.strTemplate = strTemplate;
+        this.level = level;
+        this.pod = pod;
+        this.price = price;
+        this.conditions = conditions;
+        if (arme == null) return;
+        PACost = arme[0];
+        POmin = arme[1];
+        POmax = arme[2];
+        tauxCC = arme[3];
+        tauxEC = arme[4];
+        bonusCC = arme[5];
+    }
+
     public int getId() {
         return id;
     }
@@ -625,7 +641,7 @@ public class ObjectTemplate {
         return itemStats;
     }
 
-    private ArrayList<SpellEffect> getEffectTemplate(String statsTemplate) {
+    public ArrayList<SpellEffect> getEffectTemplate(String statsTemplate) {
         ArrayList<SpellEffect> Effets = new ArrayList<>();
         if (statsTemplate.equals(""))
             return Effets;

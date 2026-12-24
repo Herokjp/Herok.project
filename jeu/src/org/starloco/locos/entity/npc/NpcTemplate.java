@@ -140,16 +140,17 @@ public class NpcTemplate {
         }).collect(Collectors.toList());
     }
 
-    /** Objet, prix, monnaie (0 : kamas) de ce qu'il vend a tout le monde. Lit les donnees sans executer de script. */
+    /** Objet, prix, monnaie (0 : kamas), 1 si ce prix ne suit pas celui de l'objet : ce qu'il vend a tout le monde. Lit les donnees sans executer de script. */
     public List<int[]> fixedSales() {
         if (scriptVal == null) return legacy.sales.stream().filter(offer -> offer.itemTemplate != null)
-                .map(offer -> new int[]{offer.itemTemplate.getId(), (int) offer.unitPrice, 0}).collect(Collectors.toList());
+                .map(offer -> new int[]{offer.itemTemplate.getId(), (int) offer.unitPrice, 0, 1}).collect(Collectors.toList());
         Object sales = recursiveGet(scriptVal, "sales");
         if (!(sales instanceof Table)) return Collections.emptyList();
         return listFromLuaTable((Table) sales).stream().map(o -> {
             int item = rawInt((Table) o, "item");
             ObjectTemplate template = World.world.getObjTemplate(item);
-            return new int[]{item, rawOptionalInt((Table) o, "price", template == null ? 0 : template.getPrice()), rawOptionalInt((Table) o, "currency", 0)};
+            return new int[]{item, rawOptionalInt((Table) o, "price", template == null ? 0 : template.getPrice()), rawOptionalInt((Table) o, "currency", 0),
+                    ((Table) o).rawget("price") == null ? 0 : 1};
         }).collect(Collectors.toList());
     }
 

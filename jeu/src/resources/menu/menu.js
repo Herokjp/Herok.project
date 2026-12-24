@@ -217,6 +217,7 @@ function ligne(titre, detail, texte, action, classe = '') {
 }
 
 const avecImage = (image, li) => { li.prepend(image); return li; };
+const avecModifier = (o, li) => { li.lastChild.before(window.boutonModifier?.(o.id, o.nom) || ''); return li; }; // objets.js
 
 /* Preparation unique des listes */
 function preparer(donnees) {
@@ -297,10 +298,10 @@ async function chercherObjets(suite = false) {
   try {
     const r = await appel('/api/objets?' + p);
     if (numero !== recherche) return;
-    const lignes = r.objets.map(o => avecImage(vignette('objet', o.id, o.genre), ligne(o.nom, `${o.type}, niveau ${o.niveau}, ${o.pods} pod${o.pods > 1 ? 's' : ''}, n° ${o.id}`, 'Donner', b => {
+    const lignes = r.objets.map(o => avecModifier(o, avecImage(vignette('objet', o.id, o.genre), ligne(o.nom, `${o.type}, niveau ${o.niveau}, ${o.pods} pod${o.pods > 1 ? 's' : ''}, n° ${o.id}`, 'Donner', b => {
       const quantite = Number($('o-qte').value);
       surPerso('/api/objet', {id: o.id, quantite, parfait: $('o-parfait').checked}, b);
-    })));
+    }))));
     if (suite) $('o-liste').append(...lignes); else vider($('o-liste'), ...lignes);
     objetsVus = (suite ? objetsVus : 0) + lignes.length;
     ecrire('o-total', r.total ? `${nombre.format(r.total)} objet${r.total > 1 ? 's' : ''}` : 'Aucun objet ne correspond. Essaie un autre mot ou enlève un filtre.');

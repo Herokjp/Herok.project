@@ -45,7 +45,9 @@ public final class MenuServer {
             "/encyclo.js", new String[]{"encyclo.js", "text/javascript; charset=utf-8"},
             "/creation.js", new String[]{"creation.js", "text/javascript; charset=utf-8"},
             "/pnj.css", new String[]{"pnj.css", "text/css; charset=utf-8"},
-            "/pnj.js", new String[]{"pnj.js", "text/javascript; charset=utf-8"});
+            "/pnj.js", new String[]{"pnj.js", "text/javascript; charset=utf-8"},
+            "/objets.css", new String[]{"objets.css", "text/css; charset=utf-8"},
+            "/objets.js", new String[]{"objets.js", "text/javascript; charset=utf-8"});
     private static final Pattern PERSO = Pattern.compile("/img/perso/([0-9]{1,2})-([01])-([0-9a-f]{6}|x)-([0-9a-f]{6}|x)-([0-9a-f]{6}|x)\\.svg");
     private static final Pattern IMAGE = Pattern.compile("/img/(objet|monstre|classe|pnj)/([0-9]{1,9})\\.svg");
     private static final ObjectMapper JSON = new ObjectMapper();

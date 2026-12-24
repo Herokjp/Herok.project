@@ -2,16 +2,17 @@
 import sys; sys.path[:0]=['/home/claude/env-mj/t-tiers']
 from tt import *
 import hashlib
-SRC='/home/claude/dev/mj/jeu/src/org/starloco/locos/menu/'
+SRC=os.path.dirname(os.path.abspath(__file__))+'/../../jeu/src/org/starloco/locos/menu/'
 lu=lambda f,n: set(re.findall(r'"(/api/[a-z-]+)"',re.search(r'Set<String> '+n+r' = (.*?);',open(SRC+f,encoding='utf8').read(),re.S).group(1)))
-LECT=lu('MenuActions.java','READS')|lu('MenuPnj.java','READS'); ACTE=lu('MenuActions.java','ACTIONS')|lu('MenuPnj.java','ACTIONS'); JOUEUR=lu('MenuActions.java','JOUEUR')
+LECT=lu('MenuActions.java','READS')|lu('MenuPnj.java','READS')|lu('MenuObjets.java','READS'); ACTE=lu('MenuActions.java','ACTIONS')|lu('MenuPnj.java','ACTIONS')|lu('MenuObjets.java','ACTIONS'); JOUEUR=lu('MenuActions.java','JOUEUR')
 T1=dict(xp=10,drop=5,kamas=3,job=20,fm=2,honor=4,zaaps=True)
 B={'/api/objet':dict(id=2469,quantite=1),'/api/xp':dict(montant=10),'/api/niveau':dict(niveau=60),'/api/kamas':dict(montant=5),'/api/caracteristiques':dict(points=1),'/api/points-sorts':dict(points=1),
  '/api/vie':{},'/api/energie':{},'/api/sort':dict(id=370),'/api/sorts-max':{},'/api/metier':dict(id=2,niveau=5),'/api/metier-oublier':dict(id=2),'/api/zaaps':{},'/api/teleport':dict(carte=10120),'/api/taux':T1,'/api/sauver':{},
  '/api/mj':dict(actif=True),'/api/pnj-poser':dict(pnj=100),'/api/pnj-place':dict(pnj=100,geste='tourner'),'/api/pnj-vente':dict(pnj=100,geste='ajouter',objet=2469),'/api/pnj-dit':dict(pnj=100,texte='Salut',reponses=[],confirme=True),'/api/pnj-annuler':dict(tout=True,confirme=True),
+ '/api/objets-modele':dict(id=303,niveau=5,pods=2,prix=7),'/api/objets-exemplaire':dict(guid=1,effets=[]),'/api/objets-annuler':dict(tout=True,confirme=True),
  '/api/autopilote':dict(stop=True),'/api/heros-action':dict(action='passer',nom='Personne'),'/api/heros-creer':dict(nom='ab',classe=1,sexe=0,couleur1=-1,couleur2=-1,couleur3=-1),'/api/animations':dict(sorts=False,morts=False),
  '/api/forge-rune':dict(rune=1),'/api/apparat':{'case':'coiffe','source':1},'/api/apparat-retirer':{'case':'coiffe'},'/api/fusion':dict(modele=2469,tier=1)}
-L={'/api/objets':'q=gelano','/api/cartes':'x=4&y=-19','/api/pnj-fiche':'pnj=100','/api/pnj-cherche':'q=ban','/api/pnj-phrases':'q=merci','/api/encyclo-objet':'id=2469','/api/encyclo-monstre':'id=101'}
+L={'/api/objets':'q=gelano','/api/objets-fiche':'id=2469','/api/cartes':'x=4&y=-19','/api/pnj-fiche':'pnj=100','/api/pnj-cherche':'q=ban','/api/pnj-phrases':'q=merci','/api/encyclo-objet':'id=2469','/api/encyclo-monstre':'id=101'}
 verif('toutes les actions essayees',set(B)==ACTE,set(B)^ACTE); verif('joueur : routes connues',JOUEUR<=LECT|ACTE,JOUEUR-LECT-ACTE)
 def appel(r,perso,**k):
     if r in LECT: return http_('GET',f'{r}?perso={perso}&'+L.get(r,''))
@@ -38,7 +39,7 @@ if MODE=='cle':
         for p in (999999,0,-1,None,'x',str(m.moi) if r in ACTE else 0): s,d=appel(r,p); verif(f'refus {r} perso={p!r}',s in (400,409),(s,str(d)[:80]))
         s,d=(http_('GET',r) if r in LECT else http_('POST',r,{k:v for k,v in B[r].items()})); verif(f'refus {r} sans perso',s in (400,409),(s,str(d)[:80]))
     bot._mj=aide; print('=== compte MJ'); http_('POST','/api/teleport',{'perso':m.moi,'carte':7411}); time.sleep(1)
-    for r in ['/api/niveau','/api/objet','/api/xp','/api/kamas','/api/caracteristiques','/api/points-sorts','/api/vie','/api/energie','/api/sort','/api/sorts-max','/api/metier','/api/metier-oublier','/api/zaaps','/api/teleport','/api/taux','/api/sauver','/api/pnj','/api/pnj-poser','/api/pnj-fiche','/api/pnj-cherche','/api/pnj-phrases','/api/pnj-place','/api/pnj-vente','/api/pnj-dit','/api/pnj-annuler','/api/objets','/api/cartes','/api/mj']+sorted(JOUEUR):
+    for r in ['/api/niveau','/api/objet','/api/xp','/api/kamas','/api/caracteristiques','/api/points-sorts','/api/vie','/api/energie','/api/sort','/api/sorts-max','/api/metier','/api/metier-oublier','/api/zaaps','/api/teleport','/api/taux','/api/sauver','/api/pnj','/api/pnj-poser','/api/pnj-fiche','/api/pnj-cherche','/api/pnj-phrases','/api/pnj-place','/api/pnj-vente','/api/pnj-dit','/api/pnj-annuler','/api/objets','/api/cartes','/api/objets-fiche','/api/objets-sac','/api/objets-changes','/api/objets-modele','/api/objets-exemplaire','/api/objets-annuler','/api/mj']+sorted(JOUEUR):
         s,d=appel(r,m.moi); time.sleep(.3); verif(f'MJ     {r} {s}',s in ((200,) if r in LECT else (200,409,400)) and (r in JOUEUR or s!=400),str(d)[:150]); r in ACTE and r not in JOUEUR and print('        ',d.get('message','')[:110])
     post(m,'/api/teleport',carte=7411); time.sleep(1); verif('mode console : coche',etat_(m.moi)['console'] and console(m)); verif('double-clic en mode console : teleporte',bam(m,2,1)[0]); s,d=post(m,'/api/mj',actif=False); verif('decoche, toujours MJ',s==200 and etat_(m.moi)['mj'] and not etat_(m.moi)['console'] and 'disparaît' not in d['message'],d)
     verif('sans console : commande ignoree',not console(m)); b=bam(m,2,-1); verif('compte MJ sans console : autopilote, pas de teleportation',not b[0] and b[1],b); post(m,'/api/autopilote',stop=True)

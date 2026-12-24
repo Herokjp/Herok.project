@@ -1,6 +1,6 @@
 MENU ADMIN (comptes MJ)
 Sixieme bouton, une couronne, visible seulement si le compte qui joue est un compte MJ.
-  Objets          se donner n'importe quel objet
+  Objets          se donner n'importe quel objet, le modifier (docs/objets.txt)
   Personnage      niveau, experience, kamas, points, vie, energie, sorts, metiers
   Teleportation   lieux, zaaps, coordonnees, numero de carte
   PNJ             poser, deplacer, boutique, dialogue (docs/pnj.txt) ; le mode MJ n'est plus necessaire pour cet onglet
@@ -27,9 +27,10 @@ Une route absente de cette liste est reservee aux MJ, et repond 403 sinon. Le pe
 ne touche que lui (taux et sauvegarde : tout le serveur).
   Joueur, lecture : catalogue etat heros heros-nom forge apparats fusions encyclo encyclo-taux encyclo-objet encyclo-monstre
   Joueur, action  : autopilote heros-action heros-creer animations forge-rune apparat apparat-retirer fusion
-  MJ, lecture     : objets cartes pnj pnj-fiche pnj-cherche pnj-phrases
+  MJ, lecture     : objets objets-fiche objets-sac objets-changes cartes pnj pnj-fiche pnj-cherche pnj-phrases
   MJ, action      : objet xp niveau kamas caracteristiques points-sorts vie energie sort sorts-max metier metier-oublier zaaps
-                    teleport taux sauver mj pnj-poser pnj-place pnj-vente pnj-dit pnj-annuler
+                    teleport taux sauver mj pnj-poser pnj-place pnj-vente pnj-dit pnj-annuler objets-modele objets-exemplaire
+                    objets-annuler
 Commandes de discussion des modules (.heros .fusion .auto .anim .rune .apparat .classeur .butin .coffre) : aucune n'administre.
 
 LIMITE
