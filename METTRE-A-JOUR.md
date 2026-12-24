@@ -133,6 +133,7 @@ Ne remplace jamais `game.config.properties` par le modèle : il contient des `@@
 
 | Date | Nouveautés | À faire en plus |
 |---|---|---|
+| 24/12/2026 | Nouvelle fenêtre de fusion : choix des objets, aperçu, animation | rien |
 | 24/12/2026 | Duty Free fermé | rien |
 | 24/12/2026 | Changer le nom d'un PNJ | rien |
 | 24/12/2026 | Donjons à 4 salles, modifier un objet | rien (les tables se créent seules) |
