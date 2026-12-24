@@ -81,6 +81,67 @@ final class Familles {
     private final Map<Integer, Map<Integer, Link>> links = new HashMap<>();
 
     /** « recipes » contient aussi les recettes des ingredients qui se fabriquent. */
+    /** Un equipement du butin normal a deplacer : des monstres d'une autre famille vers ceux de la sienne (vide s'ils l'ont deja). */
+    record Move(int item, Set<Integer> from, Set<Integer> to, String family) {
+    }
+
+    /** Couleurs qui separent les monstres d'une meme famille : un Blop Coco ne donne pas les pieces du Blop Griotte. */
+    private static final Set<String> COLORS = Set.of("coco", "griotte", "indigo", "reinette", "rouge", "bleu", "vert", "blanc", "noir", "flamme", "glace")
+            .stream().map(Familles::stem).collect(Collectors.toSet());
+    /** Lien assez net pour deplacer un objet : son nom ou sa panoplie, ou une recette presque entierement propre a une famille. */
+    private static final double SURE = 4;
+
+    /** « loot » : equipement -> monstres qui le lachent sans condition ; « own » des monstres ne doit contenir que le butin d'origine du serveur. */
+    static List<Move> moves(Collection<Mob> mobs, Collection<Item> items, Map<Integer, Set<Integer>> droppers, Map<Integer, Map<Integer, Integer>> recipes,
+                            Map<Integer, Set<Integer>> loot) {
+        Familles data = new Familles(mobs, items, droppers, recipes);
+        data.link();
+        List<Move> moves = new ArrayList<>();
+        new TreeMap<>(loot).forEach((id, monsters) -> data.move(data.items.get(id), monsters).ifPresent(moves::add));
+        return moves;
+    }
+
+    private Optional<Move> move(Item item, Set<Integer> monsters) {
+        if (item == null || choices.get(item.id).isEmpty()) return Optional.empty();
+        Choice home = choices.get(item.id).get(0);
+        if (home.score < SURE) return Optional.empty();
+        Set<String> colors = colors(-item.id, item.name + " " + item.setName);
+        Set<Integer> from = new TreeSet<>();
+        for (int id : monsters) {
+            Family family = familyOf.get(id);
+            if (family == null) continue;
+            if (strength(item.id, family) < home.score / 2 || family == home.family && clash(mobs.get(id), item)) from.add(id);
+        }
+        List<Mob> fit = home.family.mobs.stream().filter(mob -> real(mob) && fits(mob, item, true)).toList();
+        if (!colors.isEmpty() && fit.stream().anyMatch(mob -> !Collections.disjoint(colors(mob.id, mob.name), colors)))
+            fit = fit.stream().filter(mob -> !Collections.disjoint(colors(mob.id, mob.name), colors)).toList();
+        // Un boss a deja son butin : il ne recoit rien quand un monstre ordinaire de la famille convient.
+        if (fit.stream().anyMatch(mob -> !mob.boss)) fit = fit.stream().filter(mob -> !mob.boss).toList();
+        // Dans la famille, ceux dont le nom ressemble le plus a l'objet : les gardes d'Akwadala pour la panoplie Akwadala.
+        long most = fit.stream().mapToLong(mob -> common(mob, item)).max().orElse(0);
+        Set<Integer> to = fit.stream().filter(mob -> common(mob, item) == most).map(Mob::id).collect(Collectors.toCollection(TreeSet::new));
+        if (from.isEmpty() || to.isEmpty()) return Optional.empty();
+        // Deja dans sa famille : rien a donner de plus.
+        if (home.family.mobs.stream().anyMatch(mob -> real(mob) && (mob.own.contains(item.id) || monsters.contains(mob.id) && !from.contains(mob.id)))) to.clear();
+        return Optional.of(new Move(item.id, from, to, home.family.name));
+    }
+
+    private boolean clash(Mob mob, Item item) {
+        Set<String> color = colors(mob.id, mob.name), other = colors(-item.id, item.name + " " + item.setName);
+        return !color.isEmpty() && !other.isEmpty() && Collections.disjoint(color, other);
+    }
+
+    private Set<String> colors(int key, String name) {
+        Set<String> found = new HashSet<>(stems.computeIfAbsent(key, id -> stems(name)));
+        found.retainAll(COLORS);
+        return found;
+    }
+
+    private long common(Mob mob, Item item) {
+        Set<String> name = stems.computeIfAbsent(mob.id, id -> stems(mob.name));
+        return stems.computeIfAbsent(-item.id, id -> stems(item.name + " " + item.setName)).stream().filter(name::contains).count();
+    }
+
     static Plan plan(Collection<Mob> mobs, Collection<Item> items, Map<Integer, Set<Integer>> droppers, Map<Integer, Map<Integer, Integer>> recipes) {
         return new Familles(mobs, items, droppers, recipes).build();
     }
@@ -228,6 +289,7 @@ final class Familles {
 
     /** Un monstre ne donne ni un objet bien trop fort pour lui, ni un objet ridicule, sauf un boss avec une panoplie de sa famille. */
     private boolean fits(Mob mob, Item item, boolean strong) {
+        if (clash(mob, item)) return false;
         int level = level(mob);
         if (!strong) return item.level <= level * 12 / 10 + 10 && item.level >= level * 6 / 10 - 5;
         return item.level <= level * 13 / 10 + 15 && (item.level >= level / 2 - 10 || mob.boss && emblem(mob, item));
@@ -248,8 +310,7 @@ final class Familles {
     private double affinity(Mob mob, Item item, double score) {
         double value = Math.min(12, score) / 2;
         if (mob.own.contains(item.id)) value += 4;
-        Set<String> name = stems.computeIfAbsent(mob.id, id -> stems(mob.name));
-        value += 3 * stems.computeIfAbsent(-item.id, id -> stems(item.name + " " + item.setName)).stream().filter(name::contains).count();
+        value += 3 * common(mob, item);
         double from = 0;
         for (int resource : item.recipe.keySet()) from = Math.max(from, resource(resource, 0).getOrDefault(mob.id, 0.0));
         return value + 2 * from;

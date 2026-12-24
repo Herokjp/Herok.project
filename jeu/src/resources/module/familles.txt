@@ -3,7 +3,7 @@ Bouftous;champs;bouf;101 134 147 148 149 793 952 1232 ~971 ~972 ~973 ~984
 Boufcouls;montagne;boufcoul boufcool koulosse;670 671 672
 Tofus;champs;tofu kaskofu batofu;98 111 382 473 657 794 796 800 801 802 803 804 805 806 807 808 1011 1012 1013 ~970 ~841 ~868 ~847
 Moskitos;champs;moski kitano;61 ~974
-Champ Champs;champs;champ champcoiffe champetre bolet;59 371 652 653 654 655 ~978
+Champ Champs;champs;champ champcoiffe champetre bolet toady carnivore;59 371 652 653 654 655 ~978
 Champodontes;champs;mouche tromperelle ougah ougal ougam ougat ougar panoplignon chapignon champignon panoplycelium mycosine champman lamelle sous+bois bolete amunite capignon caprin;1153 1154 1155 1156 1157 1158 1159 ~2600
 Plantes des champs;champs;tournesol fleurie pissenlit paysan ceinturemuda;48 78 79 467 799 ~979 ~980 ~981 ~999 ~1003
 Larves;champs;larv;31 34 46 412 413 414 456 457 ~411 ~975 ~976 ~977

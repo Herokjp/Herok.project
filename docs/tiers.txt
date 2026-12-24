@@ -46,6 +46,11 @@ FAMILLES (module/Familles.java, liste des familles dans src/resources/module/fam
   les objets de la famille, sans qu'un objet puisse n'exister que sur elle. Changer une ligne suffit, puis recompiler.
 - Bornes : jamais plus de 1,3 fois le niveau du monstre + 15 ; pas moins de la moitié - 10, sauf la panoplie du boss.
 - Chaque équipement qui se fabrique reste trouvable sur un monstre des cartes. Aucun hasard : mêmes listes à chaque démarrage.
+- Couleurs : un monstre de couleur (Blop Coco, Scarafeuille Rouge) ne donne pas les pièces d'une autre couleur.
+- Butin normal (module « familles ») : au démarrage, en mémoire seulement, un équipement de module_drops lâché par une autre famille
+  passe aux monstres de la sienne, avec sa meilleure chance (Akwadala, Aerdala, Terrdala, Feudala : gardes ; Farle et Shika : Don Duss
+  Ang et Don Dorgan ; Toady et Bâton Carnivore : champas). Jamais touchés : lignes de la table drops d'origine, ressources, objets
+  à condition. Couper : system.server.game.module.familles false (le butin normal redevient exactement celui de la base).
 - Essai sans serveur : test/.../FamillesSimu.java (chiffres et tableau par famille).
 
 LIMITES

@@ -93,9 +93,17 @@ public final class ButinTiers {
         return levels.isEmpty() ? 1 : levels.get(levels.size() / 2);
     }
 
+    private static boolean ready = false;
+
+    /** Butin relu en base pendant que le serveur tourne : les familles sont a refaire. */
+    public static void reload() {
+        if (ready && Modules.FAMILLES) prepare();
+    }
+
     /** Appele une fois, a la fin du chargement du serveur. */
     public static void prepare() {
-        if (!Modules.TIERS) return;
+        ready = true;
+        if (!Modules.TIERS && !Modules.FAMILLES) return;
         try {
             Set<Integer> seen = new HashSet<>();
             for (ScriptMapData map : World.world.getMapsData()) {
@@ -103,6 +111,8 @@ public final class ButinTiers {
                 for (MobGroupDef group : map.getStaticGroups())
                     for (Pair<Integer, List<Integer>> mob : group.gradesForMobs) seen.add(mob.first);
             }
+            Butin.redress(seen);
+            if (!Modules.TIERS) return;
             Familles.Plan families = Familles.plan(mobs(seen), items(), droppers(), recipes());
             Map<Integer, List<Integer>> plan = families.lists();
             present = seen;
@@ -125,7 +135,8 @@ public final class ButinTiers {
     static List<Familles.Item> items() {
         Set<ObjectTemplate> all = new LinkedHashSet<>(Tiers.pool());
         for (Monster monster : World.world.getMonstres())
-            if (monster != null) own(monster, level(monster)).forEach(id -> all.add(World.world.getObjTemplate(id)));
+            if (monster != null) for (World.Drop drop : monster.getDrops()) if (drop.getAction() == -1 && Tiers.eligible(World.world.getObjTemplate(drop.getObjectId())))
+                all.add(World.world.getObjTemplate(drop.getObjectId()));
         Set<ObjectTemplate> pool = new HashSet<>(Tiers.pool());
         return all.stream().map(item -> new Familles.Item(item.getId(), item.getName(), item.getLevel(), item.getType(), Math.max(0, item.getPanoId()),
                 Encyclopedie.setName(item.getPanoId()), recipe(item.getId()), pool.contains(item))).toList();

@@ -1,11 +1,13 @@
 package org.starloco.locos.module;
 
+import org.starloco.locos.entity.monster.Monster;
 import org.starloco.locos.game.world.World;
 import org.starloco.locos.kernel.Config;
 import org.starloco.locos.kernel.Constant;
 import org.starloco.locos.object.ObjectTemplate;
 
-import java.util.Set;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Butin du module « drops » : table module_drops (migration SQL) a la place de la table drops, sans palier de
@@ -31,6 +33,60 @@ public final class Butin {
 
     public static void setLoaded(boolean value) {
         loaded = value;
+    }
+
+    /** Lignes de la table drops du serveur, « monstre-objet » : celles-la ne changent jamais de monstre. */
+    private static final Set<String> SERVER = ConcurrentHashMap.newKeySet();
+
+    public static void server(int monster, int object) {
+        SERVER.add(monster + "-" + object);
+    }
+
+    private static boolean movable(Monster monster, World.Drop drop) {
+        return drop.getAction() == -1 && drop.getCondition().isEmpty() && !SERVER.contains(monster.getId() + "-" + drop.getObjectId())
+                && Tiers.eligible(World.world.getObjTemplate(drop.getObjectId()));
+    }
+
+    /**
+     * Module « familles » : un equipement de module_drops lache par une famille etrangere passe, en memoire, aux monstres de la
+     * sienne, avec la meilleure ligne qu'il avait. Les archimonstres suivent leur monstre normal, avec leurs propres chances.
+     */
+    static void redress(Set<Integer> seen) {
+        if (!Modules.FAMILLES || !loaded) return;
+        Map<Integer, Set<Integer>> loot = new TreeMap<>(), server = new HashMap<>();
+        for (Monster monster : World.world.getMonstres()) if (monster != null && Archimonstres.normal(monster.getId()) == monster.getId())
+            for (World.Drop drop : monster.getDrops()) {
+                if (movable(monster, drop)) loot.computeIfAbsent(drop.getObjectId(), id -> new TreeSet<>()).add(monster.getId());
+                else if (drop.getAction() == -1) server.computeIfAbsent(monster.getId(), id -> new TreeSet<>()).add(drop.getObjectId());
+            }
+        List<Familles.Mob> mobs = ButinTiers.mobs(seen).stream().map(mob -> new Familles.Mob(mob.id(), mob.name(), mob.level(),
+                List.copyOf(server.getOrDefault(mob.id(), Set.of())), mob.present(), mob.boss())).toList();
+        List<Familles.Move> moves = Familles.moves(mobs, ButinTiers.items(), ButinTiers.droppers(), ButinTiers.recipes(), loot);
+        int removed = 0, added = 0;
+        for (Familles.Move move : moves) for (boolean archi : new boolean[]{false, true}) {
+            World.Drop best = null;
+            for (Monster monster : side(archi)) if (move.from().contains(Archimonstres.normal(monster.getId())))
+                for (World.Drop drop : List.copyOf(monster.getDrops())) if (drop.getObjectId() == move.item() && movable(monster, drop)) {
+                    if (best == null || rate(drop) > rate(best)) best = drop;
+                    monster.getDrops().remove(drop);
+                    removed++;
+                }
+            if (best != null) for (Monster monster : side(archi)) if (move.to().contains(Archimonstres.normal(monster.getId()))
+                    && monster.getDrops().stream().noneMatch(drop -> drop.getObjectId() == move.item())) {
+                monster.addDrop(best.same());
+                added++;
+            }
+        }
+        World.world.logger.info("Module familles : " + moves.size() + " equipements du butin normal rendus a leur famille (" + removed + " lignes retirees, " + added + " donnees).");
+    }
+
+    private static List<Monster> side(boolean archi) {
+        return World.world.getMonstres().stream().filter(monster -> monster != null && archi != (Archimonstres.normal(monster.getId()) == monster.getId())).toList();
+    }
+
+    private static double rate(World.Drop drop) {
+        World.Drop first = drop.copy(1);
+        return first == null ? 0 : first.getLocalPercent();
     }
 
     /** Prospection demandee pour un butin : aucune avec le module. */

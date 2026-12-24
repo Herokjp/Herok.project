@@ -24,6 +24,9 @@ public class DropData extends FunctionDAO<World.Drop> {
             World.world.getMonstres().forEach(monster -> monster.getDrops().clear());
             final boolean module = Modules.DROPS && hasModuleTable();
             Butin.setLoaded(module);
+            if (module) getData("SELECT monsterId, objectId FROM " + getTableName() + ";", result -> {
+                while (result.next()) Butin.server(result.getInt("monsterId"), result.getInt("objectId"));
+            });
             getData("SELECT * FROM " + (module ? "`" + Butin.TABLE + "`" : getTableName()) + ";", result -> {
                 while (result.next()) {
                     int monsterId = result.getInt("monsterId");
@@ -53,6 +56,7 @@ public class DropData extends FunctionDAO<World.Drop> {
                     }
                 }
             });
+            org.starloco.locos.module.ButinTiers.reload();
         } catch (SQLException e) {
             super.sendError(e);
         }

@@ -67,7 +67,7 @@ public final class FamillesSimu {
 
         try (PrintStream out = new PrintStream(Files.newOutputStream(Paths.get(args[1])), true, StandardCharsets.UTF_8)) {
             out.println("BUTIN D'EQUIPEMENT PAR FAMILLE. Le premier objet est la vedette (30 %). * = boss. Chiffre = niveau.\n"
-                    + "(o) butin d'origine, (r) recette, (n) nom, (p) panoplie, (z) meme region, (h) niveau seulement.");
+                    + "(o) butin normal de la famille, (r) recette, (n) nom, (p) panoplie, (z) meme region, (h) niveau seulement.");
             Map<String, List<Familles.Mob>> families = new TreeMap<>();
             here.forEach(mob -> families.computeIfAbsent(plan.families().getOrDefault(mob.id(), "Sans famille"), k -> new ArrayList<>()).add(mob));
             families.forEach((name, all) -> {

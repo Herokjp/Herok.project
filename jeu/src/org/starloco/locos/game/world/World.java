@@ -1750,6 +1750,11 @@ public class World implements Scripted<SWorld> {
             return drop;
         }
 
+        /** Meme objet, memes chances et memes seuils, pour un autre monstre. */
+        public Drop same() {
+            return new Drop(objectId, percents, ceil, action, level, condition);
+        }
+
         public int getObjectId() {
             return objectId;
         }
