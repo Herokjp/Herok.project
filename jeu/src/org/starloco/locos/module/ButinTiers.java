@@ -22,12 +22,18 @@ public final class ButinTiers {
     // ---------- Reglages ----------
     /** Part, en %, du premier objet de la liste (l'objet « vedette ») ; les autres se partagent le reste. */
     static final int STAR = 30;
+    /** Monstres d'entrainement : aucun butin, ni objets d'origine, ni equipement de Tier. 494 : Poutch Ingball. */
+    private static final Set<Integer> SANS_BUTIN = Set.of(494);
     /** Noms des monstres : le serveur ne les garde pas en memoire. Remplis par MonsterData. */
     private static final Map<Integer, String> NAMES = new HashMap<>();
     private static volatile Map<Integer, List<Integer>> lists = Map.of();
     private static volatile Set<Integer> present = Set.of();
 
     private ButinTiers() {
+    }
+
+    public static boolean sansButin(int monster) {
+        return SANS_BUTIN.contains(monster);
     }
 
     public static void name(int id, String name) {
@@ -42,6 +48,7 @@ public final class ButinTiers {
     public static Map<Integer, Double> shares(Monster monster, int level) {
         List<Integer> list = list(monster.getId());
         Map<Integer, Double> shares = new LinkedHashMap<>();
+        if (sansButin(monster.getId())) return shares;
         if (list.isEmpty()) {
             List<ObjectTemplate> near = Tiers.pool().stream().filter(item -> near(level, item.getLevel())).toList();
             near.forEach(item -> shares.put(item.getId(), 1.0 / near.size()));
@@ -111,6 +118,7 @@ public final class ButinTiers {
                 for (MobGroupDef group : map.getStaticGroups())
                     for (Pair<Integer, List<Integer>> mob : group.gradesForMobs) seen.add(mob.first);
             }
+            seen.removeAll(SANS_BUTIN);
             Butin.redress(seen);
             if (!Modules.TIERS) return;
             Familles.Plan families = Familles.plan(mobs(seen), items(), droppers(), recipes());
@@ -126,7 +134,7 @@ public final class ButinTiers {
     }
 
     static List<Familles.Mob> mobs(Set<Integer> seen) {
-        return World.world.getMonstres().stream().filter(monster -> monster != null && Archimonstres.normal(monster.getId()) == monster.getId())
+        return World.world.getMonstres().stream().filter(monster -> monster != null && !sansButin(monster.getId()) && Archimonstres.normal(monster.getId()) == monster.getId())
                 .map(monster -> new Familles.Mob(monster.getId(), nameOf(monster.getId()), level(monster), own(monster, level(monster)),
                         seen.contains(monster.getId()), monster.isBoss())).toList();
     }
@@ -175,6 +183,7 @@ public final class ButinTiers {
     }
 
     static ObjectTemplate pick(Monster monster, int level) {
+        if (sansButin(monster.getId())) return null;
         List<Integer> list = list(monster.getId());
         return list.isEmpty() ? Tiers.pick(level) : World.world.getObjTemplate(draw(list, ThreadLocalRandom.current().nextDouble()));
     }

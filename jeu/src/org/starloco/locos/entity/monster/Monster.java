@@ -190,6 +190,7 @@ public class Monster {
     }
 
     public void addDrop(Drop D) {
+        if (org.starloco.locos.module.ButinTiers.sansButin(this.id)) return;
         this.drops.add(D);
     }
 
