@@ -132,6 +132,7 @@ async function lireEtat() {
     if (manques < 6) setTimeout(actualiser, 1500);
   }
   montrerTaux();
+  montrerDonjons();
   montrerHeros();
   window.montrerMj?.(); // pnj.js
 }
@@ -404,6 +405,18 @@ $('f-taux').addEventListener('submit', async e => {
   const corps = {zaaps: $('s-zaaps').checked, garder: e.submitter?.value === 'oui'};
   for (const cle in TAUX) corps[cle] = Number($('s-' + cle).value);
   if (await surPerso('/api/taux', corps, e.submitter)) tauxTouches = false;
+});
+let donjonsTouches = false;
+$('f-donjons').addEventListener('input', () => { donjonsTouches = true; });
+function montrerDonjons() {
+  const d = etat.donjons;
+  if (!d || donjonsTouches) return;
+  $('s-donjons').checked = d.actif;
+  Object.assign($('s-donjons-salles'), {min: d.min, max: d.max, value: d.salles});
+}
+$('f-donjons').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (await surPerso('/api/donjons', {actif: $('s-donjons').checked, salles: Number($('s-donjons-salles').value)}, e.submitter)) donjonsTouches = false;
 });
 $('s-sauver').addEventListener('click', e => surPerso('/api/sauver', {}, e.currentTarget));
 

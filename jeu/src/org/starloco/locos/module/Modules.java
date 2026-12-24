@@ -11,7 +11,7 @@ public final class Modules {
     private static final String PREFIX = "system.server.game.module.";
 
     public static boolean ARCHIMONSTRES = true, DROPS = true, ETOILES = true, MAITRE = true,
-            FORGEMAGIE = true, TROUSSEAU = true, AUTOPILOTE = true, COFFRE = true, HEROS = true, XPPALIER = true, XPMETIERS = true, RECOLTE = true, PARCHEMINS = true, ZONEDEGATS = true, SORTSABRAK = true, ANIMATIONS = true, FMFENETRE = true, APPARAT = true, RACCOURCIS = true, CLASSEUR = true, TIERS = true, AURA = true, FAMILLES = true, AURA_TIER1 = false, PNJ = true;
+            FORGEMAGIE = true, TROUSSEAU = true, AUTOPILOTE = true, COFFRE = true, HEROS = true, XPPALIER = true, XPMETIERS = true, RECOLTE = true, PARCHEMINS = true, ZONEDEGATS = true, SORTSABRAK = true, ANIMATIONS = true, FMFENETRE = true, APPARAT = true, RACCOURCIS = true, CLASSEUR = true, TIERS = true, AURA = true, FAMILLES = true, AURA_TIER1 = false, PNJ = true, DONJONS = true;
 
     private Modules() {
     }
@@ -43,6 +43,13 @@ public final class Modules {
         AURA = active(properties, "aura");
         AURA_TIER1 = active(properties, "aura.tier1", false);
         Mj.load(properties);
+        int salles = Donjons.DEFAUT;
+        try {
+            salles = Integer.parseInt(properties.getProperty(PREFIX + "donjons.salles", "" + salles).trim());
+        } catch (NumberFormatException ignored) {
+            // valeur illisible : reglage par defaut
+        }
+        Donjons.regler(active(properties, "donjons"), salles);
         try {
             double chance = Double.parseDouble(properties.getProperty(PREFIX + "tiers.chance", "10").trim().replace(',', '.'));
             if (chance >= 0) Tiers.CHANCE = Math.min(100, chance);

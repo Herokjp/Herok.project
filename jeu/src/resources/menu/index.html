@@ -286,6 +286,14 @@
     <p id="s-etat" class="discret" role="status"></p>
   </form>
 
+  <h2>Donjons</h2>
+  <form id="f-donjons">
+    <label class="case"><input id="s-donjons" type="checkbox"> Donjons courts</label>
+    <label>Salles gardées, boss compris <input id="s-donjons-salles" type="number" required></label>
+    <p class="discret">On garde la première salle, des salles du milieu dont la plus forte, puis le boss. L'expérience et le butin des salles sautées sont perdus. Les labyrinthes et les donjons déjà courts ne changent pas.</p>
+    <div class="boutons"><button>Appliquer et enregistrer</button></div>
+  </form>
+
   <h2>Mode MJ et console du jeu</h2>
   <label class="case"><input id="n-mj-actif" type="checkbox"> <span id="n-mj-nom">Mode MJ</span></label>
   <p>Pas nécessaire pour ce menu : il sert à la console du jeu. Écris <b>/console</b> dans la discussion (ou Ctrl + ²), puis HELP pour voir les commandes.</p>

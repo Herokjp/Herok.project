@@ -1,0 +1,6 @@
+Essais des donjons courts (chemins de l'ancienne machine : /home/claude/dc pour les fichiers de travail, /home/claude/env-donjons pour le banc).
+1. liste.py puis salles.py <scripts> : passages et salles lus dans les scripts Lua (zips decompresses dans data/<nom>/), avec moteur.py, audit.py (python lupa).
+2. table.py : fabrique jeu/src/resources/module/donjons.txt (suites ecrites a la main ; force = experience, table monsters exportee dans monstres.tsv). A relire.
+3. DonjonsVerif (jeu/test) > plans.tsv, puis parcours.py <scripts> plans.tsv : chaque donjon, normal et de 2 a 10 salles. Doit finir par « 0 defauts ».
+4. perdus.py : monstres et objets qu'on ne trouve plus.
+5. Serveur lance (banc : un.sh <essai>) : tous.py <debut> <fin> (tous les donjons, combats finis par la console), bouf.py et portes.py <seul|heros> (vrais combats), divers.py, page.py (menu).

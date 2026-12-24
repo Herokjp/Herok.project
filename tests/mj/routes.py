@@ -7,7 +7,7 @@ lu=lambda f,n: set(re.findall(r'"(/api/[a-z-]+)"',re.search(r'Set<String> '+n+r'
 LECT=lu('MenuActions.java','READS')|lu('MenuPnj.java','READS'); ACTE=lu('MenuActions.java','ACTIONS')|lu('MenuPnj.java','ACTIONS'); JOUEUR=lu('MenuActions.java','JOUEUR')
 T1=dict(xp=10,drop=5,kamas=3,job=20,fm=2,honor=4,zaaps=True)
 B={'/api/objet':dict(id=2469,quantite=1),'/api/xp':dict(montant=10),'/api/niveau':dict(niveau=60),'/api/kamas':dict(montant=5),'/api/caracteristiques':dict(points=1),'/api/points-sorts':dict(points=1),
- '/api/vie':{},'/api/energie':{},'/api/sort':dict(id=370),'/api/sorts-max':{},'/api/metier':dict(id=2,niveau=5),'/api/metier-oublier':dict(id=2),'/api/zaaps':{},'/api/teleport':dict(carte=10120),'/api/taux':T1,'/api/sauver':{},
+ '/api/vie':{},'/api/energie':{},'/api/sort':dict(id=370),'/api/sorts-max':{},'/api/metier':dict(id=2,niveau=5),'/api/metier-oublier':dict(id=2),'/api/zaaps':{},'/api/teleport':dict(carte=10120),'/api/taux':T1,'/api/sauver':{},'/api/donjons':dict(actif=True,salles=4),
  '/api/mj':dict(actif=True),'/api/pnj-poser':dict(pnj=100),'/api/pnj-place':dict(pnj=100,geste='tourner'),'/api/pnj-vente':dict(pnj=100,geste='ajouter',objet=2469),'/api/pnj-dit':dict(pnj=100,texte='Salut',reponses=[],confirme=True),'/api/pnj-annuler':dict(tout=True,confirme=True),
  '/api/autopilote':dict(stop=True),'/api/heros-action':dict(action='passer',nom='Personne'),'/api/heros-creer':dict(nom='ab',classe=1,sexe=0,couleur1=-1,couleur2=-1,couleur3=-1),'/api/animations':dict(sorts=False,morts=False),
  '/api/forge-rune':dict(rune=1),'/api/apparat':{'case':'coiffe','source':1},'/api/apparat-retirer':{'case':'coiffe'},'/api/fusion':dict(modele=2469,tier=1)}
