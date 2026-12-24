@@ -12,6 +12,21 @@ EN JEU
   dommages, % dommages, soins, prospection, pièges, résistances fixes (arrondi au plus proche).
   Ne montent pas : PA, PM, PO, invocations, critiques, renvoi, % de résistance, malus, dégâts de l'arme.
 
+FENÊTRE DE FUSION (F9 ou bouton Marteau, onglet Fusion)
+- Le sac est rangé par objet et par tier. Sous chaque exemplaire : son jet, en % du meilleur jet possible (x5 : une pile de cinq).
+- Un clic sur un exemplaire le pose dans une des trois places et montre ses stats exactes, avec le jet possible entre parenthèses.
+  Un second clic l'enlève, la petite croix aussi. Dans une pile, chaque clic pose un exemplaire de plus. « Vider » enlève tout.
+- « Remplir » choisit tout seul : le meilleur exemplaire et les deux moins bons.
+- Dès qu'un objet est posé, le sac ne montre plus que ce même objet. Ce qui ne peut pas aller avec lui dit pourquoi : autre tier,
+  équipé, déjà Tier III, apparence ou objet vivant, objet sans tier. Un clic montre quand même ses stats.
+- Trois objets posés : « Après fusion » montre les futures stats, avec ce qu'on gagne en vert, la chance de réussite, le coût, et
+  ce qu'on garde ou perd en cas d'échec. « meilleur » : c'est lui qui monte, ou qui reste si ça rate.
+  Aucune fourchette : le hasard décide seulement si la fusion réussit, jamais des stats.
+- Le serveur calcule l'aperçu avec le code de la vraie fusion, sur une copie : regarder ne change rien.
+- Au clic sur « Fusionner », le serveur revérifie tout, décide et enregistre. L'animation (1,3 seconde) montre ensuite le résultat :
+  un clic la passe, fermer la fenêtre ne change rien. Elle est coupée si Windows demande moins d'animations.
+- Un objet vendu, jeté ou équipé entre-temps : refus, rien n'est perdu.
+
 COMMANDES
   .fusion              liste des fusions possibles
   .fusion 2            fusionne la ligne 2          .fusion coiffe du bouftou    par le nom
@@ -19,9 +34,11 @@ COMMANDES
   .butin bouftou       équipements que ce monstre peut lâcher
   .ou coiffe du bouftou    monstres qui lâchent cet objet
 
-FUSION : 3 exemplaires du même objet au même tier donnent 1 exemplaire du tier suivant, réussite 100 %.
+FUSION : 3 exemplaires du même objet au même tier donnent 1 exemplaire du tier suivant. Réussite : I vers II 100 %, II vers III 25 %.
+  Raté : le meilleur des trois est gardé tel quel, les deux autres et les kamas sont perdus.
   Coût : niveau x 10 kamas (I vers II), niveau x 50 (II vers III).
-  Le meilleur des trois sert de base et garde ses runes et exos ; les deux moins bons du sac sont consommés.
+  Le meilleur des trois sert de base et garde ses runes et exos ; les deux autres sont consommés.
+  Au choix dans la fenêtre. Avec .fusion ou « Remplir » : le meilleur du sac et les deux moins bons.
   Le bonus porte sur le jet naturel : un Tier III fait +30 %, pas +15 % puis +30 %.
   Refusé en combat, fenêtre ouverte, avec un objet équipé, ou deux fois en moins de 1,5 seconde (double clic).
 
@@ -35,8 +52,14 @@ RÉGLAGES (game.config.properties)
   Autres réglages en haut de module/Tiers.java et module/ButinTiers.java. Pour 5 tiers : MAX = 5. Ne pas le baisser ensuite.
 
 API DU MENU (mêmes protections que les autres routes)
-  GET  /api/fusions?perso=ID   {actif, necessaire, objets:[{modele, nom, type, niveau, tier, quantite, possible, cout, confirmation}]}
-  POST /api/fusion             {perso, modele, tier, confirmation}
+  Ouvertes aux comptes normaux, sur les objets du personnage seulement.
+  GET  /api/fusions?perso=ID   {actif, necessaire, objets:[{modele, nom, type, niveau, tier, chance, quantite, possible, cout, confirmation,
+                               auto:[trois numéros], exemplaires:[{id, quantite, jet, runes}]}], autres:[{... id, raison}]}
+  GET  /api/fusion-objet?perso=ID&id=N               stats d'un exemplaire
+  GET  /api/fusion-apercu?perso=ID&exemplaires=A,B,C  stats avant et après, chance, coût, confirmation, empeche ; ne change rien
+  POST /api/fusion             {perso, exemplaires:[A,B,C], confirmation} ; un numéro répété prend plusieurs exemplaires de la pile
+                               ou {perso, modele, tier, confirmation} : choix automatique
+                               réponse : {ok, message, reussi, objet}
        confirmation : vide d'habitude. Si la liste en donne une, demander l'accord du joueur puis la renvoyer telle quelle.
 
 FAMILLES (module/Familles.java, liste des familles dans src/resources/module/familles.txt)
@@ -57,7 +80,8 @@ LIMITES
 - Quelques familles n'ont presque pas d'objets à elles (crabes, flammèches, fantômes, gobelins, Nowel) : région ou niveau.
 - Exclus : panoplies de classe, armes éthérées, incarnations, objets avec objet vivant ou apparence, et objets sans stat qui monte (Gelano).
 - Des runes posées sans dépasser le maximum ni signature ne se reconnaissent pas : pas de confirmation dans ce cas.
-- Pas de fenêtre à trois cases en jeu : à faire par le menu, avec les routes ci-dessus.
+- Au Tier III, la ligne « TIER III ! » de la discussion et les rayons partent pendant l'animation, pas après.
+- Deux fusions du même objet au même tier : 1,5 seconde d'attente au moins (protection contre le double clic).
 - Revenir à un game.jar sans ce module fait perdre la mention du tier (les stats restent).
 - Le marqueur est l'effet 990 (texte libre). Les effets 1015 à 1020 d'Astral Retro n'existent pas dans le client 1.41.9.
 - sql/modules/01_module_drops.sql est conseillé (butin d'origine plus riche) mais pas obligatoire.

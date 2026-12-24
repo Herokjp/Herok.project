@@ -49,8 +49,7 @@ async function agir(chemin, corps, bouton) {
   if (bouton) bouton.disabled = true;
   try {
     const texte = (await appel(chemin, corps)).message;
-    // Une fusion ratee est acceptee par le serveur, mais s'affiche en rouge.
-    message(texte, chemin === '/api/fusion' && texte.startsWith('Fusion ratée'));
+    message(texte);
     // Dans la fenetre du jeu, laisser voir le coffre qui s'ouvre, le personnage qui part ou les cases de départ.
     if (corps.action === 'coffre' || corps.action === 'placer' || (chemin === '/api/autopilote' && texte.startsWith('Autopilote vers '))) fermerMenu();
     return true;
@@ -439,6 +438,7 @@ function montrerMenu(menu) {
 function habiller() {
   const menu = courant.dataset.menu;
   document.body.dataset.menu = menu;
+  document.body.dataset.onglet = courant.id;
   document.title = MENUS[menu];
   ecrire('titre', MENUS[menu]);
   for (const o of onglets) o.classList.toggle('ailleurs', o.dataset.menu !== menu);

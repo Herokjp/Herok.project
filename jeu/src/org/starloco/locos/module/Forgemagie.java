@@ -24,7 +24,7 @@ public final class Forgemagie {
     }
 
     /** Les dommages existent sous deux numeros (112 dans quelques modeles, 121 partout ailleurs). */
-    private static int norm(int effect) {
+    static int norm(int effect) {
         return effect == 112 ? Constant.STATS_ADD_DOMA : effect;
     }
 
@@ -62,7 +62,7 @@ public final class Forgemagie {
     }
 
     /** Maximums de l'objet, bonus de son tier compris (module Tiers). */
-    private static Map<Integer, Integer> nativeMax(GameObject object) {
+    static Map<Integer, Integer> nativeMax(GameObject object) {
         return Tiers.maximums(object, naturalMax(object));
     }
 
@@ -72,7 +72,7 @@ public final class Forgemagie {
         return result;
     }
 
-    private static Map<Integer, Integer> current(GameObject object) {
+    static Map<Integer, Integer> current(GameObject object) {
         Map<Integer, Integer> result = new HashMap<>();
         object.getStats().getEffects().forEach((effect, value) -> result.merge(norm(effect), value, Integer::sum));
         return result;

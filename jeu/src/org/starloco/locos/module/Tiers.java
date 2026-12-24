@@ -281,16 +281,21 @@ public final class Tiers {
     static final class Group {
         final ObjectTemplate template;
         final int tier, count;
-        final List<GameObject> chosen;
+        final List<GameObject> stacks, chosen;
 
+        /** Toutes les piles d'un meme objet au meme tier : le choix est automatique. */
         Group(List<GameObject> stacks) {
+            this(stacks, stacks.stream().mapToInt(GameObject::getQuantity).sum(), stacks.stream()
+                    .flatMap(stack -> Collections.nCopies(Math.min(NEEDED, stack.getQuantity()), stack).stream()).collect(Collectors.toList()));
+        }
+
+        private Group(List<GameObject> stacks, int count, List<GameObject> units) {
             template = stacks.get(0).getTemplate();
             tier = of(stacks.get(0));
-            count = stacks.stream().mapToInt(GameObject::getQuantity).sum();
-            List<GameObject> units = new ArrayList<>();
-            for (GameObject stack : stacks)
-                for (int i = Math.min(NEEDED, stack.getQuantity()); i > 0; i--) units.add(stack);
-            units.sort(Comparator.comparingDouble(Tiers::score).reversed());
+            this.count = count;
+            this.stacks = stacks;
+            // A egalite, le plus ancien exemplaire : l'apercu et la fusion prennent toujours le meme.
+            units.sort(Comparator.comparingDouble(Tiers::score).reversed().thenComparing(GameObject::getGuid));
             chosen = units.size() < NEEDED ? List.of()
                     : List.of(units.get(0), units.get(units.size() - 2), units.get(units.size() - 1));
         }
@@ -309,32 +314,72 @@ public final class Tiers {
                     : chosen.stream().map(object -> String.valueOf(object.getGuid())).collect(Collectors.joining("-"));
         }
 
+        /** Ce que donne une fusion reussie. Rien n'est enregistre : c'est une copie du meilleur des trois. */
+        GameObject raised() {
+            GameObject result = chosen.get(0).getClone(1, false);
+            mark(result, tier + 1);
+            return result;
+        }
+
         String label() {
             return template.getName() + " (" + NAMES.get(tier) + ")";
         }
     }
 
-    /** Pile du sac qui peut servir : libre, sans apparence ni objet vivant attache. */
-    private static boolean usable(GameObject object) {
-        if (object == null || object.getQuantity() <= 0 || object.getPosition() != Constant.ITEM_POS_NO_EQUIPED
-                || object.getTxtStat().containsKey(Constant.STATS_OWNER_1) || object.isMimibiote()) return false;
-        for (int living = 970; living <= 974; living++)
-            if (object.getStats().getEffects().containsKey(living)) return false;
-        return eligible(object.getTemplate());
+    /** Pourquoi cet objet ne peut pas etre fusionne, ou null. */
+    static String unfit(GameObject object) {
+        if (!eligible(object.getTemplate())) return "Cet objet n'a pas de Tier : il ne se fusionne pas.";
+        if (of(object) >= MAX) return "Il est déjà " + NAMES.get(MAX) + ", le maximum.";
+        if (object.getPosition() != Constant.ITEM_POS_NO_EQUIPED) return "Il est équipé : enlève-le d'abord.";
+        if (object.getTxtStat().containsKey(Constant.STATS_OWNER_1)) return "Il est lié à un personnage.";
+        boolean living = object.isMimibiote();
+        for (int effect = 970; effect <= 974; effect++) living |= object.getStats().getEffects().containsKey(effect);
+        return living ? "Il porte une apparence ou un objet vivant : retire-le d'abord." : null;
     }
 
-    private static List<Group> groups(Player player) {
+    static boolean equipment(ObjectTemplate template) {
+        return template != null && TYPES.contains(template.getType());
+    }
+
+    /** Choix refuse ; le message est pour le joueur. */
+    static final class Refus extends Exception {
+        Refus(String message) {
+            super(message, null, false, false);
+        }
+    }
+
+    /** Les trois exemplaires designes par le joueur (deux fois le meme numero : deux exemplaires de la pile). Appele avec le verrou du sac. */
+    static Group chosen(Player player, List<Integer> guids) throws Refus {
+        if (guids.size() != NEEDED) throw new Refus("Il faut choisir " + NEEDED + " objets.");
+        Map<Integer, Integer> wanted = new HashMap<>();
+        List<GameObject> units = new ArrayList<>();
+        for (int guid : guids) {
+            GameObject object = player.getItems().get(guid);
+            if (object == null || object.getQuantity() < wanted.merge(guid, 1, Integer::sum))
+                throw new Refus("Un des objets choisis n'est plus dans ton sac. Rien n'a été fusionné.");
+            String unfit = unfit(object);
+            if (unfit != null) throw new Refus(object.getTemplate().getName() + ". " + unfit);
+            units.add(object);
+        }
+        GameObject first = units.get(0);
+        for (GameObject object : units)
+            if (object.getTemplate().getId() != first.getTemplate().getId() || of(object) != of(first))
+                throw new Refus("Il faut trois fois le même objet, au même Tier.");
+        return new Group(units, NEEDED, new ArrayList<>(units));
+    }
+
+    static List<Group> groups(Player player) {
         Map<String, List<GameObject>> stacks = new HashMap<>();
         synchronized (player.getItems()) {
             for (GameObject object : player.getItems().values())
-                if (usable(object) && of(object) < MAX)
+                if (object != null && object.getQuantity() > 0 && unfit(object) == null)
                     stacks.computeIfAbsent(object.getTemplate().getId() + "-" + of(object), key -> new ArrayList<>()).add(object);
             return stacks.values().stream().map(Group::new).sorted(Comparator.comparingInt((Group group) -> group.tier).reversed()
                     .thenComparing(group -> -group.template.getLevel()).thenComparing(group -> group.template.getId())).collect(Collectors.toList());
         }
     }
 
-    private static double score(GameObject object) {
+    static double score(GameObject object) {
         double score = 0;
         for (Map.Entry<Integer, Integer> stat : object.getStats().getEffects().entrySet())
             score += Forgemagie.unitWeight(stat.getKey()) * stat.getValue();
@@ -342,7 +387,7 @@ public final class Tiers {
     }
 
     /** Runes, exo, potion ou signature de forgemagie : perdues si l'exemplaire n'est pas la base. */
-    private static boolean modified(GameObject object) {
+    static boolean modified(GameObject object) {
         if (object.getPuit() > 0 || object.getTxtStat().containsKey(Constant.STATS_CHANGE_BY)) return true;
         Map<Integer, Integer> max = maximums(object, Forgemagie.naturalMax(object));
         for (Map.Entry<Integer, Integer> stat : object.getStats().getEffects().entrySet())
@@ -352,7 +397,7 @@ public final class Tiers {
         return !damage.isEmpty();
     }
 
-    private static String refusal(Player player) {
+    static String refusal(Player player) {
         if (!Modules.TIERS) return "La fusion est désactivée.";
         if (player.getFight() != null) return "Impossible de fusionner en combat.";
         if (player.isGhost() || player.isDead() != 0) return "Impossible de fusionner maintenant.";
@@ -361,10 +406,18 @@ public final class Tiers {
     }
 
     static final class Answer {
-        final boolean done;
+        final boolean done, success;
         final String text, confirmation;
+        /** L'objet obtenu, ou null si rien n'a ete fait. */
+        final GameObject result;
 
         Answer(boolean done, String text, String confirmation) {
+            this(done, false, text, confirmation, null);
+        }
+
+        Answer(boolean done, boolean success, String text, String confirmation, GameObject result) {
+            this.success = success;
+            this.result = result;
             this.done = done;
             this.text = text;
             this.confirmation = confirmation;
@@ -385,25 +438,39 @@ public final class Tiers {
         }
     }
 
+    interface Choice {
+        Group get() throws Refus;
+    }
+
+    /** Fusion au choix automatique : le meilleur exemplaire et les deux moins bons du sac. */
+    static Answer fuse(Player player, int template, int tier, String confirmation) {
+        return fuse(player, () -> groups(player).stream().filter(g -> g.template.getId() == template && g.tier == tier && g.ready()).findFirst()
+                .orElseThrow(() -> new Refus("Il faut " + NEEDED + " exemplaires du même objet au même tier dans ton sac. Les objets équipés ne comptent pas.")), confirmation);
+    }
+
     /**
      * Fusionne trois exemplaires. « confirmation » doit reprendre celle annoncee pour ces trois exemplaires precis s'ils
      * portent des runes. Tout est enregistre dans une seule transaction, memes verrous et meme ordre que le concasseur.
      */
-    static Answer fuse(Player player, int template, int tier, String confirmation) {
+    static Answer fuse(Player player, Choice choice, String confirmation) {
         String refusal = refusal(player);
         if (refusal != null) return refuse(refusal);
-        String key = template + "-" + tier;
         PlayerData playerData = DatabaseManager.get(PlayerData.class);
         ObjectData objectData = DatabaseManager.get(ObjectData.class);
         ObjectData.CrusherBatch batch;
         Group group;
         GameObject result;
         boolean success;
+        int tier;
         synchronized (player.getItems()) {
+            try {
+                group = choice.get();
+            } catch (Refus e) {
+                return refuse(e.getMessage());
+            }
+            tier = group.tier;
+            String key = group.template.getId() + "-" + tier;
             if (doubled(player, key, false)) return refuse("Cette fusion vient d'être faite. Recommence dans un instant pour en faire une autre.");
-            group = groups(player).stream().filter(g -> g.template.getId() == template && g.tier == tier).findFirst().orElse(null);
-            if (group == null || !group.ready())
-                return refuse("Il faut " + NEEDED + " exemplaires du même objet au même tier dans ton sac. Les objets équipés ne comptent pas.");
             if (player.getKamas() < group.cost())
                 return refuse("Il faut " + group.cost() + " kamas pour fusionner " + group.label() + ".");
             String wanted = group.confirmation();
@@ -412,9 +479,8 @@ public final class Tiers {
                         + "Ceux du meilleur exemplaire (" + (modified(group.chosen.get(0)) ? "il en a" : "il n'en a pas")
                         + ") sont gardés, ceux des deux autres sont perdus. Pour continuer, écris : .fusion oui", wanted);
 
-            result = group.chosen.get(0).getClone(1, false);
             success = ThreadLocalRandom.current().nextInt(100) < SUCCESS[tier];
-            if (success) mark(result, tier + 1);
+            result = success ? group.raised() : group.chosen.get(0).getClone(1, false);
             Map<GameObject, Integer> used = new LinkedHashMap<>();
             for (GameObject object : group.chosen) used.merge(object, 1, Integer::sum);
             List<ObjectData.CrusherDebit> debits = new ArrayList<>();
@@ -438,11 +504,11 @@ public final class Tiers {
         SocketManager.GAME_SEND_OAKO_PACKET(player, result);
         SocketManager.GAME_SEND_Ow_PACKET(player);
         SocketManager.GAME_SEND_STATS_PACKET(player);
-        if (!success) return new Answer(true, "<b>Fusion ratée</b> : ton meilleur " + group.label() + " est gardé, les deux autres sont perdus. Coût : "
-                + group.cost() + " kamas.", "");
+        if (!success) return new Answer(true, false, "<b>Fusion ratée</b> : ton meilleur " + group.label() + " est gardé, les deux autres sont perdus. Coût : "
+                + group.cost() + " kamas.", "", result);
         if (tier + 1 >= Aura.SURPRISE) announce(player, tier + 1, player.getName() + " a fusionné « " + group.template.getName() + " », +" + (PERCENT[tier + 1] - 100) + " % de stats.");
-        return new Answer(true, "<b>Fusion réussie</b> : " + group.template.getName() + " est maintenant " + NAMES.get(tier + 1)
-                + " (+" + (PERCENT[tier + 1] - 100) + " % de stats). Coût : " + group.cost() + " kamas.", "");
+        return new Answer(true, true, "<b>Fusion réussie</b> : " + group.template.getName() + " est maintenant " + NAMES.get(tier + 1)
+                + " (+" + (PERCENT[tier + 1] - 100) + " % de stats). Coût : " + group.cost() + " kamas.", "", result);
     }
 
     // ---------- Commande .fusion ----------
@@ -523,22 +589,7 @@ public final class Tiers {
         return text.toString();
     }
 
-    // ---------- Menu ----------
-
-    public static Map<String, Object> menu(Player player) {
-        List<Object> lines = new ArrayList<>();
-        if (Modules.TIERS && player != null)
-            for (Group group : groups(player))
-                lines.add(Map.of("modele", group.template.getId(), "chance", SUCCESS[group.tier], "nom", group.template.getName(), "type", group.template.getType(),
-                        "niveau", group.template.getLevel(), "tier", group.tier, "quantite", group.count, "possible", group.ready(),
-                        "cout", group.cost(), "confirmation", group.confirmation()));
-        return Map.of("actif", Modules.TIERS, "necessaire", NEEDED, "objets", lines);
-    }
-
-    /** {refus, reponse} : l'un des deux est null. */
-    public static String[] menuFusion(Player player, int template, int tier, String confirmation) {
-        Answer answer = fuse(player, template, tier, confirmation);
-        String text = answer.text.replaceAll("<[^>]+>", "").replace(" Pour continuer, écris : .fusion oui", "");
-        return answer.done ? new String[]{null, text} : new String[]{text, null};
+    static int chanceOf(int tier) {
+        return SUCCESS[tier];
     }
 }

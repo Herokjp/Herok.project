@@ -1,0 +1,99 @@
+/* Onglet Fusion : trois places autour du resultat, la fiche a cote, le sac dessous. Le sac seul defile. */
+[data-onglet=t-fusion] main { overflow: hidden; }
+#p-fusion { display: flex; flex-direction: column; height: 100%; }
+#u-zone { flex: none; padding: 7px; border-radius: 8px; background: var(--marron); color: #fff; }
+.u-haut { display: flex; gap: 8px; height: 148px; }
+#u-cercle { position: relative; flex: none; width: 138px; }
+#u-cercle svg { position: absolute; width: 100%; height: 100%; }
+#u-cercle svg path { fill: none; stroke: #8b8066; stroke-width: 2; stroke-dasharray: 3 3; }
+#u-cercle .pret { stroke: var(--orange); stroke-dasharray: none; }
+.u-place { position: absolute; width: 40px; }
+#u-c1 { left: 49px; top: 0; }
+#u-c2 { left: 2px; top: 94px; }
+#u-c3 { left: 96px; top: 94px; }
+.u-place .u-case { display: block; width: 40px; height: 40px; min-height: 0; padding: 0; border: 1px solid #a29b7d; border-radius: 5px; box-shadow: none; background: #beb998; overflow: hidden; }
+.u-place .u-vide { border: 1px dashed #b4ac8d; background: #625b4d; }
+.u-place .vu { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange); }
+.u-place small { display: block; margin-top: 1px; font-size: 9px; line-height: 11px; text-align: center; white-space: nowrap; color: #d5cfaa; }
+#u-c1 small { position: absolute; left: 45px; top: 14px; }
+.u-place .garde { color: #fff; font-weight: bold; }
+.u-croix { position: absolute; z-index: 1; right: -6px; top: -4px; width: 14px; height: 14px; min-height: 0; padding: 0; border-radius: 50%; font-size: 9px; line-height: 10px; box-shadow: none; }
+#u-c1 .u-croix { top: 0; right: auto; left: -8px; }
+#u-centre { position: absolute; left: 42px; top: 43px; width: 54px; height: 50px; min-height: 0; padding: 0; border: 2px solid #8b8066; border-radius: 8px; box-shadow: none; background: #625b4d; color: #b4ac8d; font-size: 20px; }
+#u-centre.pret { border-color: var(--orange); }
+#u-centre:disabled { filter: none; }
+#u-centre .vignette { width: 100%; height: 100%; border: 0; border-radius: 6px; }
+#u-centre .futur img, #u-centre .futur .icone { opacity: .5; }
+.u-case .vignette, .u-ex .vignette { width: 100%; height: 100%; border: 0; }
+#u-centre .u-neuf { position: absolute; left: 0; top: 0; margin: 0; }
+/* Tier : un degrade dans la case, rien sur l'image */
+#p-fusion .teinte-2 { background: linear-gradient(#c9cdb4, #6fa3d8); }
+#p-fusion .teinte-3 { background: linear-gradient(#e2d6a0, #e0a52c); }
+#p-fusion .teinte-4 { background: linear-gradient(#cfc4b8, #a07ac8); }
+#p-fusion .teinte-5 { background: linear-gradient(#d8c0a0, #cf6a5c); }
+.u-teintee .vignette { background: none; }
+.nom-2 { color: #1a5296; }
+.nom-3 { color: #7a4a00; }
+.nom-4 { color: #61209c; }
+.nom-5 { color: #94190f; }
+#u-zone .nom-2 { color: #8cc6ff; }
+#u-zone .nom-3 { color: #ffcb45; }
+#u-zone .nom-4 { color: #d5a6ff; }
+#u-zone .nom-5 { color: #ff9a8c; }
+
+.u-cote { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.u-vues { display: flex; flex: none; }
+.u-vues button { flex: 1; min-height: 17px; padding: 0 2px 1px; border-radius: 0 9px 9px 0; white-space: nowrap; }
+.u-vues button:first-child { flex: 0 1 48px; border-right: 0; border-radius: 9px 0 0 9px; }
+.u-vues [aria-pressed=false] { background: #93866c; box-shadow: inset 0 2px 0 -1px #c9bf9d; }
+#u-fiche { flex: 1; min-height: 0; margin-top: 4px; overflow-y: auto; font-size: 9px; line-height: 12px; }
+#u-fiche::-webkit-scrollbar { width: 7px; }
+#u-fiche::-webkit-scrollbar-button:single-button { display: none; }
+#u-fiche p { margin: 0 0 2px; }
+#u-fiche strong { display: block; font-size: 10px; line-height: 13px; }
+#u-fiche .fait { color: #a5e27a; font-weight: bold; }
+#u-fiche .rate { color: #ffb08a; font-weight: bold; }
+#u-fiche .faible { color: #d5cfaa; }
+#u-fiche table { width: 100%; border-collapse: collapse; }
+#u-fiche td { padding: 0 0 0 4px; text-align: right; white-space: nowrap; vertical-align: top; }
+#u-fiche td:first-child { padding: 0; text-align: left; white-space: normal; }
+#u-fiche .plus { color: #a5e27a; font-weight: bold; }
+#u-fiche .dessus td { color: #ffb08a; }
+#u-pied { margin-top: 5px; }
+#u-chance { min-height: 13px; margin: 0; }
+.u-bas { display: flex; align-items: center; gap: 5px; margin-top: 4px; }
+#u-cout { flex: 1; }
+#u-cout.trop { color: #ffb08a; }
+#u-fusionner { min-width: 92px; min-height: 20px; }
+#u-accord { margin-top: 5px; padding: 4px 6px 5px; border-radius: 5px; background: var(--clair); color: var(--marron); }
+#u-accord p { margin: 0 0 4px; }
+
+#u-sac { flex: 1; min-height: 0; margin: 5px -6px -6px 0; padding-bottom: 6px; overflow-y: scroll; }
+.u-groupe { margin-bottom: 4px; padding: 2px 4px 3px; background: var(--l1); }
+.u-groupe header { display: flex; align-items: center; gap: 5px; min-height: 18px; margin: 0; padding: 0; border-radius: 0; background: none; color: inherit; }
+.u-groupe header div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.u-groupe header small { font-size: 9px; }
+.u-groupe header button { min-height: 16px; padding: 0 7px 1px; }
+.u-exs { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+.u-ex { width: 43px; min-height: 0; padding: 0; border: 1px solid transparent; border-radius: 5px; box-shadow: none; background: none; color: var(--marron); font-size: 9px; font-weight: normal; line-height: 12px; white-space: nowrap; }
+.u-ex:hover, .u-ex:active { background: var(--survol); box-shadow: none; }
+.u-ex > span:first-child { display: block; height: 34px; border-radius: 4px 4px 0 0; overflow: hidden; background-color: #beb998; }
+.u-ex.runes small { color: #a33600; font-weight: bold; }
+.u-ex small { font-size: 9px; }
+.u-ex.pose { border-color: var(--bord); background: var(--orange); color: #fff; font-weight: bold; }
+.u-ex.pose small { color: #fff; }
+.u-ex:focus-visible { outline: 2px solid var(--orange); outline-offset: -1px; }
+.u-non { opacity: .62; }
+#u-sac details { background: var(--l1); }
+#u-sac .liste { margin: 0; }
+#u-sac .liste li { cursor: pointer; }
+#u-sac > p { margin: 6px 4px; }
+
+/* Animation de la fusion */
+.u-eclat { position: absolute; left: 14px; top: 13px; width: 110px; height: 110px; border-radius: 50%; pointer-events: none; opacity: 0; background: radial-gradient(#fff 10%, #6fb8ff 35%, transparent 68%); }
+.u-etincelle { position: absolute; left: 67px; top: 66px; width: 4px; height: 4px; border-radius: 50%; pointer-events: none; opacity: 0; background: #a8d6ff; }
+.u-or .u-eclat { background: radial-gradient(#fff 10%, #ffc52e 38%, transparent 70%); }
+.u-or .u-etincelle { background: #ffd968; }
+.u-gris .u-eclat { background: radial-gradient(#b4ac8d, transparent 62%); }
+.u-anime { cursor: pointer; }
+.u-anime button { pointer-events: none; }

@@ -29,6 +29,7 @@ import org.starloco.locos.kernel.Main;
 import org.starloco.locos.module.Autopilote;
 import org.starloco.locos.module.Apparat;
 import org.starloco.locos.module.FenetreForge;
+import org.starloco.locos.module.FenetreFusion;
 import org.starloco.locos.module.Modules;
 import org.starloco.locos.object.GameObject;
 import org.starloco.locos.object.ObjectTemplate;
@@ -53,13 +54,13 @@ import java.util.function.Supplier;
  * qu'un paquet envoye par ce personnage.
  */
 final class MenuActions {
-    static final Set<String> READS = avec(MenuPnj.READS, MenuObjets.READS, "/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros", "/api/heros-nom", "/api/forge", "/api/apparats", "/api/fusions", "/api/encyclo", "/api/encyclo-taux", "/api/encyclo-objet", "/api/encyclo-monstre");
+    static final Set<String> READS = avec(MenuPnj.READS, MenuObjets.READS, "/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros", "/api/heros-nom", "/api/forge", "/api/apparats", "/api/fusions", "/api/fusion-objet", "/api/fusion-apercu", "/api/encyclo", "/api/encyclo-taux", "/api/encyclo-objet", "/api/encyclo-monstre");
     static final Set<String> ACTIONS = avec(MenuPnj.ACTIONS, MenuObjets.ACTIONS, "/api/objet", "/api/xp", "/api/niveau", "/api/kamas", "/api/caracteristiques",
             "/api/points-sorts", "/api/vie", "/api/energie", "/api/sort", "/api/sorts-max", "/api/metier", "/api/metier-oublier",
             "/api/zaaps", "/api/teleport", "/api/taux", "/api/donjons", "/api/dutyfree", "/api/sauver", "/api/autopilote", "/api/heros-action", "/api/heros-creer", "/api/animations", "/api/forge-rune", "/api/apparat", "/api/apparat-retirer", "/api/fusion");
 
     /** Ce qu'un joueur normal peut faire. Toute autre route, nouvelle ou oubliee ici, est reservee aux comptes MJ. */
-    static final Set<String> JOUEUR = Set.of("/api/catalogue", "/api/etat", "/api/heros", "/api/heros-nom", "/api/forge", "/api/apparats", "/api/fusions",
+    static final Set<String> JOUEUR = Set.of("/api/catalogue", "/api/etat", "/api/heros", "/api/heros-nom", "/api/forge", "/api/apparats", "/api/fusions", "/api/fusion-objet", "/api/fusion-apercu",
             "/api/encyclo", "/api/encyclo-taux", "/api/encyclo-objet", "/api/encyclo-monstre",
             "/api/autopilote", "/api/heros-action", "/api/heros-creer", "/api/animations", "/api/forge-rune", "/api/apparat", "/api/apparat-retirer", "/api/fusion");
 
@@ -126,11 +127,36 @@ final class MenuActions {
             case "/api/encyclo-monstre":
                 return Encyclopedie.get().monstre(queryInt(query, "id", 0, 1, Integer.MAX_VALUE), chooser(query));
             case "/api/fusions":
-                return org.starloco.locos.module.Tiers.menu(connected().stream()
+                return FenetreFusion.menu(connected().stream()
                         .filter(player -> player.getId() == queryInt(query, "perso", 0, 0, Integer.MAX_VALUE)).findFirst().orElse(null));
+            case "/api/fusion-objet": {
+                int guid = queryInt(query, "id", 0, 1, Integer.MAX_VALUE);
+                return locked(queryInt(query, "perso", 0, 1, Integer.MAX_VALUE), player -> accepted(FenetreFusion.objet(player, guid)));
+            }
+            case "/api/fusion-apercu": {
+                List<Integer> guids = guids(query.getOrDefault("exemplaires", "").split(",", 10));
+                return locked(queryInt(query, "perso", 0, 1, Integer.MAX_VALUE), player -> accepted(FenetreFusion.apercu(player, guids)));
+            }
             default:
                 throw new MenuException(404, "Action inconnue.");
         }
+    }
+
+    /** Une reponse de FenetreFusion qui ne porte que « refus » est un refus explique au joueur. */
+    private static Map<String, Object> accepted(Map<String, Object> answer) {
+        if (answer.containsKey("refus")) throw new MenuException(String.valueOf(answer.get("refus")));
+        return answer;
+    }
+
+    /** Trois numeros d'exemplaires. */
+    private static List<Integer> guids(String[] values) {
+        List<Integer> guids = new ArrayList<>();
+        for (String value : values) {
+            if (!value.matches("[1-9][0-9]{0,9}") || Long.parseLong(value) > Integer.MAX_VALUE) throw new MenuException(400, "Demande illisible.");
+            guids.add(Integer.valueOf(value));
+        }
+        if (guids.size() != 3) throw new MenuException(400, "Il faut choisir trois objets.");
+        return guids;
     }
 
     /** Meme generateur que le bouton du client. */
@@ -274,7 +300,8 @@ final class MenuActions {
 
     // region Actions
 
-    String act(String path, JsonNode body) {
+    /** Un message pour le joueur, ou une reponse complete (Map avec « ok » et « message »). */
+    Object act(String path, JsonNode body) {
         if (!JOUEUR.contains(path)) exigerMj(find(body));
         if (MenuPnj.ACTIONS.contains(path))
             return withPlayer(find(body), player -> MenuPnj.act(path, body, player), MenuPnj.libre(path));
@@ -426,13 +453,26 @@ final class MenuActions {
                 return with(body, player -> Apparat.retirer(player, slot));
             }
             case "/api/fusion": {
-                int template = number(body, "modele", 1, Integer.MAX_VALUE, "L'objet"), tier = number(body, "tier", 1, 5, "Le tier");
                 String confirmation = body.path("confirmation").asText();
-                return with(body, player -> {
-                    String[] answer = org.starloco.locos.module.Tiers.menuFusion(player, template, tier, confirmation);
-                    if (answer[0] != null) throw new MenuException(answer[0]);
-                    return answer[1];
-                });
+                Map<String, Object> answer = new LinkedHashMap<>();
+                if (body.has("exemplaires")) {
+                    if (!body.get("exemplaires").isArray() || body.get("exemplaires").size() != 3) throw new MenuException(400, "Il faut choisir trois objets.");
+                    String[] values = new String[3];
+                    for (int i = 0; i < 3; i++) values[i] = body.get("exemplaires").get(i).isIntegralNumber() ? body.get("exemplaires").get(i).asText() : "";
+                    List<Integer> guids = guids(values);
+                    with(body, player -> {
+                        answer.putAll(accepted(FenetreFusion.fusionner(player, guids, confirmation)));
+                        return "";
+                    });
+                } else {
+                    int template = number(body, "modele", 1, Integer.MAX_VALUE, "L'objet"), tier = number(body, "tier", 1, 5, "Le tier");
+                    with(body, player -> {
+                        answer.putAll(accepted(FenetreFusion.fusionner(player, template, tier, confirmation)));
+                        return "";
+                    });
+                }
+                answer.put("ok", true);
+                return answer;
             }
             default:
                 throw new MenuException(404, "Action inconnue.");

@@ -19,6 +19,7 @@ Le joueur est seul, sur son PC Windows, en local. Il parle français, n'est pas 
 
 - `module/Modules.java` : une clé `system.server.game.module.<nom>` par module, actif par défaut. Coupé, le jeu doit être comme avant.
 - `module/Tiers.java`, `ButinTiers.java` : Tier I à V. Butin : II 5 %, III 0,05 %. Fusion de 3 identiques : I→II 100 %, II→III 25 % (`SUCCESS`), un échec garde le meilleur. Réglage voulu par le joueur : II rare, III vraiment très rare.
+- `module/FenetreFusion.java` + `resources/menu/fusion.js` et `fusion.css` : onglet Fusion (trois exemplaires au choix, aperçu calculé par `Tiers`, animation). Essais : `tests/fusion/lance.sh`.
 - `module/Familles.java` + `resources/module/familles.txt` : quel équipement tombe sur quelle famille de monstres (voir `docs/tiers.txt`).
 - `module/Aura.java` et `scripts/aura` : dans le vrai client, case en dégradé (II bleu, III or ; I sans marque) et nom coloré avec le chiffre sur la fiche. Petit SWF à nous, ajouté dans `clips/extra`. Le joueur ne veut ni cadre, ni lueur, ni chiffre sur l'image.
 - `module/Heros.java` : plusieurs personnages derrière une seule fenêtre.

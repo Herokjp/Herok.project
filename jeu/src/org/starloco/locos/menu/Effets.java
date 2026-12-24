@@ -9,7 +9,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /** Effets et conditions d'un modele d'objet, en francais. Ce qui n'est pas connu ici n'est pas affiche, sauf une mention. */
-final class Effets {
+public final class Effets {
     private static final Map<Integer, String> STATS = new HashMap<>(), DEGATS = new HashMap<>(), TEXTES = new HashMap<>(), SORTS = new HashMap<>();
 
     static {
@@ -80,11 +80,11 @@ final class Effets {
     }
 
     /** Texte d'un effet du module Objets, « # » a la place de la valeur. */
-    static String gabarit(int effet) {
+    public static String gabarit(int effet) {
         return STATS.getOrDefault(effet, DEGATS.get(effet));
     }
 
-    static List<List<String>> lire(String stats) {
+    public static List<List<String>> lire(String stats) {
         List<List<String>> lignes = new ArrayList<>();
         boolean autre = false;
         for (String brut : stats.split(",")) {
