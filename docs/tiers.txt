@@ -6,7 +6,7 @@ EN JEU
 - Chaque monstre a une liste fixe d'équipements, ceux de sa famille (bouftous, tofus, kwaks...) : 6 à 8 d'habitude, moins quand
   rien d'autre ne va avec lui, jusqu'à 12 pour un boss, qui a toute une panoplie de sa famille quand elle existe.
   Les petites pièces sont sur les petits monstres, les meilleures sur les gros. Le premier objet de la liste sort 3 fois sur 10.
-- Tier I : 80 %. Tier II : 17 %, +15 % de stats. Tier III : 3 %, +30 %. Les équipements du butin normal reçoivent aussi un tier.
+- Tier I : 94,95 %. Tier II : 5 %, +15 % de stats. Tier III : 0,05 %, +30 %. Les équipements du butin normal reçoivent aussi un tier.
 - « Tier II » ou « Tier III » est écrit dans l'infobulle de l'objet. Un objet sans mention est Tier I (fabriqué, acheté, déjà possédé).
 - Montent : vitalité, force, intelligence, chance, agilité, sagesse, initiative, pods (arrondi au-dessus, au moins +1 par tier) ;
   dommages, % dommages, soins, prospection, pièges, résistances fixes (arrondi au plus proche).
