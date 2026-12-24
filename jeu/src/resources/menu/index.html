@@ -337,6 +337,11 @@
       <button type="button" data-geste="ici">Mettre sur ma case</button><button type="button" data-geste="tourner">Tourner</button>
       <button type="button" data-geste="remettre" class="second">Place d'origine</button><button type="button" data-geste="retirer" class="second">Retirer</button>
     </div>
+    <form id="n-renommer" class="ligne" autocomplete="off">
+      <label class="grand">Son nom, partout où il est <input id="n-nouveau" maxlength="40" required></label>
+      <button>Renommer</button><button type="button" id="n-nom-origine" class="second">Nom d'origine</button>
+    </form>
+    <p id="n-nom-info" class="discret"></p>
     <div id="n-portee" class="c-choix" role="radiogroup" aria-label="Où changer la boutique et le dialogue">
       <label><input type="radio" name="n-portee" value="ici" checked><span>Changer seulement ici</span></label><label><input type="radio" name="n-portee" value="partout"><span>Changer partout</span></label>
     </div>

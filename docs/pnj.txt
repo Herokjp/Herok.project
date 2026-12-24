@@ -18,12 +18,22 @@ ONGLET PNJ (tout compte MJ)
 - PNJ de la carte ou l'on est, avec image. « Modifier » ouvre sa fiche.
 - Ajouter un PNJ sur ma case : recherche par nom ou numero. Il regarde du meme cote que le personnage.
 - Fiche : mettre sur ma case, tourner, place d'origine, retirer. Un PNJ d'origine retire se remet depuis la meme page.
+- Nom : « Renommer » dans la fiche, « Nom d'origine » pour revenir. Voir NOM plus bas.
 - Boutique : prix (Entree pour valider), retirer, ajouter un objet, boutique d'origine.
 - Dialogue : sa phrase ([nom] = nom du joueur) et jusqu'a 6 reponses. Une reponse peut fermer, faire dire autre chose, teleporter,
   soigner, ouvrir sa boutique ou la banque, donner un objet. Il remplace tout l'ancien dialogue.
 - « Seulement ici » : ce PNJ sur cette carte. « Partout » : tous ses exemplaires. Le reglage d'ici passe avant.
 - Tous mes changements : chaque PNJ change, avec Annuler, et Tout annuler.
 - Demande confirmation : PNJ qui sert (quete, banque, donjon, voyage, metier, echanges...), prix plus bas que la revente, tout annuler.
+
+NOM
+- Le nouveau nom se voit en jeu apres avoir FERME ET ROUVERT LE JEU (changer de carte ne suffit pas). Pareil pour le nom d'origine.
+  Dans le menu et l'encyclopedie : tout de suite. La fiche dit tant que le jeu ouvert montre encore l'ancien nom.
+- Il vaut partout : tous les exemplaires du meme PNJ, sur toutes les cartes, et les objectifs de quete qui le citent.
+- 40 caracteres au plus : lettres, chiffres, espaces et ' - . ! ? ( ) [ ]. Espaces en trop et retours a la ligne sont enleves.
+- Ne change pas : le nom ecrit dans les phrases des dialogues et les textes de quete deja rediges par le jeu.
+- Pourquoi rouvrir le jeu : le serveur n'envoie que le numero du PNJ ; le client lit le nom dans npc_fr_N.swf, a son ouverture.
+  Le module ajoute donc les noms a sa copie completee de ce fichier (voir TEXTES). Sans aucun changement, le fichier d'origine revient.
 
 TEXTES
 Le client 1.41.9 ne recoit pas de texte de dialogue : il lit des numeros dans dialog_fr_N.swf, servi par web.jar (port 8098).
@@ -50,4 +60,5 @@ LIMITES
 - Client en francais seulement pour les textes ajoutes.
 - « Donner un objet » donne a chaque fois : aucune limite par jour.
 - Les accessoires (chapeau, cape) ne sont pas dessines sur l'image du menu.
-- L'encyclopedie montre toujours les vendeurs d'origine.
+- L'encyclopedie montre toujours les vendeurs d'origine (avec leur nouveau nom).
+- Un PNJ que le client ne connait pas (n° 1485, Jack Kitshan) ne peut pas etre renomme.

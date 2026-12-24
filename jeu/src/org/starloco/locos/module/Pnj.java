@@ -24,17 +24,18 @@ import org.starloco.locos.object.GameObject;
 import org.starloco.locos.object.ObjectTemplate;
 import org.starloco.locos.util.Pair;
 
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * PNJ poses, deplaces ou retires, boutiques et dialogues changes par le proprietaire du serveur.
+ * PNJ poses, deplaces, retires ou renommes, boutiques et dialogues changes par le proprietaire du serveur.
  * Les scripts d'origine ne bougent pas : tout est dans module_pnj, relu au demarrage et applique par-dessus.
  * Une carte n'a qu'un exemplaire de chaque PNJ (deja la regle des scripts et des dialogues) : carte + modele le designent.
  * Carte 0 : le changement vaut partout ; un changement fait « seulement ici » passe avant.
  */
 public final class Pnj {
-    public static final int PARTOUT = 0, MAX_REPONSES = 6, MAX_TEXTE = 500, MAX_REPONSE = 90, MAX_VENTES = 100;
+    public static final int PARTOUT = 0, MAX_REPONSES = 6, MAX_TEXTE = 500, MAX_REPONSE = 90, MAX_VENTES = 100, MAX_NOM = 40;
     public static final long MAX_PRIX = 1_000_000_000L;
     private static final long RETIRE = -1;
     /** Nos reponses : au-dessus de celles du client (moins de 10000) et des questions de TextesClient. */
@@ -69,6 +70,8 @@ public final class Pnj {
     private static final Map<Integer, Map<Integer, Place>> PLACES = new ConcurrentHashMap<>();
     private static final Map<Cle, Map<Integer, Long>> VENTES = new ConcurrentHashMap<>();
     private static final Map<Cle, Dit> DITS = new ConcurrentHashMap<>();
+    /** Noms changes, toujours partout : le client ne connait qu'un nom par modele. */
+    private static final Map<Integer, TextesClient.Texte> NOMS = new ConcurrentHashMap<>();
     private static final Map<Integer, TextesClient.Texte> TEXTES = new TreeMap<>();
     /** Dialogue montre dans cette conversation : une modification faite pendant ce temps ne melange pas les reponses. */
     private static final Map<NpcDialogActionData, Dit> EN_COURS = Collections.synchronizedMap(new WeakHashMap<>());
@@ -133,10 +136,11 @@ public final class Pnj {
             case "dit":
                 DITS.put(cle, JSON.readValue(valeur, Dit.class));
                 break;
+            case "nom":
             case "texte": {
                 int espace = valeur.indexOf(' ');
                 TextesClient.Texte texte = new TextesClient.Texte(valeur.substring(espace + 1), Integer.parseInt(valeur.substring(0, espace)));
-                TEXTES.put(modele, texte);
+                (genre.equals("nom") ? NOMS : TEXTES).put(modele, texte);
                 fabrication = Math.max(fabrication, texte.depuis());
                 break;
             }
@@ -286,6 +290,7 @@ public final class Pnj {
         Optional.ofNullable(PLACES.get(carte)).ifPresent(places -> places.remove(modele));
         VENTES.remove(new Cle(carte, modele));
         DITS.remove(new Cle(carte, modele));
+        if (carte == PARTOUT) oublierNom(modele);
     }
 
     // endregion
@@ -580,6 +585,51 @@ public final class Pnj {
 
     // endregion
 
+    // region Noms
+
+    /** Nom choisi pour ce PNJ, ou null s'il a gardé le sien. */
+    public static String nom(int modele) {
+        TextesClient.Texte nom = pret ? NOMS.get(modele) : null;
+        return nom == null ? null : nom.texte();
+    }
+
+    /** Vrai si le jeu ouvert en ce moment montre le nom choisi. */
+    public static synchronized boolean nomVu(int modele) {
+        TextesClient.Texte nom = NOMS.get(modele);
+        return nom == null || nom.depuis() <= TextesClient.vue("npc");
+    }
+
+    /** nom : null pour remettre celui d'origine. Faux si le nom est enregistre mais que le fichier du client n'a pas pu etre ecrit. */
+    public static synchronized boolean renommer(int modele, String nom) {
+        exiger();
+        if (World.world.getNPCTemplate(modele) == null) throw new Refus("Ce PNJ n'existe pas.");
+        if (nom != null && nom.equals(TextesClient.nom(modele))) nom = null;
+        if (nom == null) {
+            if (!NOMS.containsKey(modele)) throw new Refus("Il a déjà son nom d'origine.");
+            oublierNom(modele);
+            return fabriquer();
+        }
+        texte(nom, MAX_NOM, "Le nom");
+        if (!NOM.matcher(nom).matches()) throw new Refus("Le nom accepte seulement des lettres, des chiffres, des espaces et les signes ' - . ! ? ( ) [ ].");
+        if (nom.equals(nom(modele))) throw new Refus("Il porte déjà ce nom.");
+        if (!TextesClient.disponible()) throw new Refus("Les textes du jeu sont introuvables sur ce PC : le nom ne peut pas être changé.");
+        if (TextesClient.nom(modele) == null) throw new Refus("Le jeu ne connaît pas ce PNJ : son nom ne peut pas être changé.");
+        TextesClient.Texte neuf = new TextesClient.Texte(nom, fabrication + 1);
+        enregistrer(PARTOUT, modele, "nom", neuf.depuis() + " " + nom);
+        NOMS.put(modele, neuf);
+        return fabriquer();
+    }
+
+    /** Au moins une lettre ou un chiffre ; aucun separateur du protocole ni balise. */
+    private static final java.util.regex.Pattern NOM = java.util.regex.Pattern.compile("(?=.*[\\p{L}\\p{N}])[\\p{L}\\p{N} '.!?()\\[\\]-]+");
+
+    private static void oublierNom(int modele) {
+        effacer(PARTOUT, modele, "nom");
+        NOMS.remove(modele);
+    }
+
+    // endregion
+
     // region Annulation et enregistrement
 
     /** Nombre de PNJ changes, toutes cartes confondues, avec le detail : {carte, modele, genres}. */
@@ -588,6 +638,7 @@ public final class Pnj {
         PLACES.forEach((carte, places) -> places.keySet().forEach(modele -> liste.computeIfAbsent(new Cle(carte, modele), c -> new ArrayList<>()).add("place")));
         VENTES.keySet().forEach(cle -> liste.computeIfAbsent(cle, c -> new ArrayList<>()).add("vente"));
         DITS.keySet().forEach(cle -> liste.computeIfAbsent(cle, c -> new ArrayList<>()).add("dit"));
+        NOMS.keySet().forEach(modele -> liste.computeIfAbsent(new Cle(PARTOUT, modele), c -> new ArrayList<>()).add("nom"));
         List<Object[]> tries = new ArrayList<>();
         liste.entrySet().stream().sorted(Comparator.comparingInt((Map.Entry<Cle, List<String>> e) -> e.getKey().carte).thenComparingInt(e -> e.getKey().modele))
                 .forEach(e -> tries.add(new Object[]{e.getKey().carte, e.getKey().modele, e.getValue()}));
@@ -644,9 +695,9 @@ public final class Pnj {
 
     private static String ecrit; // empreinte de la derniere fabrication
 
-    /** Met a jour les fichiers de textes du client si leur contenu doit changer. */
-    private static void fabriquer() {
-        if (!TextesClient.disponible()) return;
+    /** Met a jour les fichiers de textes du client si leur contenu doit changer. Faux s'ils n'ont pas pu etre ecrits. */
+    private static boolean fabriquer() {
+        if (!TextesClient.disponible()) return false;
         Map<Integer, String> textes = new TreeMap<>();
         TEXTES.forEach((id, texte) -> textes.put(id, texte.texte()));
         // Parler (3) et Acheter/Vendre (1) n'apparaissent que si le client les propose pour ce PNJ.
@@ -656,12 +707,17 @@ public final class Pnj {
             if (prix.values().stream().anyMatch(montant -> montant > 0)) proposer(menus, cle.modele, 1);
         });
         String contenu = Integer.toHexString(json(List.of(textes, menus)).hashCode());
-        if (contenu.equals(ecrit)) return;
+        Map<Integer, String> noms = new TreeMap<>();
+        NOMS.forEach((modele, nom) -> noms.put(modele, nom.texte()));
+        if (!noms.isEmpty()) contenu += "-" + UUID.nameUUIDFromBytes(json(noms).getBytes(StandardCharsets.UTF_8)); // sans nom change : empreinte d'avant
+        if (contenu.equals(ecrit)) return true;
         int numero = fabrication + 1;
-        if (Base.write("REPLACE INTO `module_pnj` VALUES (0, 0, 'version', ?)", numero + " " + contenu) && TextesClient.ecrire(numero, textes, menus) == numero) {
+        if (Base.write("REPLACE INTO `module_pnj` VALUES (0, 0, 'version', ?)", numero + " " + contenu) && TextesClient.ecrire(numero, textes, menus, noms) == numero) {
             fabrication = numero;
             ecrit = contenu;
+            return true;
         }
+        return false;
     }
 
     private static void proposer(Map<Integer, List<Integer>> menus, int modele, int action) {

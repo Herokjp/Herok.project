@@ -16,6 +16,7 @@ import org.starloco.locos.module.Archimonstres;
 import org.starloco.locos.module.Butin;
 import org.starloco.locos.module.ButinTiers;
 import org.starloco.locos.module.Modules;
+import org.starloco.locos.module.Pnj;
 import org.starloco.locos.module.Tiers;
 import org.starloco.locos.object.ObjectSet;
 import org.starloco.locos.object.ObjectTemplate;
@@ -205,6 +206,7 @@ public final class Encyclopedie {
                 ScriptMapData carte = lieux.keySet().iterator().next();
                 for (int[] vente : modele.fixedSales()) {
                     Map<String, Object> vendeur = new LinkedHashMap<>();
+                    vendeur.put("pnj", id);
                     vendeur.put("nom", noms.getOrDefault(id, "Marchand"));
                     vendeur.put("prix", vente[1]);
                     vendeur.put("monnaie", vente[2] > 0 && World.world.getObjTemplate(vente[2]) != null ? nom(World.world.getObjTemplate(vente[2])) : vente[2] == 0 || vente[2] == -1 ? "kamas" : "points");
@@ -494,7 +496,13 @@ public final class Encyclopedie {
         }
         fiche.put("usages", usages.getOrDefault(id, List.of()).stream().map(usage -> quantite(usage[0], usage[1])).filter(Objects::nonNull)
                 .sorted(Comparator.comparingInt(usage -> (int) usage.get("niveau"))).toList());
-        fiche.put("vendeurs", vendeurs.getOrDefault(id, List.of()));
+        fiche.put("vendeurs", vendeurs.getOrDefault(id, List.of()).stream().map(vendeur -> { // renomme depuis Admin > PNJ
+            String nom = Pnj.nom((int) vendeur.get("pnj"));
+            if (nom == null) return vendeur;
+            Map<String, Object> copie = new LinkedHashMap<>(vendeur);
+            copie.put("nom", nom);
+            return copie;
+        }).toList());
         int[] recolte = recoltes.get(id);
         if (recolte != null) fiche.put("recolte", Map.of("metier", metier(recolte[0]), "niveau", Math.max(1, recolte[1])));
         return fiche;

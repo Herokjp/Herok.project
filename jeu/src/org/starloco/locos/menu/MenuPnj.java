@@ -35,7 +35,7 @@ import java.util.stream.Stream;
 /** Mode MJ et onglet PNJ du menu Admin : lectures, controles et messages. Le droit est verifie par MenuActions, le travail fait par module/Pnj. */
 final class MenuPnj {
     static final Set<String> READS = Set.of("/api/pnj", "/api/pnj-fiche", "/api/pnj-cherche", "/api/pnj-phrases");
-    static final Set<String> ACTIONS = Set.of("/api/mj", "/api/pnj-poser", "/api/pnj-place", "/api/pnj-vente", "/api/pnj-dit", "/api/pnj-annuler");
+    static final Set<String> ACTIONS = Set.of("/api/mj", "/api/pnj-poser", "/api/pnj-place", "/api/pnj-vente", "/api/pnj-dit", "/api/pnj-nom", "/api/pnj-annuler");
     private static final int FONDATEUR = 1, TROUVES = 40;
     private static final List<String> GESTES = List.of("fermer", "dire", "teleporter", "soigner", "boutique", "banque", "donner");
     /** Demande de confirmation : la page repose la question, puis renvoie la meme demande avec « confirme ». */
@@ -96,6 +96,7 @@ final class MenuPnj {
         Pnj.Place place = Pnj.places(carte).get(modele);
         if (!Pnj.origine(player.getCurMap(), modele)) notes.add(place == null ? "de passage" : "ajouté");
         else if (place != null) notes.add("déplacé");
+        if (Pnj.nom(modele) != null) notes.add("renommé");
         if (!Pnj.prix(carte, modele).isEmpty() || !Pnj.prix(Pnj.PARTOUT, modele).isEmpty()) notes.add("boutique changée");
         if (Pnj.dit(carte, modele) != null || Pnj.dit(Pnj.PARTOUT, modele) != null) notes.add("dialogue changé");
         Map<String, Object> info = new LinkedHashMap<>();
@@ -111,6 +112,8 @@ final class MenuPnj {
         if (npc == null) throw new MenuException(404, "Ce PNJ n'est plus sur cette carte.");
         int carte = player.getCurMap().getId();
         Map<String, Object> info = resume(player, npc);
+        info.put("nomOrigine", Pnj.nom(modele) == null ? "" : nomOrigine(modele));
+        info.put("nomVu", Pnj.nomVu(modele));
         info.put("place", Pnj.places(carte).containsKey(modele));
         info.put("origine", Pnj.origine(player.getCurMap(), modele));
         info.put("parler", Pnj.propose(modele, 3));
@@ -181,7 +184,7 @@ final class MenuPnj {
         String cherche = MenuCatalog.normalize(texte);
         List<String> mots = cherche.isEmpty() ? List.of() : List.of(cherche.split(" "));
         List<NpcTemplate> trouves = World.world.getNpcTemplates().stream()
-                .filter(pnj -> cherche.equals(String.valueOf(pnj.getId())) || mots.stream().allMatch(MenuCatalog.normalize(nom(pnj.getId()))::contains))
+                .filter(pnj -> cherche.equals(String.valueOf(pnj.getId())) || mots.stream().allMatch(MenuCatalog.normalize(nom(pnj.getId()) + " " + nomOrigine(pnj.getId()))::contains))
                 .sorted(Comparator.comparing((NpcTemplate pnj) -> nom(pnj.getId()).startsWith("PNJ "))
                         .thenComparing(pnj -> !MenuCatalog.normalize(nom(pnj.getId())).startsWith(cherche))
                         .thenComparing(pnj -> MenuCatalog.normalize(nom(pnj.getId()))).thenComparing(NpcTemplate::getId))
@@ -226,6 +229,8 @@ final class MenuPnj {
                     return vente(player, body);
                 case "/api/pnj-dit":
                     return dialogue(player, body);
+                case "/api/pnj-nom":
+                    return renommer(player, body);
                 default:
                     return annuler(body);
             }
@@ -346,6 +351,14 @@ final class MenuPnj {
                 + (attente.isEmpty() || Pnj.propose(modele, 3) ? "" : " et ") + (attente.isEmpty() ? "." : "tes réponses. D'ici là, « Continuer » les remplace.") : "");
     }
 
+    private static String renommer(Player player, JsonNode body) {
+        int modele = nombre(body, "pnj", 1, Integer.MAX_VALUE);
+        present(player, modele);
+        boolean ecrit = Pnj.renommer(modele, oui(body, "origine") ? null : propre(texte(body, "nom")));
+        return (Pnj.nom(modele) == null ? "Nom d'origine remis : " : "Nouveau nom : ") + nom(modele) + "."
+                + (ecrit ? " Ferme et rouvre le jeu pour le voir." : " Mais le fichier du jeu n'a pas pu être écrit : redémarre le serveur, puis le jeu.");
+    }
+
     private static Pnj.Reponse reponse(JsonNode r) {
         String texte = propre(texte(r, "texte")), action = texte(r, "action");
         if (!GESTES.contains(action)) throw new MenuException(400, "Action de réponse inconnue.");
@@ -382,7 +395,7 @@ final class MenuPnj {
             int nombre = Pnj.changements().size();
             if (nombre == 0) return "Rien à annuler.";
             if (!oui(body, "confirme")) throw new MenuException(A_CONFIRMER, nombre + (nombre > 1 ? " PNJ retrouvent" : " PNJ retrouve")
-                    + " place, boutique et dialogue d'origine ; les PNJ ajoutés disparaissent. C'est définitif. Continuer ?");
+                    + " nom, place, boutique et dialogue d'origine ; les PNJ ajoutés disparaissent. C'est définitif. Continuer ?");
             Pnj.toutAnnuler();
             return "Tous les PNJ sont comme à l'origine.";
         }
@@ -435,7 +448,12 @@ final class MenuPnj {
 
     // region Noms et roles
 
-    static synchronized String nom(int modele) {
+    static String nom(int modele) {
+        String choisi = Pnj.nom(modele);
+        return choisi == null ? nomOrigine(modele) : choisi;
+    }
+
+    private static synchronized String nomOrigine(int modele) {
         if (noms == null) {
             noms = new HashMap<>();
             try (InputStream in = MenuPnj.class.getResourceAsStream("/menu/pnj.txt")) {

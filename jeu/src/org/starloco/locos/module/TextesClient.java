@@ -20,7 +20,8 @@ import java.util.zip.InflaterInputStream;
  * Textes de dialogue ajoutes au client sans le modifier. Le client ne connait un texte que par son numero et le lit dans
  * « dialog_fr_N.swf », servi par notre serveur web (dossier web/lang de ce PC). On ecrit a cote de l'original un second
  * fichier : le meme, plus nos lignes, sous un numero de version superieur ; versions_fr.txt le designe. Le client le
- * telecharge a sa prochaine ouverture. Meme chose pour « npc_fr_N.swf », qui dit quels PNJ proposent Parler ou Acheter.
+ * telecharge a sa prochaine ouverture. Meme chose pour « npc_fr_N.swf », qui donne le nom de chaque PNJ (le serveur n'envoie
+ * que son numero de modele) et dit lesquels proposent Parler ou Acheter.
  * Les fichiers d'origine ne sont jamais modifies ; module coupe, versions_fr.txt les designe de nouveau.
  */
 public final class TextesClient {
@@ -42,6 +43,8 @@ public final class TextesClient {
     private static Map<String, Integer> reponses = Map.of();
     /** Actions du menu de chaque PNJ dans le client : 1 acheter et vendre, 3 parler... */
     private static Map<Integer, List<Integer>> actions = Map.of();
+    /** Nom d'origine de chaque PNJ dans le client. */
+    private static Map<Integer, String> noms = Map.of();
 
     private TextesClient() {
     }
@@ -62,10 +65,12 @@ public final class TextesClient {
             }
             Map<String, Integer> lues = new LinkedHashMap<>();
             Map<Integer, List<Integer>> menus = new HashMap<>();
+            Map<Integer, String> connus = new HashMap<>();
             objets(origine(ici, "dialog").corps, "a", (id, valeur) -> {
                 if (valeur instanceof String) lues.merge((String) valeur, id, Math::min);
             });
             objets(origine(ici, "npc").corps, "d", (id, valeur) -> {
+                if (valeur instanceof Map && ((Map<?, ?>) valeur).get("n") instanceof String) connus.put(id, (String) ((Map<?, ?>) valeur).get("n"));
                 if (valeur instanceof Map && ((Map<?, ?>) valeur).get("a") instanceof List) {
                     List<Integer> a = new ArrayList<>();
                     for (Object n : (List<?>) ((Map<?, ?>) valeur).get("a")) if (n instanceof Integer) a.add((Integer) n);
@@ -73,9 +78,10 @@ public final class TextesClient {
                     menus.put(id, a);
                 }
             });
-            if (lues.size() < 1000 || menus.size() < 100) throw new IOException("contenu inattendu");
+            if (lues.size() < 1000 || menus.size() < 100 || connus.size() < 100) throw new IOException("contenu inattendu");
             reponses = lues;
             actions = menus;
+            noms = connus;
             dossier = ici;
             return true;
         } catch (IOException | RuntimeException e) {
@@ -91,6 +97,11 @@ public final class TextesClient {
     /** Actions du client pour ce PNJ, ou null si on ne sait pas. */
     public static synchronized List<Integer> actions(int pnj) {
         return dossier == null ? null : actions.getOrDefault(pnj, List.of());
+    }
+
+    /** Nom d'origine de ce PNJ dans le client, ou null s'il ne le connait pas. */
+    static synchronized String nom(int pnj) {
+        return dossier == null ? null : noms.get(pnj);
     }
 
     /** Numero d'une reponse que le client connait deja, ou null. */
@@ -124,10 +135,10 @@ public final class TextesClient {
     // ---------- ecriture ----------
 
     /**
-     * Fabrique « dialog » avec les textes donnes (numero -> texte), et « npc » avec les actions ajoutees (pnj -> actions).
-     * Une carte nulle ou vide pour « npc » remet l'original. Renvoie la fabrication utilisee, ou 0 en cas d'echec.
+     * Fabrique « dialog » avec les textes donnes (numero -> texte), et « npc » avec les actions ajoutees (pnj -> actions)
+     * et les noms changes (pnj -> nom). Sans action ni nom, « npc » redevient l'original. Renvoie la fabrication utilisee, ou 0 en cas d'echec.
      */
-    static synchronized int ecrire(int numero, Map<Integer, String> textes, Map<Integer, List<Integer>> menus) {
+    static synchronized int ecrire(int numero, Map<Integer, String> textes, Map<Integer, List<Integer>> menus, Map<Integer, String> noms) {
         if (dossier == null) return 0;
         try {
             ByteArrayOutputStream code = new ByteArrayOutputStream();
@@ -141,20 +152,19 @@ public final class TextesClient {
 
             Fichier npc = origine(dossier, "npc");
             int menu = npc.version;
-            if (menus != null && !menus.isEmpty()) {
+            if (!menus.isEmpty() || !noms.isEmpty()) {
                 code.reset();
                 for (Map.Entry<Integer, List<Integer>> pnj : menus.entrySet()) {
-                    pousser(code, "N");
-                    code.write(0x1C);
-                    pousser(code, "d");
-                    code.write(0x4E);
-                    pousser(code, pnj.getKey());
-                    code.write(0x4E);
-                    pousser(code, "a");
+                    membre(code, pnj.getKey(), "a");
                     List<Integer> liste = pnj.getValue();
                     for (int i = liste.size() - 1; i >= 0; i--) pousser(code, liste.get(i));
                     pousser(code, liste.size());
                     code.write(0x42);
+                    code.write(0x4F);
+                }
+                for (Map.Entry<Integer, String> pnj : noms.entrySet()) {
+                    membre(code, pnj.getKey(), "n");
+                    pousser(code, pnj.getValue());
                     code.write(0x4F);
                 }
                 menu = fabriquer(npc, numero, code.toByteArray());
@@ -321,6 +331,17 @@ public final class TextesClient {
         pousser(code, id);
         pousser(code, texte);
         code.write(0x4F); // affecter
+    }
+
+    /** Debut de « N.d[pnj].champ = ... ». */
+    private static void membre(ByteArrayOutputStream code, int pnj, String champ) {
+        pousser(code, "N");
+        code.write(0x1C);
+        pousser(code, "d");
+        code.write(0x4E);
+        pousser(code, pnj);
+        code.write(0x4E);
+        pousser(code, champ);
     }
 
     private static void pousser(ByteArrayOutputStream code, String texte) {

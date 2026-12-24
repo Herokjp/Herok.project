@@ -81,7 +81,7 @@ async function montrerListePnj() {
       b => agirPnj('/api/pnj-place', {pnj: p.modele, geste: 'remettre'}, b)))));
     $('n-changes-bloc').hidden = !l.changes.length;
     ecrire('n-changes-titre', `Tous mes changements (${l.changes.length})`);
-    const genres = {place: 'place', vente: 'boutique', dit: 'dialogue'};
+    const genres = {nom: 'nom', place: 'place', vente: 'boutique', dit: 'dialogue'};
     vider($('n-changes'), ...l.changes.map(c => ligne(c.nom, `${c.lieu} : ${c.genres.map(g => genres[g]).join(', ')}`, 'Annuler',
       b => agirPnj('/api/pnj-annuler', {carte: c.carte, pnj: c.modele}, b), 'second')));
   } catch (e) {
@@ -160,6 +160,9 @@ function montrerFichePnj(garder = false) {
   ecrire('n-nom', p.nom);
   ecrire('n-roles', phrasePnj(p) || 'Comme à l\'origine');
   document.querySelector('[data-geste=remettre]').hidden = !p.place || !p.origine;
+  if (!garder) $('n-nouveau').value = p.nom;
+  $('n-nom-origine').hidden = !p.nomOrigine;
+  ecrire('n-nom-info', p.nomOrigine ? serre(`À l'origine : ${p.nomOrigine}.${p.nomVu ? '' : ' Ferme et rouvre le jeu pour voir le nouveau nom.'}`) : '');
 
   const cle = large ? 'partout' : 'ici', autre = large ? 'ici' : 'partout';
   const vendre = (corps, b) => agirPnj('/api/pnj-vente', {pnj: p.modele, partout: large, ...corps}, b);
@@ -200,6 +203,12 @@ function montrerFichePnj(garder = false) {
 }
 for (const b of document.querySelectorAll('[data-geste]')) b.addEventListener('click', () =>
   agirPnj('/api/pnj-place', {pnj: pnjFiche.modele, geste: b.dataset.geste}, b, b.dataset.geste === 'retirer' ? () => vuePnj('liste') : () => ouvrirPnj(pnjFiche.modele, true)));
+const renommer = (corps, b) => agirPnj('/api/pnj-nom', {pnj: pnjFiche.modele, ...corps}, b, async () => { // garde un dialogue en cours d'écriture
+  await ouvrirPnj(pnjFiche.modele, true);
+  if (pnjFiche) $('n-nouveau').value = pnjFiche.nom;
+});
+$('n-renommer').addEventListener('submit', e => { e.preventDefault(); renommer({nom: $('n-nouveau').value}, e.submitter); });
+$('n-nom-origine').addEventListener('click', e => renommer({origine: true}, e.currentTarget));
 for (const r of document.querySelectorAll('[name=n-portee]')) r.addEventListener('change', () => { accordPnj(); montrerFichePnj(); });
 $('n-ventes-origine').addEventListener('click', e => agirPnj('/api/pnj-vente', {pnj: pnjFiche.modele, partout: partout(), geste: 'toutorigine'}, e.currentTarget));
 
