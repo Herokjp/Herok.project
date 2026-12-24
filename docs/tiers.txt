@@ -6,7 +6,7 @@ EN JEU
 - Chaque monstre a une liste fixe d'équipements, ceux de sa famille (bouftous, tofus, kwaks...) : 6 à 8 d'habitude, moins quand
   rien d'autre ne va avec lui, jusqu'à 12 pour un boss, qui a toute une panoplie de sa famille quand elle existe.
   Les petites pièces sont sur les petits monstres, les meilleures sur les gros. Le premier objet de la liste sort 3 fois sur 10.
-- Tier I : 94,95 %. Tier II : 5 %, +15 % de stats. Tier III : 0,05 %, +30 %. Les équipements du butin normal reçoivent aussi un tier.
+- Tier I : 94,95 %. Tier II : 5 %, +20 % de stats. Tier III : 0,05 %, +50 %. Les équipements du butin normal reçoivent aussi un tier.
 - « Tier II » ou « Tier III » est écrit dans l'infobulle de l'objet. Un objet sans mention est Tier I (fabriqué, acheté, déjà possédé).
 - Montent : vitalité, force, intelligence, chance, agilité, sagesse, initiative, pods (arrondi au-dessus, au moins +1 par tier) ;
   dommages, % dommages, soins, prospection, pièges, résistances fixes (arrondi au plus proche).
@@ -39,7 +39,8 @@ FUSION : 3 exemplaires du même objet au même tier donnent 1 exemplaire du tier
   Coût : niveau x 10 kamas (I vers II), niveau x 50 (II vers III).
   Le meilleur des trois sert de base et garde ses runes et exos ; les deux autres sont consommés.
   Au choix dans la fenêtre. Avec .fusion ou « Remplir » : le meilleur du sac et les deux moins bons.
-  Le bonus porte sur le jet naturel : un Tier III fait +30 %, pas +15 % puis +30 %.
+  Le bonus porte sur le jet naturel : un Tier III fait +50 %, pas +20 % puis +50 %.
+  Avant le 24/12/2026 au soir : +15 % et +30 %. Les objets déjà obtenus gardent leurs anciennes stats, comme un jet plus bas.
   Refusé en combat, fenêtre ouverte, avec un objet équipé, ou deux fois en moins de 1,5 seconde (double clic).
 
 FORGEMAGIE : le maximum normal de l'objet monte avec son tier. Un Tier III n'est donc ni refusé, ni réduit, ni pénalisé, et .jets

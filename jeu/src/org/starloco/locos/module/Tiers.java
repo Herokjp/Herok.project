@@ -39,7 +39,7 @@ public final class Tiers {
     /** Part de chaque tier parmi les equipements laches, en % ; ce qui reste est de tier 1. */
     static final double[] SHARE = {0, 0, 5, 0.05, 0.005, 0.0005};
     /** Valeur des stats par tier, en % du jet normal. */
-    private static final int[] PERCENT = {0, 100, 115, 130, 145, 160};
+    private static final int[] PERCENT = {0, 100, 120, 150, 180, 210};
     /** Cout de la fusion depuis ce tier : niveau de l'objet x ce nombre. */
     private static final int[] COST = {0, 10, 50, 250, 1_000};
     static final int NEEDED = 3;

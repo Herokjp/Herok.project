@@ -133,6 +133,7 @@ Ne remplace jamais `game.config.properties` par le modèle : il contient des `@@
 
 | Date | Nouveautés | À faire en plus |
 |---|---|---|
+| 24/12/2026 | Tiers plus forts : II +20 %, III +50 % (objets déjà obtenus inchangés) | rien |
 | 24/12/2026 | Les Poutch ne lâchent plus rien | rien |
 | 24/12/2026 | Nouvelle fenêtre de fusion : choix des objets, aperçu, animation | rien |
 | 24/12/2026 | Duty Free fermé | rien |
