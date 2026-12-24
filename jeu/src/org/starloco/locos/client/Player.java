@@ -395,6 +395,7 @@ public class Player implements Scripted<SPlayer>, Actor {
                 this.enteredOnEnnemyFaction = prison;
             }
             this._showWings = this.getAlignment() != 0 && seeAlign == 1;
+            if (curMap != null && org.starloco.locos.module.DutyFree.interdit(curMap.getId())) curMap = null; // ramene a Astrub, juste en dessous
             if (curMap == null && World.world.getMap(7411) != null) {
                 this.curMap = World.world.getMap( 7411);
                 this.curCell = curMap.getCase(311);
@@ -3228,6 +3229,8 @@ public class Player implements Scripted<SPlayer>, Actor {
 
         if (map == null || this.getFight() != null)
             return;
+        if (org.starloco.locos.module.DutyFree.refuse(this, newMapID))
+            return;
         if (map.getCase(newCellID) == null)
             return;
 
@@ -3319,6 +3322,8 @@ public class Player implements Scripted<SPlayer>, Actor {
         if (map == null)
             return;
         if (map.getCase(cell) == null)
+            return;
+        if (org.starloco.locos.module.DutyFree.refuse(this, map.getId()))
             return;
         if (!cantTP()) {
             if (this.getCurMap().getSubArea() != null
@@ -3771,6 +3776,8 @@ public class Player implements Scripted<SPlayer>, Actor {
     }
 
     public void warpToSavePos() {
+        if (this._savePos != null && org.starloco.locos.module.DutyFree.interdit(this._savePos.first))
+            this.setSavePos(org.starloco.locos.module.DutyFree.ASTRUB, org.starloco.locos.module.DutyFree.CASE_ASTRUB);
         try {
             this.teleport(this._savePos.first, this._savePos.second, true);
         } catch (Exception e) {
@@ -4258,6 +4265,7 @@ public class Player implements Scripted<SPlayer>, Actor {
         if(this.curMap.getSubArea() != null) {
             int superAreaID = curMap.getSubArea().getArea().getSuperArea();
             for (int i : _zaaps) {
+                if (org.starloco.locos.module.DutyFree.interdit(i)) continue;
                 try {
                     if (World.world.getMap(i) == null)
                         continue;
@@ -4372,6 +4380,11 @@ public class Player implements Scripted<SPlayer>, Actor {
             return;
         if (this.fight != null || this.isInPrison()
                 || !this._zaaps.contains(id) || !this._zaaps.contains(this.curMap.getId())) {
+            SocketManager.GAME_SEND_WV_PACKET(this);
+            return;
+        }
+
+        if (org.starloco.locos.module.DutyFree.refuse(this, id)) { // avant de payer
             SocketManager.GAME_SEND_WV_PACKET(this);
             return;
         }

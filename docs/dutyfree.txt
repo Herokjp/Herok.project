@@ -1,0 +1,14 @@
+DUTY FREE
+Cartes 10114 a 10122 : vendeurs de tout, et une case qui donne un million de kamas. Trop facile : ferme par defaut.
+
+FERME
+- Personne n'entre, meme un MJ : case d'Amakna (carte 534), case d'Astrub [4,-18], Pandale Douce, zaap, menu, console, autopilote.
+- Le zaap du Duty Free n'est plus dans la liste.
+- Un personnage qui y est reste arrive a Astrub. S'il y avait enregistre son point de retour, ce point devient Astrub.
+- Les objets et kamas deja pris la-bas restent.
+
+OUVRIR
+Admin > Serveur > « Ouvrir le Duty Free ». Tout de suite, et garde apres un redemarrage.
+Cle : system.server.game.module.dutyfree true (absente ou false : ferme).
+
+Code : module/DutyFree.java, controles dans client/Player.java. Essai : tests/mj/dutyfree.py.

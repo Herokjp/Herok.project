@@ -410,6 +410,7 @@ $('f-taux').addEventListener('submit', async e => {
 let donjonsTouches = false;
 $('f-donjons').addEventListener('input', () => { donjonsTouches = true; });
 function montrerDonjons() {
+  $('s-dutyfree').checked = etat.dutyfree;
   const d = etat.donjons;
   if (!d || donjonsTouches) return;
   $('s-donjons').checked = d.actif;
@@ -418,6 +419,9 @@ function montrerDonjons() {
 $('f-donjons').addEventListener('submit', async e => {
   e.preventDefault();
   if (await surPerso('/api/donjons', {actif: $('s-donjons').checked, salles: Number($('s-donjons-salles').value)}, e.submitter)) donjonsTouches = false;
+});
+$('s-dutyfree').addEventListener('change', async e => {
+  if (!await surPerso('/api/dutyfree', {ouvert: e.target.checked}, e.target)) e.target.checked = !!etat.dutyfree;
 });
 $('s-sauver').addEventListener('click', e => surPerso('/api/sauver', {}, e.currentTarget));
 

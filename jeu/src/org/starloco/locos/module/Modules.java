@@ -43,6 +43,7 @@ public final class Modules {
         OBJETS = active(properties, "objets");
         AURA = active(properties, "aura");
         AURA_TIER1 = active(properties, "aura.tier1", false);
+        DutyFree.charger(active(properties, "dutyfree", false));
         Mj.load(properties);
         int salles = Donjons.DEFAUT;
         try {

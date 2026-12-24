@@ -123,6 +123,7 @@ public final class Autopilote {
 
     /** Vers une carte precise (zaap, ville, entree de donjon). */
     public static String aller(Player p, int carte, String nom) {
+        if (DutyFree.interdit(carte)) return "Autopilote : " + DutyFree.MESSAGE;
         if (p.getCurMap() == null) return "Autopilote : impossible maintenant.";
         if (p.getCurMap().getId() == carte) return "Autopilote : tu es déjà à destination (" + nom + ").";
         return demarrer(p, List.of(carte), nom);
