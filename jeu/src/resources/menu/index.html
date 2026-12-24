@@ -8,10 +8,12 @@
 <title>Menu du serveur</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23ff6100'/%3E%3Cpath d='M4 5h8M4 8h8M4 11h5' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/menu.css">
+<link rel="stylesheet" href="/pnj.css">
 <script src="/menu.js" defer></script>
 <script src="/modules.js" defer></script>
 <script src="/encyclo.js" defer></script>
 <script src="/creation.js" defer></script>
+<script src="/pnj.js" defer></script>
 </head>
 <body>
 <div class="titre"><h1 id="titre">Menu du serveur</h1><button type="button" id="fermer" aria-label="Fermer le menu" title="Fermer (Échap)" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"/></svg></button></div>
@@ -47,6 +49,7 @@
   <button role="tab" id="t-forge" data-menu="atelier" aria-controls="p-forge" aria-selected="false" tabindex="-1">Forgemagie</button>
   <button role="tab" id="t-apparat" data-menu="atelier" aria-controls="p-apparat" aria-selected="false" tabindex="-1">Apparats</button>
   <button role="tab" id="t-serveur" data-menu="outils" aria-controls="p-serveur" aria-selected="false" tabindex="-1">Serveur</button>
+  <button role="tab" id="t-pnj" data-menu="outils" aria-controls="p-pnj" aria-selected="false" tabindex="-1" hidden>PNJ</button>
 </nav>
 
 <main>
@@ -275,9 +278,73 @@
   <h2>Zaaps du personnage</h2>
   <div class="boutons"><button type="button" class="second" data-direct="/api/zaaps">Débloquer tous les zaaps</button></div>
 
+  <div id="n-mj" hidden>
+    <h2>Mode MJ</h2>
+    <label class="case"><input id="n-mj-actif" type="checkbox"> <span id="n-mj-nom">Mode MJ</span></label>
+    <p class="discret">Ajoute l'onglet PNJ ici, et ouvre la console du jeu : écris <b>/console</b> dans la discussion (ou Ctrl + ²), puis HELP pour voir les commandes. Décoche pour redevenir un joueur normal.</p>
+    <p class="discret">En mode MJ, le double-clic sur la carte du monde téléporte au lieu de lancer l'autopilote, et l'aura des niveaux 100 et 200 est cachée. Un personnage normal ne peut plus lui proposer d'échange (l'inverse marche). Le butin et l'expérience ne changent pas.</p>
+  </div>
+
   <h2>Sauvegarde</h2>
   <p class="discret">Le serveur sauvegarde déjà tout seul toutes les 20 minutes.</p>
   <div class="boutons"><button type="button" id="s-sauver">Sauvegarder maintenant</button></div>
+</section>
+
+<section role="tabpanel" id="p-pnj" aria-labelledby="t-pnj" hidden>
+  <div id="n-vue-liste">
+    <h2>Sur cette carte</h2>
+    <ul id="n-ici" class="liste"></ul>
+    <p id="n-vide" hidden>Aucun PNJ sur cette carte.</p>
+    <div class="boutons"><button type="button" id="n-ajouter">Ajouter un PNJ sur ma case</button></div>
+    <div id="n-retires-bloc" hidden>
+      <h2>Retirés de cette carte</h2>
+      <ul id="n-retires" class="liste"></ul>
+    </div>
+    <details id="n-changes-bloc" hidden>
+      <summary id="n-changes-titre"></summary>
+      <ul id="n-changes" class="liste"></ul>
+      <button type="button" id="n-tout" class="second">Tout annuler</button>
+    </details>
+  </div>
+
+  <div id="n-vue-ajout" hidden>
+    <div class="e-barre"><button type="button" class="n-retour">Retour</button></div>
+    <label>Nom ou numéro du PNJ <input id="n-q" type="search" maxlength="60" autocomplete="off" spellcheck="false" placeholder="marchand, forgeron, 100…"></label>
+    <p id="n-trouves" class="discret" role="status"></p>
+    <ul id="n-resultats" class="liste"></ul>
+  </div>
+
+  <div id="n-vue-fiche" hidden>
+    <div class="e-barre"><button type="button" class="n-retour">Retour</button></div>
+    <div class="e-carte"><span id="n-image"></span><div><strong id="n-nom"></strong><span id="n-roles"></span></div></div>
+    <div class="boutons">
+      <button type="button" data-geste="ici">Mettre sur ma case</button><button type="button" data-geste="tourner">Tourner</button>
+      <button type="button" data-geste="remettre" class="second">Place d'origine</button><button type="button" data-geste="retirer" class="second">Retirer</button>
+    </div>
+    <div id="n-portee" class="c-choix" role="radiogroup" aria-label="Où changer la boutique et le dialogue">
+      <label><input type="radio" name="n-portee" value="ici" checked><span>Changer seulement ici</span></label><label><input type="radio" name="n-portee" value="partout"><span>Changer partout</span></label>
+    </div>
+    <h2>Ce qu'il vend</h2>
+    <p id="n-vend-info" class="discret"></p>
+    <ul id="n-ventes" class="liste"></ul>
+    <div id="n-objet"></div>
+    <div class="boutons"><button type="button" id="n-ventes-origine" class="second">Boutique d'origine</button></div>
+    <h2>Ce qu'il dit</h2>
+    <p id="n-dit-info"></p>
+    <div class="boutons"><button type="button" id="n-ecrire">Écrire un dialogue</button></div>
+    <form id="n-dit" autocomplete="off" hidden>
+      <label>Sa phrase ([nom] devient le nom du joueur) <textarea id="n-phrase" maxlength="500" rows="3" required></textarea></label>
+      <p>Réponses du joueur (sans réponse&nbsp;: «&nbsp;Terminer la discussion&nbsp;»)</p>
+      <div id="n-reponses"></div>
+      <datalist id="n-phrases"></datalist>
+      <div class="boutons"><button type="button" id="n-reponse" class="second">Ajouter une réponse</button><button id="n-enregistrer">Enregistrer</button><button type="button" id="n-dit-origine" class="second">Dialogue d'origine</button></div>
+    </form>
+  </div>
+
+  <div id="n-accord" role="alertdialog" aria-labelledby="n-question" hidden>
+    <p id="n-question"></p>
+    <button type="button" id="n-oui">Continuer</button> <button type="button" id="n-non" class="second">Annuler</button>
+  </div>
 </section>
 </main>
 <div id="message" role="status" aria-live="polite"></div>

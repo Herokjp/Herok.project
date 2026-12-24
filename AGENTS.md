@@ -19,6 +19,7 @@ Le joueur est seul, sur son PC Windows, en local. Il parle français, n'est pas 
 - `module/Tiers.java`, `ButinTiers.java` : Tier I à V. Butin : II 5 %, III 0,05 %. Fusion de 3 identiques : I→II 100 %, II→III 25 % (`SUCCESS`), un échec garde le meilleur. Réglage voulu par le joueur : II rare, III vraiment très rare.
 - `module/Aura.java` et `scripts/aura` : dans le vrai client, case en dégradé (II bleu, III or ; I sans marque) et nom coloré avec le chiffre sur la fiche. Petit SWF à nous, ajouté dans `clips/extra`. Le joueur ne veut ni cadre, ni lueur, ni chiffre sur l'image.
 - `module/Heros.java` : plusieurs personnages derrière une seule fenêtre.
+- `module/Pnj.java`, `TextesClient.java`, `menu/MenuPnj.java` : mode MJ et onglet PNJ (voir docs/pnj.txt). Textes ajoutés au client par une copie complétée des fichiers de langue ; table `module_pnj`.
 - `menu/` et `resources/menu/` : page des menus, `http://127.0.0.1:8097/`. `ImagesClient` + `SwfSvg` lisent les images dans le client du PC.
 - `fight/Fight.java` : butin de fin de combat. La Chance compte dans la prospection.
 

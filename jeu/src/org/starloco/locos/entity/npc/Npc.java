@@ -43,6 +43,7 @@ public class Npc {
     }
 
     public void onCreateDialog(Player player) {
+        if (org.starloco.locos.module.Pnj.parler(player, this)) return;
         NpcTemplate template = this.getTemplate();
 
         NpcDialogActionData data = new NpcDialogActionData(template, -1);

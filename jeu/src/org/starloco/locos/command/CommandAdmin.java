@@ -72,6 +72,8 @@ public class CommandAdmin extends AdminUser {
             }
 
             this.command(command, infos, msg);
+        } catch (org.starloco.locos.module.Pnj.Refus e) {
+            this.sendMessage(e.getMessage());
         } catch (Exception e) {
             this.getPlayer().sendMessage("Error: "+e.getMessage());
             Main.logger.error("Command error: {}", command, e);
@@ -2466,6 +2468,11 @@ public class CommandAdmin extends AdminUser {
                 this.sendMessage(str);
                 return;
             }
+            if (org.starloco.locos.module.Pnj.actif()) { // garde apres un redemarrage, contrairement a la table npcs, jamais relue
+                org.starloco.locos.module.Pnj.poser(this.getPlayer(), id);
+                this.sendMessage("Le PNJ a ete ajoute.");
+                return;
+            }
             Npc npc = this.getPlayer().getCurMap().addNpc(id, this.getPlayer().getCurCell().getId(), this.getPlayer().get_orientation());
             SocketManager.GAME_SEND_ADD_NPC_TO_MAP(this.getPlayer().getCurMap(), npc);
             String str = "Le PNJ a ete ajoute";
@@ -2494,6 +2501,11 @@ public class CommandAdmin extends AdminUser {
                 this.sendMessage(str);
                 return;
             }
+            if (org.starloco.locos.module.Pnj.actif()) {
+                org.starloco.locos.module.Pnj.retirer(this.getPlayer().getCurMap(), npc.getTemplate().getId());
+                this.sendMessage("Le PNJ a ete supprime.");
+                return;
+            }
             int exC = npc.getCellId();
             //on l'efface de la map
             SocketManager.GAME_SEND_ERASE_ON_MAP_TO_MAP(this.getPlayer().getCurMap(), id);
@@ -2502,6 +2514,33 @@ public class CommandAdmin extends AdminUser {
             String str = "Le PNJ a ete supprime.";
             ((NpcData) DatabaseManager.get(NpcData.class)).delete(new Pair<>(npc, (int) this.getPlayer().getCurMap().getId()));
             this.sendMessage(str);
+            return;
+        } else if (command.equalsIgnoreCase("ADDNPCITEM") || command.equalsIgnoreCase("DELNPCITEM")) {
+            // Boutique d'un PNJ de cette carte, ici seulement. Le PNJ est donne par son modele ou par son numero sur la carte (MAPINFO).
+            boolean ajout = command.equalsIgnoreCase("ADDNPCITEM");
+            ObjectTemplate objet;
+            Npc npc;
+            Long prix;
+            try {
+                int id = Integer.parseInt(infos[1]);
+                npc = this.getPlayer().getCurMap().getNpc(id);
+                if (npc == null) npc = this.getPlayer().getCurMap().getNpcByTemplateId(id);
+                objet = World.world.getObjTemplate(Integer.parseInt(infos[2]));
+                prix = !ajout ? Long.valueOf(0) : infos.length > 3 ? Long.valueOf(infos[3]) : objet == null ? null : Long.valueOf(Math.max(1, objet.getPrice()));
+            } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
+                this.sendMessage("Utilisation : " + command.toUpperCase() + (ajout ? " [npcId] [itemId] [prix]" : " [npcId] [itemId]"));
+                return;
+            }
+            if (npc == null || objet == null) {
+                this.sendMessage(npc == null ? "Ce PNJ n'est pas sur la carte." : "Cet objet n'existe pas.");
+                return;
+            }
+            if (ajout && prix < Math.max(1, org.starloco.locos.module.Pnj.revente(objet))) {
+                this.sendMessage("Prix trop bas : l'objet se revend " + org.starloco.locos.module.Pnj.revente(objet) + " kamas.");
+                return;
+            }
+            org.starloco.locos.module.Pnj.vendre(this.getPlayer().getCurMap().getId(), npc.getTemplate().getId(), objet.getId(), prix);
+            this.sendMessage(ajout ? "L'objet est vendu " + prix + " kamas." : "L'objet n'est plus vendu.");
             return;
         } else if (command.equalsIgnoreCase("SETSTATS")) {
             int obj = -1;

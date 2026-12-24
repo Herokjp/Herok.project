@@ -163,7 +163,7 @@ public final class MenuCatalog {
     }
 
     /** Pourquoi cet objet ne peut pas etre donne, ou null s'il peut l'etre. */
-    static String refusal(ObjectTemplate template) {
+    public static String refusal(ObjectTemplate template) {
         int type = template.getType();
         if (BLOCKED_TYPES.contains(type) || template.getId() == FRAGMENT)
             return "Cet objet est créé par le jeu lui-même et ne peut pas être donné.";
@@ -218,7 +218,7 @@ public final class MenuCatalog {
     }
 
     /** La cellule existe, on peut s'y tenir et rien d'interactif n'y est pose. */
-    static boolean isFree(ScriptMapData data, int cell) {
+    public static boolean isFree(ScriptMapData data, int cell) {
         CellsDataProvider cells = data.cellsData;
         return cell >= 0 && cell < cells.cellCount() && cells.active(cell) && cells.movement(cell) > 0
                 && World.world.getObjectBySprite(cells.object2(cell)).map(InteractiveObjectTemplate::isWalkable).orElse(true);

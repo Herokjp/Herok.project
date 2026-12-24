@@ -47,7 +47,7 @@ public class Main {
                 Main.fightAsBlocked = tradeAsBlocked = true;
 
                 if(Config.gameServer != null)
-                    Config.gameServer.kickAll(true);
+                    Config.gameServer.kickAll(false); // un MJ aussi doit etre enregistre
 
                 Logging.getInstance().stop();
                 DatabaseManager.get(ServerData.class).loadFully();
@@ -77,6 +77,7 @@ public class Main {
         // Database
         if(DatabaseManager.getInstance().isConnected()) {
             Config.isRunning = true;
+            org.starloco.locos.module.Pnj.demarrer(); // avant l'ouverture des premieres cartes
 	        World.world.createWorld();
 
             new GameServer().initialize();

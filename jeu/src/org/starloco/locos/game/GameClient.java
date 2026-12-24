@@ -899,7 +899,8 @@ public class GameClient {
         // Avec le double-clic sur la carte, le client d'un joueur ordinaire peut proposer ces commandes : refusees, sans l'exclure.
         if (this.player.getGroup() == null)
             return;
-        if (this.adminUser == null) this.adminUser = new CommandAdmin(this.player);
+        // La fenetre a pu passer a un autre heros : les commandes sont pour celui qu'elle joue.
+        if (this.adminUser == null || this.adminUser.getPlayer() != this.player) this.adminUser = new CommandAdmin(this.player);
 
         if (Logging.USE_LOG)
             Logging.getInstance().write("CommandAdmin", this.getAccount().getCurrentIp() + " : " + this.getAccount().getName() + " > " + this.getPlayer().getName() + " > " + packet.substring(2));
@@ -1579,6 +1580,7 @@ public class GameClient {
             int answer = Integer.parseInt(infos[1]);
 
             if(data.getQuestionId() == question && data.hasAnswer(answer)) {
+                if (org.starloco.locos.module.Pnj.repondre(this.player, npc, data, answer, data.getAnswers())) return;
                 npc.getTemplate().onDialog(this.player, question, answer);
                 return;
             }
@@ -1850,7 +1852,7 @@ public class GameClient {
                 if (npc == null) return;
                 NpcTemplate npcTemplate = npc.getTemplate();
 
-                Optional<SaleOffer> optOffer = npcTemplate.salesList(this.player).stream().filter(o -> o.itemTemplate.getId() == id).findFirst();
+                Optional<SaleOffer> optOffer = org.starloco.locos.module.Pnj.ventes(npc, this.player).stream().filter(o -> o.itemTemplate.getId() == id).findFirst();
                 if (!optOffer.isPresent()) {
                     SocketManager.GAME_SEND_BUY_ERROR_PACKET(this);
                     return;
@@ -3644,7 +3646,7 @@ public class GameClient {
                     this.player.setExchangeAction(exchangeAction);
 
                     SocketManager.GAME_SEND_ECK_PACKET(this, 0, String.valueOf(id));
-                    SocketManager.GAME_SEND_ITEM_VENDOR_LIST_PACKET(this, npc.getTemplate().salesList(this.player));
+                    SocketManager.GAME_SEND_ITEM_VENDOR_LIST_PACKET(this, org.starloco.locos.module.Pnj.ventes(npc, this.player));
                 }
                 break;
             case '1'://Si joueur

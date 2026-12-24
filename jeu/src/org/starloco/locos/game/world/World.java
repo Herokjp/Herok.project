@@ -711,6 +711,10 @@ public class World implements Scripted<SWorld> {
         return npcsTemplate.get(guid);
     }
 
+    public Collection<NpcTemplate> getNpcTemplates() {
+        return Collections.unmodifiableCollection(npcsTemplate.values());
+    }
+
     public void addNpcTemplate(NpcTemplate temp) {
         if (npcsTemplate.containsKey(temp.getId()) && temp.legacy == null) {
             Main.logger.warn("Overwriting npc template #{} with script", temp.getId());

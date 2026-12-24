@@ -35,7 +35,12 @@ public class Web {
             x.getResponseHeaders().set("Content-Type", p.endsWith(".swf") ? "application/x-shockwave-flash" : p.endsWith(".xml") ? "text/xml" : "text/plain; charset=utf-8");
             if (x.getRequestMethod().equals("HEAD")) x.sendResponseHeaders(b == null ? 404 : 200, -1);
             else if (b == null) x.sendResponseHeaders(404, -1);
-            else { x.sendResponseHeaders(200, b.length); x.getResponseBody().write(b); }
+            else {
+                x.sendResponseHeaders(200, b.length);
+                x.getResponseBody().write(b);
+                // Lu a chaque ouverture du jeu : le serveur de jeu sait ainsi quels textes ajoutes ce client connait (module pnj).
+                if (p.equals("/lang/versions_fr.txt")) try { Files.write(root.resolve("lang/vu_fr.txt"), b); } catch (IOException e) { System.out.println("vu_fr.txt : " + e); }
+            }
             x.close();
         });
         s.setExecutor(java.util.concurrent.Executors.newFixedThreadPool(8));

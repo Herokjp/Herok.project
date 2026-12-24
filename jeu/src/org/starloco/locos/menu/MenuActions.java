@@ -50,8 +50,8 @@ import java.util.function.Supplier;
  * qu'un paquet envoye par ce personnage.
  */
 final class MenuActions {
-    static final Set<String> READS = Set.of("/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros", "/api/heros-nom", "/api/forge", "/api/apparats", "/api/fusions", "/api/encyclo", "/api/encyclo-taux", "/api/encyclo-objet", "/api/encyclo-monstre");
-    static final Set<String> ACTIONS = Set.of("/api/objet", "/api/xp", "/api/niveau", "/api/kamas", "/api/caracteristiques",
+    static final Set<String> READS = avec(MenuPnj.READS, "/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros", "/api/heros-nom", "/api/forge", "/api/apparats", "/api/fusions", "/api/encyclo", "/api/encyclo-taux", "/api/encyclo-objet", "/api/encyclo-monstre");
+    static final Set<String> ACTIONS = avec(MenuPnj.ACTIONS, "/api/objet", "/api/xp", "/api/niveau", "/api/kamas", "/api/caracteristiques",
             "/api/points-sorts", "/api/vie", "/api/energie", "/api/sort", "/api/sorts-max", "/api/metier", "/api/metier-oublier",
             "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver", "/api/autopilote", "/api/heros-action", "/api/heros-creer", "/api/animations", "/api/forge-rune", "/api/apparat", "/api/apparat-retirer", "/api/fusion");
 
@@ -59,6 +59,12 @@ final class MenuActions {
     private static final int MAX_QUANTITY = 10_000, MAX_STACK = 1_000_000, MAX_SINGLE = 10, MAX_LINES = 3_000;
     private static final String BROKEN_ITEM = "Cet objet est mal décrit dans la base du serveur. Il pourrait bloquer ton personnage : il n'a pas été donné.";
     private static final int MAX_CAPITAL = 10_000, MAX_SPELL_POINTS = 1_000, MAX_RATE = 1_000, PAGE = 60;
+
+    private static Set<String> avec(Set<String> autres, String... chemins) {
+        Set<String> tous = new HashSet<>(autres);
+        tous.addAll(List.of(chemins));
+        return tous;
+    }
 
     /** Taux : nom dans le menu -> cle du fichier de configuration. */
     private static final Map<String, String> RATES = new LinkedHashMap<>();
@@ -79,6 +85,8 @@ final class MenuActions {
     // region Lectures
 
     Object read(String path, Map<String, String> query) {
+        if (MenuPnj.READS.contains(path))
+            return locked(queryInt(query, "perso", 0, 1, Integer.MAX_VALUE), player -> MenuPnj.read(path, query, player));
         switch (path) {
             case "/api/catalogue":
                 return catalogue();
@@ -144,7 +152,7 @@ final class MenuActions {
                 "niveauMax", World.world.getExperiences().players.maxLevel(),
                 "metierMax", World.world.getExperiences().jobs.maxLevel(),
                 "images", ImagesClient.get().disponible(), "quantiteMax", MAX_QUANTITY, "tauxMax", MAX_RATE,
-                "modules", Map.of("forge", Modules.FORGEMAGIE && Modules.FMFENETRE, "apparat", Modules.APPARAT, "tiers", Modules.TIERS, "auto", Modules.AUTOPILOTE));
+                "modules", Map.of("forge", Modules.FORGEMAGIE && Modules.FMFENETRE, "apparat", Modules.APPARAT, "tiers", Modules.TIERS, "auto", Modules.AUTOPILOTE, "pnj", Modules.PNJ));
     }
 
     private Map<String, Object> state() {
@@ -173,6 +181,7 @@ final class MenuActions {
         info.put("nom", player.getName());
         // La fenetre peut passer d'un heros a l'autre : la page suit l'equipe
         info.put("equipe", Modules.HEROS ? org.starloco.locos.module.Heros.members(player).stream().map(Player::getName).toList() : List.of());
+        info.put("mj", MenuPnj.mj(player));
         if (Modules.ANIMATIONS) {
             info.put("sansSorts", Animations.off(player.getId(), false));
             info.put("sansMorts", Animations.off(player.getId(), true));
@@ -247,6 +256,8 @@ final class MenuActions {
     // region Actions
 
     String act(String path, JsonNode body) {
+        if (MenuPnj.ACTIONS.contains(path))
+            return withPlayer(find(body), player -> MenuPnj.act(path, body, player), MenuPnj.libre(path));
         switch (path) {
             case "/api/taux":
                 return rates(body);
