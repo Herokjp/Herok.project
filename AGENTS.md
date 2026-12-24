@@ -2,6 +2,8 @@
 
 Le joueur est seul, sur son PC Windows, en local. Il parle français, n'est pas développeur et veut des réponses courtes et concrètes.
 
+**Installer une nouvelle version sur un PC, ou publier un changement : suis [METTRE-A-JOUR.md](METTRE-A-JOUR.md).**
+
 ## Plan du dépôt
 
 | Dossier | Contenu |
@@ -45,7 +47,7 @@ Client officiel 1.41.9, non recompilé. Seul `resources/app/preloader.js` change
 - Vérifier l'affichage sur le vrai PC du joueur (il est d'accord) plutôt qu'avec Ruffle. Combats de test : animations coupées (`.anim`).
 - Équilibrer pour un taux serveur x1 à x3 ; le x10 du joueur sert à ses tests.
 
-## État au 23/12/2026 (soir)
+## État au 24/12/2026
 
 Installé chez le joueur : tout ce dépôt. Vus sous Windows : les boutons des menus et la page Héros. À confirmer : le dégradé des Tiers, le placement des héros, une équipe de 8.
 

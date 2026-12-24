@@ -15,6 +15,10 @@ La première fois, compte 10 à 30 minutes : le lanceur télécharge le client (
 - **Arrêter :** ferme le jeu, les fenêtres Java, puis la fenêtre mariadbd.
 - **Taux d'XP, de drop, etc. :** `installation/game/game.config.properties` (créé au premier lancement), lignes `rate.`, puis relance le serveur.
 
+## Mettre à jour
+
+Ne lance pas une nouvelle version depuis un autre dossier : tes personnages n'y seraient pas. Demande à une IA de suivre **`METTRE-A-JOUR.md`**, tout y est.
+
 ## Tes personnages
 
 Ils ne sont **pas** dans ce dépôt : une nouvelle installation part de zéro. Ils sont sur chaque PC, dans `%LOCALAPPDATA%\Dofus141-local\base-…`.
