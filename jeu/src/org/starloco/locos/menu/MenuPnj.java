@@ -12,6 +12,7 @@ import org.starloco.locos.entity.npc.NpcTemplate;
 import org.starloco.locos.game.world.World;
 import org.starloco.locos.kernel.Constant;
 import org.starloco.locos.kernel.Main;
+import org.starloco.locos.module.Mj;
 import org.starloco.locos.module.Modules;
 import org.starloco.locos.module.Pnj;
 import org.starloco.locos.module.TextesClient;
@@ -31,7 +32,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/** Mode MJ et onglet PNJ du menu Outils : lectures, controles et messages. Le travail est fait par module/Pnj. */
+/** Mode MJ et onglet PNJ du menu Admin : lectures, controles et messages. Le droit est verifie par MenuActions, le travail fait par module/Pnj. */
 final class MenuPnj {
     static final Set<String> READS = Set.of("/api/pnj", "/api/pnj-fiche", "/api/pnj-cherche", "/api/pnj-phrases");
     static final Set<String> ACTIONS = Set.of("/api/mj", "/api/pnj-poser", "/api/pnj-place", "/api/pnj-vente", "/api/pnj-dit", "/api/pnj-annuler");
@@ -46,20 +47,14 @@ final class MenuPnj {
     private MenuPnj() {
     }
 
-    static boolean mj(Player player) {
-        Group group = player.getGroup();
-        return group != null && !group.isPlayer();
-    }
-
-    private static void exigerMj(Player player) {
+    private static void exigerModule() {
         if (!Modules.PNJ) throw new MenuException("Le module PNJ est désactivé.");
-        if (!mj(player)) throw new MenuException(403, "Active d'abord le mode MJ de " + player.getName() + " (onglet Serveur).");
     }
 
     // region Lectures
 
     static Object read(String path, Map<String, String> query, Player player) {
-        exigerMj(player);
+        exigerModule();
         switch (path) {
             case "/api/pnj":
                 return liste(player);
@@ -221,7 +216,7 @@ final class MenuPnj {
     static String act(String path, JsonNode body, Player player) {
         try {
             if (path.equals("/api/mj")) return mode(player, oui(body, "actif"));
-            exigerMj(player);
+            exigerModule();
             switch (path) {
                 case "/api/pnj-poser":
                     return poser(player, nombre(body, "pnj", 1, Integer.MAX_VALUE));
@@ -240,13 +235,15 @@ final class MenuPnj {
     }
 
     private static String mode(Player player, boolean actif) {
-        if (!Modules.PNJ) throw new MenuException("Le module PNJ est désactivé.");
-        if (actif == mj(player)) return player.getName() + (actif ? " est déjà en mode MJ." : " est déjà un joueur normal.");
+        if (actif == Mj.groupe(player)) return player.getName() + (actif ? " est déjà en mode MJ." : " est déjà un joueur normal.");
         if (actif && Group.byId(FONDATEUR) == null) throw new MenuException(500, "Le groupe Fondateur n'existe pas sur ce serveur.");
+        // Le groupe reste au personnage : il ne doit pas ouvrir l'administration a la fenetre d'un compte ordinaire.
+        if (actif && !Mj.compte(player.getAccount()))
+            throw new MenuException(403, "Le compte de " + player.getName() + " n'est pas un compte MJ : ce personnage ne peut pas passer en mode MJ.");
         player.setGroupe(actif ? FONDATEUR : -1, true);
         player.send(actif ? "BAIO" + player.getName() : "BAIC" + player.getName()); // ouvre ou ferme le droit a la console dans le client
         if (player.getFight() == null) SocketManager.GAME_SEND_ALTER_GM_PACKET(player.getCurMap(), player);
-        return player.getName() + (actif ? " est en mode MJ." : " est de nouveau un joueur normal.");
+        return player.getName() + (actif ? " est en mode MJ." : " est de nouveau un joueur normal." + (Mj.est(player) ? "" : " Son compte n'est pas un compte MJ : le menu Admin disparaît."));
     }
 
     private static String poser(Player player, int modele) {

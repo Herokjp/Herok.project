@@ -49,8 +49,12 @@ def page():
     h=http.client.HTTPConnection('127.0.0.1',8097,timeout=40); h.request('GET','/'); r=h.getresponse(); b=r.read().decode()
     return r,b
 JET=None
+def _mj(): # numero d'un personnage de compte MJ en jeu
+    return next((p['id'] for p in http_('GET','/api/etat')[1].get('persos',[]) if p.get('mj')),0)
 def http_(m,path,corps=None,tete=None,brut=None,host=None):
     global JET
+    if corps is not None and path in ('/api/sauver','/api/taux') and 'perso' not in corps: corps={'perso':_mj(),**corps}
+    if path.startswith(('/api/objets','/api/cartes')) and 'perso=' not in path: path+=('&' if '?' in path else '?')+'perso='+str(_mj())
     if JET is None: JET=re.search(r'name="jeton" content="([^"]+)"',page()[1]).group(1)
     t={'X-Menu-Jeton':JET}
     if m=='POST': t['Content-Type']='application/json'

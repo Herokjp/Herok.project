@@ -5,7 +5,7 @@ EN JEU (dans la discussion, aussi pendant un combat)
   .anim sorts off     couper les animations des sorts et des coups d'arme
   .anim morts off     couper les animations de mort
   .anim sorts on      les remettre   (idem pour morts)
-Ou menu web (http://127.0.0.1:8097/), onglet du personnage, « Combats plus rapides » : deux cases.
+Ou menu web (http://127.0.0.1:8097/), menu Personnage (le coffre), « Combats plus rapides » : deux cases.
 
 Par défaut tout reste affiché. Le réglage est propre à chaque personnage et gardé dans
 animations.properties, à côté de game.config.properties (aucune base modifiée).

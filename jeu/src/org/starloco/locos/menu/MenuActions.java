@@ -20,6 +20,7 @@ import org.starloco.locos.game.world.World;
 import org.starloco.locos.job.JobStat;
 import org.starloco.locos.kernel.Config;
 import org.starloco.locos.module.Animations;
+import org.starloco.locos.module.Mj;
 import org.starloco.locos.module.Modules;
 import org.starloco.locos.kernel.Constant;
 import org.starloco.locos.kernel.Main;
@@ -55,6 +56,11 @@ final class MenuActions {
             "/api/points-sorts", "/api/vie", "/api/energie", "/api/sort", "/api/sorts-max", "/api/metier", "/api/metier-oublier",
             "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver", "/api/autopilote", "/api/heros-action", "/api/heros-creer", "/api/animations", "/api/forge-rune", "/api/apparat", "/api/apparat-retirer", "/api/fusion");
 
+    /** Ce qu'un joueur normal peut faire. Toute autre route, nouvelle ou oubliee ici, est reservee aux comptes MJ. */
+    static final Set<String> JOUEUR = Set.of("/api/catalogue", "/api/etat", "/api/heros", "/api/heros-nom", "/api/forge", "/api/apparats", "/api/fusions",
+            "/api/encyclo", "/api/encyclo-taux", "/api/encyclo-objet", "/api/encyclo-monstre",
+            "/api/autopilote", "/api/heros-action", "/api/heros-creer", "/api/animations", "/api/forge-rune", "/api/apparat", "/api/apparat-retirer", "/api/fusion");
+
     private static final long MAX_KAMAS = 1_000_000_000L; // meme plafond que la commande admin KAMAS
     private static final int MAX_QUANTITY = 10_000, MAX_STACK = 1_000_000, MAX_SINGLE = 10, MAX_LINES = 3_000;
     private static final String BROKEN_ITEM = "Cet objet est mal décrit dans la base du serveur. Il pourrait bloquer ton personnage : il n'a pas été donné.";
@@ -85,6 +91,7 @@ final class MenuActions {
     // region Lectures
 
     Object read(String path, Map<String, String> query) {
+        if (!JOUEUR.contains(path)) exigerMj(find(queryInt(query, "perso", 0, 1, Integer.MAX_VALUE)));
         if (MenuPnj.READS.contains(path))
             return locked(queryInt(query, "perso", 0, 1, Integer.MAX_VALUE), player -> MenuPnj.read(path, query, player));
         switch (path) {
@@ -157,7 +164,12 @@ final class MenuActions {
 
     private Map<String, Object> state() {
         List<Object> players = new ArrayList<>();
-        for (Player player : connected()) players.add(describe(player));
+        boolean mj = false;
+        for (Player player : connected()) {
+            players.add(describe(player));
+            mj |= Mj.est(player);
+        }
+        if (!mj) return Map.of("persos", players);
 
         Map<String, Object> live = new LinkedHashMap<>();
         for (String rate : RATES.keySet()) live.put(rate, rate(rate));
@@ -181,7 +193,8 @@ final class MenuActions {
         info.put("nom", player.getName());
         // La fenetre peut passer d'un heros a l'autre : la page suit l'equipe
         info.put("equipe", Modules.HEROS ? org.starloco.locos.module.Heros.members(player).stream().map(Player::getName).toList() : List.of());
-        info.put("mj", MenuPnj.mj(player));
+        info.put("mj", Mj.est(player));
+        info.put("console", Mj.groupe(player));
         if (Modules.ANIMATIONS) {
             info.put("sansSorts", Animations.off(player.getId(), false));
             info.put("sansMorts", Animations.off(player.getId(), true));
@@ -256,6 +269,7 @@ final class MenuActions {
     // region Actions
 
     String act(String path, JsonNode body) {
+        if (!JOUEUR.contains(path)) exigerMj(find(body));
         if (MenuPnj.ACTIONS.contains(path))
             return withPlayer(find(body), player -> MenuPnj.act(path, body, player), MenuPnj.libre(path));
         switch (path) {
@@ -744,10 +758,19 @@ final class MenuActions {
         return node.asText();
     }
 
+    /** L'action vise toujours le personnage nomme dans la demande : donner le numero d'un MJ n'aide que ce MJ. */
+    private static void exigerMj(Player player) {
+        if (!Mj.est(player)) throw new MenuException(403, "Réservé aux comptes MJ. Le compte qui joue " + player.getName() + " est un compte joueur.");
+    }
+
     private static Player find(JsonNode body) {
+        if (connected().isEmpty()) return find(0);
+        return find(number(body, "perso", 1, Integer.MAX_VALUE, "Le personnage"));
+    }
+
+    private static Player find(int id) {
         List<Player> players = connected();
         if (players.isEmpty()) throw new MenuException("Aucun personnage connecté. Entre en jeu avec ton personnage, puis recommence.");
-        int id = number(body, "perso", 1, Integer.MAX_VALUE, "Le personnage");
         return players.stream().filter(player -> player.getId() == id).findFirst()
                 .orElseThrow(() -> new MenuException("Ce personnage n'est plus connecté."));
     }

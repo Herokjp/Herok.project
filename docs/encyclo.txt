@@ -12,6 +12,7 @@ Pas compris : etoiles du groupe et defis reussis (ils augmentent le butin). "Tir
 Sur ce serveur, la Chance n'augmente pas le butin, meme si le jeu l'ajoute a la prospection affichee.
 
 LIMITES
+- « Me le donner » et « Teleporter » : comptes MJ seulement (docs/admin.txt).
 - Dans le jeu, Echap ferme tout le menu (c'est preloader.js qui prend la touche) ; en rouvrant, on retrouve la meme fiche.
 - Les 3 505 armes etherees n'apparaissent que par la recherche ou par Armes > Armes etherees.
 - Monstres de quete : notes "introuvables sur les cartes". Echanges chez les PNJ : pas affiches.

@@ -11,7 +11,7 @@ VU="""const {w,barre}=V();const v=w.getBrowserViews().find(b=>b.webContents===ba
 let n=-1;try{n=await Promise.race([barre.executeJavaScript('[...document.links].filter(a=>!a.hidden).length'),new Promise(r=>setTimeout(()=>r(-1),1500))])}catch(e){}
 if(!v||barre.isCrashed())return null;const b=v.getBounds();return {x:Math.round((b.x-z[0]*f-(z[2]*f-742*k)/2)/k*10)/10,y:Math.round((b.y-z[1]*f-(z[3]*f-556*k)/2)/k*10)/10,n}"""
 def vu(): return E(VU)
-def pres(v,x): return isinstance(v,dict) and abs(v['x']-x)<1.2 and abs(v['y']-432.5)<1.5 and v['n']==5
+def pres(v,x): return isinstance(v,dict) and abs(v['x']-x)<1.2 and abs(v['y']-432.5)<1.5 and v['n']==6
 def pixels(n): # les boutons se voient-ils vraiment a l'ecran ?
     photo(n); from PIL import Image
     im=Image.open(R+n+'.png').convert('RGB'); g=E("return V().w.getContentBounds()"); v=[b for b in E(GEO)['v'] if b[0].startswith('data:')]
@@ -21,7 +21,7 @@ def garde(nom,sec,x): # jamais absent pendant sec secondes
     t=time.time(); mal=[]
     while time.time()-t<sec:
         v=vu()
-        if not (isinstance(v,dict) and v['n']==5): mal.append((round(time.time()-t,1),v))
+        if not (isinstance(v,dict) and v['n']==6): mal.append((round(time.time()-t,1),v))
         time.sleep(.4)
     v=vu(); ok(nom,not mal and pres(v,x),(v,mal[:3]))
 def attend(x,s=20):
@@ -37,7 +37,7 @@ try:
         if pres(vu(),63.7): r=i; break
     ok('place au depart',r is not None,vu()); print('titre',E('return V().w.getTitle()'),'| setTopBrowserView',E('return typeof V().w.setTopBrowserView')); ok('visibles',pixels('1-carte')>150)
     E(CAP%"return global.vraie.apply(c,a)"); time.sleep(16); n=E('return global.nb'); ok('lectures en 16 s <= 9',n<=9,n); print('   lectures',n)
-    for m in ('heros','atelier','heros'): # ouvrir et refermer, par le bouton, F9 et la croix
+    for m in ('heros','atelier','admin'): # ouvrir et refermer, par le bouton, F9 et la croix
         clic(m); time.sleep(.8); ok('ouvre '+m,geo()[2] is not None and pres(vu(),63.7),vu())
         if m=='atelier': x('touche','F9')
         else: clic(m)

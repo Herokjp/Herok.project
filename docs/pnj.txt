@@ -1,8 +1,9 @@
 MODE MJ ET PNJ
-Menu Outils (F9). Module : system.server.game.module.pnj
+Menu Admin, compte MJ seulement (docs/admin.txt). Module : system.server.game.module.pnj
 
 MODE MJ
-- Onglet Serveur, case « ... est MJ ». Enregistre pour ce personnage, garde apres un redemarrage. Decocher : joueur normal.
+- Sert a la console du jeu, pas au menu. Admin > Serveur, case « Mode MJ de ... ». Enregistre pour ce personnage, garde apres un
+  redemarrage. Decocher : joueur normal. Refuse si le compte du personnage n'est pas MJ.
 - Marche seulement depuis le menu de ce PC (memes protections que le reste du menu).
 - Console du jeu : ecrire /console dans la discussion, ou Ctrl + ². HELP donne les commandes, HELP NPC celles des PNJ.
 - Ce qui change pour le personnage :
@@ -13,7 +14,7 @@ MODE MJ
     il voit les combats fermes aux spectateurs, et une apparence speciale (.morph) reste en combat.
   Butin, experience, kamas, coffre, heros : rien ne change.
 
-ONGLET PNJ (visible en mode MJ)
+ONGLET PNJ (tout compte MJ)
 - PNJ de la carte ou l'on est, avec image. « Modifier » ouvre sa fiche.
 - Ajouter un PNJ sur ma case : recherche par nom ou numero. Il regarde du meme cote que le personnage.
 - Fiche : mettre sur ma case, tourner, place d'origine, retirer. Un PNJ d'origine retire se remet depuis la meme page.
@@ -38,7 +39,7 @@ Autre dossier : option Java -Dmenu.web=<dossier web>.
 ENREGISTREMENT
 Table module_pnj (base du jeu), creee toute seule. Aucune donnee ni script d'origine modifie. Relue au demarrage.
 Module coupe (system.server.game.module.pnj false) : jeu d'origine, textes compris ; les changements restent en base et reviennent si on le
-remet. Un personnage laisse en mode MJ le reste : decocher la case avant.
+remet. La case du mode MJ ne depend pas de ce module.
 
 COMMANDES MJ
 ADDNPC et DELNPC passent par ce module. Avant, elles ecrivaient dans la table npcs, que le serveur ne relit jamais : le PNJ

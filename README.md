@@ -21,7 +21,7 @@ Ils ne sont **pas** dans ce dépôt : une nouvelle installation part de zéro. I
 
 ## Commandes en jeu
 
-F9 ou les boutons à côté de la chaise ouvrent les menus. Dans la discussion : `.heros`, `.fusion`, `.auto`, `.anim`… Chaque module a sa notice dans `docs/`.
+F9 ou les boutons à côté de la chaise ouvrent les menus. La couronne (donner des objets, téléportation…) est réservée aux comptes MJ, voir `docs/admin.txt`. Dans la discussion : `.heros`, `.fusion`, `.auto`, `.anim`… Chaque module a sa notice dans `docs/`.
 
 ## Internet
 

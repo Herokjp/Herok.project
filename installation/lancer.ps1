@@ -232,8 +232,8 @@ if (Test-Port 5555) {
 # --- Blocage Internet dans le client : preloader.js modifie (original garde en preloader.js.original) ---
 function Get-Empreinte($f) { return (Get-FileHash -LiteralPath $f -Algorithm SHA1).Hash.ToLower() }
 $sceauOrigine = '1360aa6d23cbaf7f7cb4d6bab5c785998ef0368f'
-$sceauBlocage = 'ea3ae788e56fac1126b10786b4cdcc936db1b7d4'
-$sceauxAnciens = '1c02ffc98d481435d694cbddbc3ea8e74a70c11a', 'de66370bfe86cfafcd38925f99ba0fbb26ba0d29', 'c24cc6639fea45386db0688b92c779b16ce8698e', '8c1f38ac5dbf125d800e8e32220bfece08c3991e' # nos versions d'avant
+$sceauBlocage = '6c2f1a3a1bbb0df64ebd58466d7d15e55282975c'
+$sceauxAnciens = '1c02ffc98d481435d694cbddbc3ea8e74a70c11a', 'de66370bfe86cfafcd38925f99ba0fbb26ba0d29', 'c24cc6639fea45386db0688b92c779b16ce8698e', '8c1f38ac5dbf125d800e8e32220bfece08c3991e', 'ea3ae788e56fac1126b10786b4cdcc936db1b7d4' # nos versions d'avant
 $bloc = Join-Path $root 'preloader.js'
 $pre = Join-Path $client 'resources/app/preloader.js'
 if (-not (Test-Path -LiteralPath $pre)) { Stop-Msg "Fichier du client introuvable : $pre" }

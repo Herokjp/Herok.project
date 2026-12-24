@@ -159,14 +159,16 @@ if (process.type === 'browser') try {
   const page = html => 'data:text/html;charset=utf-8,' + encodeURIComponent('<!DOCTYPE html><meta charset="utf-8">' + html)
   // Les menus, dans l'ordre des boutons. La page dit lesquels existent (modules actifs) ; sans reponse, seul le coffre reste.
   const MENUS = {
-    outils: ['Outils', '<path class="b" d="M4.6 6V4.6Q4.6 2.2 7 2.2h6q2.4 0 2.4 2.4V6z" fill="#9b6a26"/><path class="b" d="M4.6 6h10.8v5.6H4.6z" fill="#865c21"/><path d="M8.8 5h2.4v3H8.8z" fill="#ff6600"/>',
+    outils: ['Coffre et personnage', '<path class="b" d="M4.6 6V4.6Q4.6 2.2 7 2.2h6q2.4 0 2.4 2.4V6z" fill="#9b6a26"/><path class="b" d="M4.6 6h10.8v5.6H4.6z" fill="#865c21"/><path d="M8.8 5h2.4v3H8.8z" fill="#ff6600"/>',
       '<path d="M6.4 3.8h7.2M6 9.6h2.2m3.6 0H14" stroke="#c79a55"/>'],
     encyclo: ['Encyclop\u00e9die', '<path d="M3.4 3.2h13.2v8.4H3.4z" fill="#2f6d8c"/><path class="p" d="M10 3.6Q7.400 1.700 4.400 2.500v7.700q3-.8 5.600 1 2.600-1.800 5.600-1V2.500Q12.600 1.700 10 3.600z" fill="#fff6d8"/>',
       '<path d="M10 3.800v7M5.700 4.600q1.700-.2 3 .5M5.700 6.700q1.700-.2 3 .5M14.300 4.600q-1.700-.2-3 .5M14.300 6.700q-1.700-.2-3 .5" stroke="#8a7a55"/>'],
     atelier: ['Atelier', '<path class="b" d="M9 6.400l2.200 1.300-3.300 5-2.200-1.400z" fill="#9b6a26"/><path class="m" d="M5.200 4.600L7.400 1.300l7 2.900 1.400 2.700-1.500 2.300-3-.9z" fill="#8d979c"/>',
       '<path d="M7.700 2.700l5.900 2.500" stroke="#dfe6e8"/>'],
     voyage: ['Voyage', '<circle class="b" cx="10" cy="7" r="5.200" fill="#c98a1d"/><circle cx="10" cy="7" r="3.700" fill="#fff6d8"/><path d="M10 7.900L8.800 6.700 12.500 4.300 11.200 7.900z" fill="#e02a10" stroke-width=".3"/><path d="M8.800 6.100L11.200 7.300 7.500 9.700z" fill="#4a2f0c" stroke-width=".3"/>', ''],
-    heros: ['H\u00e9ros', '<path class="b" d="M9.600 11.800q0-4 3.200-4t3.200 4z" fill="#c4501a"/><circle cx="12.800" cy="5.400" r="2.200" fill="#f0c08c"/><path class="b" d="M3.600 12.200q0-4.600 3.700-4.600t3.700 4.600z" fill="#3f7f3a"/><circle cx="7.300" cy="4.900" r="2.500" fill="#f0c08c"/>', '']
+    heros: ['H\u00e9ros', '<path class="b" d="M9.600 11.800q0-4 3.200-4t3.200 4z" fill="#c4501a"/><circle cx="12.800" cy="5.400" r="2.200" fill="#f0c08c"/><path class="b" d="M3.600 12.200q0-4.600 3.700-4.600t3.700 4.600z" fill="#3f7f3a"/><circle cx="7.300" cy="4.900" r="2.500" fill="#f0c08c"/>', ''],
+    admin: ['Admin (compte MJ)', '<path class="b" d="M4.4 9.200L3 3.700 6.900 5.900 10 1.800 13.100 5.900 17 3.700 15.600 9.200z" fill="#f2b51d"/><path d="M4.400 9.200h11.200v2.700H4.400z" fill="#b3261a"/>',
+      '<path d="M6.300 10.550h.1m3.550 0h.1m3.550 0h.1" stroke="#fff3c4" stroke-width="1.300" stroke-linecap="round"/>']
   }
   const PAS = 22.1 // d'une languette a la suivante, comme celles du jeu
   // Suite de la rangee " + , bouche, chaise ", dessinee en unites du jeu
@@ -340,6 +342,7 @@ if (process.type === 'browser') try {
     const mesurer = () => {
       placer(); veiller()
       if (!vivant()) return
+      essai(nommer)()
       c.executeJavaScript("(function(){var e=document.getElementById('flashContainer');if(!e)return null;var r=e.getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,h:r.height,cachee:document.hidden}})()")
         .then(r => {
           const f = c.getZoomFactor()
@@ -361,6 +364,13 @@ if (process.type === 'browser') try {
     // Coin opaque : la transparence n'est pas prise en charge, la page prend des coins presque droits
     const verifier = () => jeu.ouvert && jeu.panneau.webContents.capturePage({ x: 0, y: 0, width: 1, height: 1 })
       .then(i => { const b = i.toBitmap(); if (b.length > 3 && b[3] > 40) dire("document.documentElement.classList.add('plein')") }).catch(() => {})
+    // Autre personnage dans la fenetre, meme menu ferme : la page relit s'il est MJ et annonce ses menus
+    const nommer = () => {
+      const t = win.getTitle()
+      if (!jeu.pret || t === jeu.nomme) return
+      jeu.nomme = t
+      dire(`window.menuTitre&&menuTitre(${JSON.stringify(t)})`)
+    }
     const accueillir = () => dire(`window.menuOuvert&&menuOuvert(${JSON.stringify(win.getTitle())},'${jeu.menu}')`)
     // Boutons presents et bouton du menu ouvert
     const marquer = () => jeu.bouton.webContents.executeJavaScript(`document.body.style.setProperty('--l',${largeur()});for(const a of document.links){a.hidden=!${JSON.stringify(jeu.menus)}.includes(a.id);a.className=a.id==='${jeu.ouvert ? jeu.menu : ''}'?'actif':''}({hidden:document.hidden,n:[...document.links].filter(a=>!a.hidden).length})`).catch(() => {})
@@ -380,7 +390,7 @@ if (process.type === 'browser') try {
       jeu.panneau.setBackgroundColor('#00000000')
       p.on('did-navigate-in-page', (e, u) => { if (u.endsWith('#fermer')) jeu.fermer(); else if (u.includes('#menus-')) recevoir(u) })
       p.on('did-fail-load', (e, code, texte, u, principal) => { if (principal && code !== -3) { jeu.pret = false; p.loadURL(PANNE).catch(() => {}) } })
-      p.on('did-finish-load', essai(() => { jeu.pret = p.getURL().startsWith(ADRESSE); placer(); if (jeu.pret && jeu.ouvert) { accueillir(); setTimeout(verifier, 300) } }))
+      p.on('did-finish-load', essai(() => { jeu.pret = p.getURL().startsWith(ADRESSE); jeu.nomme = null; nommer(); placer(); if (jeu.pret && jeu.ouvert) { accueillir(); setTimeout(verifier, 300) } }))
       p.on('render-process-gone', () => { jeu.pret = false; jeu.fermer() })
       p.loadURL(ADRESSE + '?jeu=1').catch(() => {})
     })

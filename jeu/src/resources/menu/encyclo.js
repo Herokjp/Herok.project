@@ -440,7 +440,7 @@ function dessinerObjet(o) {
   const morceaux = [carteTitre(vignette('objet', o.id, o.type), o.nom, [`${singulier(o.genre)}, niveau ${o.niveau}, ${pluriel(o.pods, 'pod')}`])];
   if (o.refus) morceaux.push(noeud('p', o.refus));
   else {
-    const don = noeud('form', undefined, {className: 'e-don'}), l = noeud('label', 'Quantité '), q = noeud('input', undefined, {type: 'number', min: 1, max: catalogue?.quantiteMax || 10000, value: 1, required: true});
+    const don = noeud('form', undefined, {className: 'e-don mj-seul'}), l = noeud('label', 'Quantité '), q = noeud('input', undefined, {type: 'number', min: 1, max: catalogue?.quantiteMax || 10000, value: 1, required: true});
     l.append(q);
     don.append(noeud('button', 'Me le donner'), l);
     don.addEventListener('submit', e => { e.preventDefault(); surPerso('/api/objet', {id: o.id, quantite: Number(q.value), parfait: $('o-parfait').checked}, e.submitter); });
@@ -501,7 +501,7 @@ function dessinerObjet(o) {
   if (o.vendeurs.length) morceaux.push(titre('Vendu par'), listeDe(o.vendeurs.map(v => {
     const li = noeud('div', undefined, {className: 'e-lieu'}), bloc = noeud('div'), b = noeud('div', undefined, {className: 'boutons'});
     bloc.append(noeud('b', v.nom), noeud('small', `${nombre.format(v.prix)} ${v.monnaie === 'kamas' || v.monnaie === 'points' ? v.monnaie : '× ' + v.monnaie}, ${v.zone} [${v.x},${v.y}]`));
-    b.append(boutonLieu('À pied', '/api/autopilote', {carte: v.carte}), boutonLieu('Téléporter', '/api/teleport', {carte: v.carte}, 'second'));
+    b.append(boutonLieu('À pied', '/api/autopilote', {carte: v.carte}), boutonLieu('Téléporter', '/api/teleport', {carte: v.carte}, 'second mj-seul'));
     li.append(bloc, b);
     return li;
   }), 6));
@@ -523,7 +523,7 @@ function dessinerMonstre(m) {
   else morceaux.push(listeDe(m.lieux.map(l => {
     const li = noeud('div', undefined, {className: 'e-lieu'}), bloc = noeud('div'), b = noeud('div', undefined, {className: 'boutons'});
     bloc.append(noeud('b', l.nom), noeud('small', (l.fixe ? 'Groupe fixe, ' : '') + `${pluriel(l.cartes, 'carte')}, ` + (l.entree ? `entrée : ${l.entree.nom.replace(/ : .*/, '')}` : `par exemple [${l.x},${l.y}]`)));
-    b.append(boutonLieu('À pied', '/api/autopilote', l.entree ? {lieu: l.entree.cle} : {carte: l.carte}), boutonLieu('Téléporter', '/api/teleport', l.entree ? {lieu: l.entree.cle} : {carte: l.carte}, 'second'));
+    b.append(boutonLieu('À pied', '/api/autopilote', l.entree ? {lieu: l.entree.cle} : {carte: l.carte}), boutonLieu('Téléporter', '/api/teleport', l.entree ? {lieu: l.entree.cle} : {carte: l.carte}, 'second mj-seul'));
     li.append(bloc, b);
     return li;
   }), 5));

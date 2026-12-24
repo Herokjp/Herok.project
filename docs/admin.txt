@@ -1,0 +1,39 @@
+MENU ADMIN (comptes MJ)
+Sixieme bouton, une couronne, visible seulement si le compte qui joue est un compte MJ.
+  Objets          se donner n'importe quel objet
+  Personnage      niveau, experience, kamas, points, vie, energie, sorts, metiers
+  Teleportation   lieux, zaaps, coordonnees, numero de carte
+  PNJ             poser, deplacer, boutique, dialogue (docs/pnj.txt) ; le mode MJ n'est plus necessaire pour cet onglet
+  Serveur         taux, console du jeu (mode MJ), sauvegarde
+Dans l'encyclopedie, « Me le donner » et « Teleporter » ne sont visibles que pour un MJ. « A pied » reste pour tous.
+
+QUI EST MJ
+Dans game\game.config.properties, puis relancer le serveur :
+  system.server.game.mj.comptes test
+Noms de COMPTES (pas de personnages), separes par des virgules, majuscules sans importance.
+- Installation neuve : « test » est deja inscrit. Installation existante : ajouter la ligne a la main.
+- Ligne absente ou vide : personne, sauf un personnage qui a deja un groupe d'administrateur du serveur.
+- Etre un compte MJ ne change rien en jeu : double-clic = autopilote, aura visible, echanges normaux.
+- La console du jeu demande en plus la case « Mode MJ » (Admin > Serveur), qui, elle, a des effets : voir docs/pnj.txt.
+  La case est refusee a un personnage dont le compte n'est pas MJ.
+
+HEROS
+C'est le compte du personnage choisi a la connexion (la fenetre) qui compte.
+- Fenetre d'un MJ qui joue un heros d'un compte normal : Admin reste, et agit sur le heros joue.
+- Fenetre d'un compte normal qui joue un personnage du MJ : ni Admin, ni console, ni teleportation par la carte du monde.
+
+CONTROLE PAR LE SERVEUR (MenuActions.JOUEUR)
+Une route absente de cette liste est reservee aux MJ, et repond 403 sinon. Le personnage est obligatoire, en jeu, et l'action
+ne touche que lui (taux et sauvegarde : tout le serveur).
+  Joueur, lecture : catalogue etat heros heros-nom forge apparats fusions encyclo encyclo-taux encyclo-objet encyclo-monstre
+  Joueur, action  : autopilote heros-action heros-creer animations forge-rune apparat apparat-retirer fusion
+  MJ, lecture     : objets cartes pnj pnj-fiche pnj-cherche pnj-phrases
+  MJ, action      : objet xp niveau kamas caracteristiques points-sorts vie energie sort sorts-max metier metier-oublier zaaps
+                    teleport taux sauver mj pnj-poser pnj-place pnj-vente pnj-dit pnj-annuler
+Commandes de discussion des modules (.heros .fusion .auto .anim .rune .apparat .classeur .butin .coffre) : aucune n'administre.
+
+LIMITE
+Le menu sert un seul PC : quelqu'un assis devant ce PC pendant que le personnage du MJ est en jeu peut l'administrer, depuis un
+navigateur par exemple. Il ne peut rien donner a un personnage d'un compte normal.
+
+ESSAIS : tests/mj (mj.sh cle | absente | vide | page | electron).

@@ -12,7 +12,7 @@ def attend(n=60):
 try:
     lance('1920x1080'); attend()
     if mode=='heros':
-        ok('cinq boutons',vus()=='outils,encyclo,atelier,voyage,heros',vus())
+        ok('six boutons',vus()=='outils,encyclo,atelier,voyage,heros,admin',vus())
         clic('heros'); time.sleep(1); e=pan(ETAT); ok('ouvre heros',geo()[2] and e['menu']=='heros' and e['onglets']==[] and actif()=='heros',e); photo('4-heros')
         x('touche','F9'); time.sleep(.3); ok('F9 ferme',geo()[2] is None); x('touche','F9'); time.sleep(.4); ok('F9 rouvre heros',geo()[2] and pan(ETAT)['menu']=='heros'); clic('heros'); ok('second clic ferme',geo()[2] is None)
         T=E("""const {barre,pan}=V(),r=[];for(const m of ['encyclo','outils','voyage','atelier','encyclo','heros']){const t=Date.now();barre.executeJavaScript(`document.getElementById('${m}').click()`,true);let e;do{await new Promise(f=>setTimeout(f,3));e=await pan.executeJavaScript("document.body.dataset.menu")}while(e!==m&&Date.now()-t<3000);const im=(await pan.capturePage()).toBitmap();let b=0,n=0;for(let i=0;i<im.length;i+=404){n++;if(im[i]>250&&im[i+1]>250&&im[i+2]>250)b++}r.push([m,Date.now()-t+' ms','blanc '+Math.round(100*b/n)+' %'])}return r"""); print('changement',T)
@@ -29,9 +29,9 @@ try:
         for im in ('jeu2','combat','vide'):
             E(f"V().w.webContents.executeJavaScript(\"document.querySelector('#flashContainer img').src='file:///home/claude/menus-test/{im}.png';0\")"); time.sleep(10); f,b,p=geo(); print(im,b); photo('6-'+im)
     else:
-        print('boutons',vus()); ok('modules coupes : atelier absent',vus()=='outils,encyclo,voyage',vus())
-        clic('voyage'); time.sleep(.5); e=pan(ETAT); ok('voyage sans autopilote',e['menu']=='voyage' and e['onglets']==[] and e['titre']=='Voyage',e); photo('7-coupe')
-        clic('voyage')
+        print('boutons',vus()); ok('modules coupes : atelier absent',vus()=='outils,encyclo,admin',vus())
+        clic('admin'); time.sleep(.5); e=pan(ETAT); ok('admin sans modules',e['menu']=='admin' and e['titre']=='Admin',e); photo('7-coupe')
+        clic('admin')
         # ancien preloader : la page garde sa rangee
         pan("menuOuvert('Encyclun - Dofus')"); ok('repli ancien preloader',pan(ETAT)['ligne']); pan("menuFerme()")
         # serveur arrete puis relance

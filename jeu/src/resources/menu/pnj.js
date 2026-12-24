@@ -1,5 +1,5 @@
 'use strict';
-/* Mode MJ et onglet PNJ. Utilise les fonctions de menu.js et modules.js. */
+/* Mode MJ et onglet PNJ du menu Admin. Utilise les fonctions de menu.js et modules.js. */
 DESSINS.pnj = 'M12 2a4.500 4.500 0 1 0 .1 0zM4 22q0-10 8-10t8 10z';
 const PHRASE = {fermer: 'Au revoir.', dire: "Dis-m'en plus.", teleporter: 'Emmène-moi.', soigner: 'Soigne-moi.', boutique: 'Montre-moi ce que tu vends.', banque: 'Ouvre ma banque.', donner: 'Donne-moi ça.'};
 const GESTE = {fermer: 'Ferme la discussion', dire: 'Il dit autre chose', teleporter: 'Il téléporte', soigner: 'Il soigne', boutique: 'Il ouvre sa boutique', banque: 'Il ouvre la banque', donner: 'Il donne un objet'};
@@ -21,12 +21,9 @@ function vuePnj(vue) {
 
 /* Appele a chaque lecture de l'etat (menu.js) */
 window.montrerMj = () => {
-  const mj = !!catalogue.modules.pnj;
-  $('n-mj').hidden = !mj || !perso;
-  $('t-pnj').hidden = !mj || !perso?.mj;
-  if (!perso) return;
-  $('n-mj-actif').checked = perso.mj;
-  ecrire('n-mj-nom', `${perso.nom} est MJ`);
+  if (!perso || !admin) return;
+  $('n-mj-actif').checked = perso.console;
+  ecrire('n-mj-nom', `Mode MJ de ${perso.nom}`);
   if ($('p-pnj').hidden) return;
   // Autre carte ou autre personnage : la fiche ouverte n'a plus de sens.
   if (pnjVue !== 'liste' && pnjCarte && perso.id + '-' + perso.carte !== pnjCarte) vuePnj('liste');
@@ -129,7 +126,7 @@ function chercheur(titre, texte, action) {
       const moi = ++numero;
       if (!champ.value.trim()) return vider(liste);
       try {
-        const r = await appel('/api/objets?' + new URLSearchParams({q: champ.value}));
+        const r = await appel('/api/objets?' + new URLSearchParams({perso: perso?.id || 0, q: champ.value}));
         if (moi !== numero) return;
         vider(liste, ...(r.objets.length ? r.objets.slice(0, 5).map(o => avecImage(vignette('objet', o.id, o.genre),
           ligne(o.nom, `${o.type}, niveau ${o.niveau}`, texte, b => action(o, b)))) : [noeud('li', 'Aucun objet ne correspond.')]));

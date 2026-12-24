@@ -42,6 +42,7 @@ public final class Modules {
         PNJ = active(properties, "pnj");
         AURA = active(properties, "aura");
         AURA_TIER1 = active(properties, "aura.tier1", false);
+        Mj.load(properties);
         try {
             double chance = Double.parseDouble(properties.getProperty(PREFIX + "tiers.chance", "10").trim().replace(',', '.'));
             if (chance >= 0) Tiers.CHANCE = Math.min(100, chance);

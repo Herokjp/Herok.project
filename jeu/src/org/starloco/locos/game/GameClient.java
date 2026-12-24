@@ -897,7 +897,8 @@ public class GameClient {
             return;
         }
         // Avec le double-clic sur la carte, le client d'un joueur ordinaire peut proposer ces commandes : refusees, sans l'exclure.
-        if (this.player.getGroup() == null)
+        // Un personnage MJ appele comme heros par la fenetre d'un compte ordinaire ne lui prete pas ses droits.
+        if (this.player.getGroup() == null || !org.starloco.locos.module.Mj.est(this.player))
             return;
         // La fenetre a pu passer a un autre heros : les commandes sont pour celui qu'elle joue.
         if (this.adminUser == null || this.adminUser.getPlayer() != this.player) this.adminUser = new CommandAdmin(this.player);
@@ -1330,7 +1331,7 @@ public class GameClient {
     // T?l?portation de MJ
     private void goToMap(String packet) {
         // Double-clic sur la carte du monde : teleportation pour le staff, autopilote pour un joueur.
-        boolean staff = this.player.getGroup() != null && !this.player.getGroup().isPlayer();
+        boolean staff = org.starloco.locos.module.Mj.groupe(this.player) && org.starloco.locos.module.Mj.est(this.player);
         if (!staff && !org.starloco.locos.module.Modules.AUTOPILOTE)
             return;
 

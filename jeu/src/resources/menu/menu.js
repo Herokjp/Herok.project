@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const nombre = new Intl.NumberFormat('fr-FR');
 const jeton = document.querySelector('meta[name=jeton]').content;
 const TAUX = {xp: 'Expérience', drop: 'Butin', kamas: 'Kamas', job: 'Métiers', fm: 'Forgemagie', honor: 'Honneur'};
-let catalogue = null, etat = null, perso = null, groupe = '', tauxTouches = false, minuterie;
+let catalogue = null, etat = null, perso = null, groupe = '', tauxTouches = false, minuterie, admin = false;
 
 function normal(texte) {
   return texte.toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -70,7 +70,7 @@ function surPerso(chemin, corps, bouton) {
 
 /* Dans la fenetre du jeu : preloader.js ouvre /?jeu=1 dans un panneau, appelle menuOuvert et menuFerme, et le ferme quand l'adresse finit par #fermer */
 const enJeu = new URLSearchParams(location.search).has('jeu');
-let ouvert = true, titreVu = '', titreJeu = '';
+let ouvert = true, titreJeu = '';
 document.documentElement.classList.toggle('jeu', enJeu);
 $('fermer').hidden = !enJeu;
 function fermerMenu() {
@@ -85,7 +85,13 @@ window.menuOuvert = (titre, menu) => {
   $('menus').hidden = !!menu; // un preloader.js d'avant les menus separes n'en nomme aucun : la page garde alors sa propre rangee
   if (menu) montrerMenu(menu);
   $('message').textContent = '';
+  menuTitre(titre);
+};
+// Le personnage de la fenetre a pu changer : appele aussi menu ferme, pour montrer ou cacher le bouton Admin.
+let manques = 0;
+window.menuTitre = titre => {
   titreJeu = titre;
+  manques = 0;
   Promise.resolve(enCours).then(actualiser);
 };
 
@@ -101,6 +107,10 @@ async function lireEtat() {
     return;
   }
   const choix = $('perso'), ancien = Number(choix.value), avant = perso?.nom;
+  // Dans le jeu, le menu est celui du personnage nomme dans le titre de sa fenetre, pas celui d'une autre fenetre.
+  const nom = titreJeu.split(/[^\p{L}\p{N}-]+/u)[0];
+  const mien = etat.persos.find(p => p.nom === nom) || etat.persos.find(p => p.equipe.includes(nom));
+  if (mien) etat.persos = [mien];
   const ids = etat.persos.map(p => p.id + p.nom + p.niveau).join();
   if (choix.dataset.ids !== ids) {
     choix.dataset.ids = ids;
@@ -113,12 +123,14 @@ async function lireEtat() {
     choix.disabled = !etat.persos.length;
     document.body.classList.toggle('seul', etat.persos.length < 2);
   }
-  // Plusieurs jeux ouverts : prendre le personnage nomme dans le titre de cette fenetre.
-  if (titreJeu !== titreVu) {
-    const nom = titreJeu.split(/[^\p{L}\p{N}-]+/u)[0], ici = etat.persos.find(p => p.nom === nom) || etat.persos.find(p => p.equipe.includes(nom));
-    if (ici) { choix.value = ici.id; titreVu = titreJeu; }
-  }
   montrerPerso();
+  // Personnage introuvable (il entre en jeu, ou la fenetre passe d'un heros a l'autre) : relire avant de conclure.
+  if (!enJeu) montrerAdmin(!!perso?.mj);
+  else if (mien) { manques = 0; montrerAdmin(mien.mj); }
+  else if (titreJeu) {
+    if (++manques > 1) montrerAdmin(false);
+    if (manques < 6) setTimeout(actualiser, 1500);
+  }
   montrerTaux();
   montrerHeros();
   window.montrerMj?.(); // pnj.js
@@ -133,6 +145,14 @@ function dejaRecharge() {
   } catch (e) {
     return true;
   }
+}
+
+/* Menu Admin et actions .mj-seul de l'encyclopedie. Le serveur refuse de toute facon ces demandes a un compte joueur. */
+function montrerAdmin(oui) {
+  admin = oui;
+  document.body.classList.toggle('mj', oui);
+  for (const o of onglets) if (o.dataset.menu === 'admin') o.hidden = !oui || (o.id === 't-pnj' && !catalogue.modules.pnj);
+  if (oui && !objetsVus) chercherObjets();
 }
 
 function avis(texte) {
@@ -152,9 +172,10 @@ function montrerPerso() {
   }
   if (!perso) {
     avis('Connecte-toi au jeu avec un personnage : il apparaîtra ici tout seul.');
-    for (const id of ['p-xp', 'p-capital', 'p-sorts']) ecrire(id, '');
+    for (const id of ['p-xp', 'p-capital', 'p-sorts', 'p-reserve']) ecrire(id, '');
     $('p-barre').value = 0;
     vider($('p-metiers'));
+    vider($('e-metiers'));
     delete $('p-metiers').dataset.vu;
     return;
   }
@@ -165,6 +186,7 @@ function montrerPerso() {
   ecrire('r-lieu', `${perso.zone} [${perso.x},${perso.y}]`);
   ecrire('p-capital', `(${nombre.format(perso.capital)} en réserve)`);
   ecrire('p-sorts', `(${nombre.format(perso.pointsSorts)} en réserve)`);
+  ecrire('p-reserve', `En réserve : ${nombre.format(perso.capital)} points de caractéristiques, ${nombre.format(perso.pointsSorts)} points de sorts.`);
   const max = perso.niveau >= catalogue.niveauMax;
   ecrire('p-xp', max ? `Niveau ${perso.niveau}, le maximum.`
     : `Niveau ${perso.niveau}. Encore ${nombre.format(perso.xpFin - perso.xp)} points d'expérience avant le suivant.`);
@@ -177,7 +199,10 @@ function montrerPerso() {
   const vu = perso.id + JSON.stringify(perso.metiers);
   if ($('p-metiers').dataset.vu !== vu) {
     $('p-metiers').dataset.vu = vu;
-    vider($('p-metiers'), ...catalogue.metiers.filter(m => perso.metiers[m.id]).map(m => ligne(m.nom, `Niveau ${perso.metiers[m.id]}`,
+    const appris = catalogue.metiers.filter(m => perso.metiers[m.id]);
+    $('e-sans-metier').hidden = appris.length > 0;
+    vider($('e-metiers'), ...appris.map(m => { const li = noeud('li', m.nom); li.append(noeud('b', `niveau ${perso.metiers[m.id]}`)); return li; }));
+    vider($('p-metiers'), ...appris.map(m => ligne(m.nom, `Niveau ${perso.metiers[m.id]}`,
       'Oublier', b => confirm(`Oublier le métier ${m.nom} ? Son niveau sera perdu.`) && surPerso('/api/metier-oublier', {id: m.id}, b), 'second')));
   }
 }
@@ -221,7 +246,6 @@ function preparer(donnees) {
   }
   for (const [onglet, module] of [['t-forge', 'forge'], ['t-apparat', 'apparat'], ['t-fusion', 'tiers'], ['t-auto', 'auto']]) $(onglet).hidden = !catalogue.modules[module];
   suivreMenus();
-  chercherObjets();
   montrerLieux();
   montrerDestinations();
 }
@@ -267,8 +291,9 @@ async function montrerHeros() {
 /* Objets */
 let recherche = 0, objetsVus = 0, attente;
 async function chercherObjets(suite = false) {
+  if (!perso) return;
   const numero = ++recherche;
-  const p = new URLSearchParams({q: $('o-q').value, type: $('o-type').value, min: $('o-min').value, max: $('o-max').value, debut: suite ? objetsVus : 0});
+  const p = new URLSearchParams({perso: perso.id, q: $('o-q').value, type: $('o-type').value, min: $('o-min').value, max: $('o-max').value, debut: suite ? objetsVus : 0});
   try {
     const r = await appel('/api/objets?' + p);
     if (numero !== recherche) return;
@@ -304,7 +329,7 @@ $('f-metier').addEventListener('submit', e => {
   e.preventDefault();
   surPerso('/api/metier', {id: Number($('p-metier').value), niveau: Number($('p-metier-niveau').value)}, e.submitter);
 });
-$('perso').addEventListener('change', () => { montrerPerso(); montrerHeros(); });
+$('perso').addEventListener('change', () => { montrerPerso(); if (!enJeu) montrerAdmin(!!perso?.mj); montrerHeros(); });
 $('t-heros').addEventListener('click', () => setTimeout(montrerHeros));
 $('h-coffre').addEventListener('click', e => surPerso('/api/heros-action', {action: 'coffre', nom: ''}, e.currentTarget));
 for (const c of [$('p-anim-sorts'), $('p-anim-morts')]) c.addEventListener('change', () =>
@@ -343,7 +368,7 @@ $('f-coord').addEventListener('submit', async e => {
   e.preventDefault();
   const x = Number($('l-x').value), y = Number($('l-y').value);
   try {
-    const {cartes} = await appel(`/api/cartes?x=${x}&y=${y}`);
+    const {cartes} = await appel(`/api/cartes?perso=${perso ? perso.id : 0}&x=${x}&y=${y}`);
     vider($('l-cartes'), ...cartes.map(c => ligne(c.zone, `[${x},${y}], carte ${c.carte}`, 'Y aller', b => surPerso('/api/teleport', {carte: c.carte}, b))));
     ecrire('l-cartes-info', !cartes.length ? `Aucune carte en [${x},${y}].`
       : cartes.length > 1 ? 'Plusieurs cartes ont ces coordonnées : extérieur, maisons, souterrains.' : '');
@@ -361,6 +386,7 @@ $('f-carte').addEventListener('submit', e => {
 /* Serveur */
 $('s-zaaps').addEventListener('change', () => { tauxTouches = true; });
 function montrerTaux() {
+  if (!etat.taux) return; // aucun compte MJ en jeu
   if (!tauxTouches) {
     for (const cle in TAUX) if (document.activeElement !== $('s-' + cle)) $('s-' + cle).value = etat.taux[cle];
     $('s-zaaps').checked = etat.taux.zaaps;
@@ -377,12 +403,12 @@ $('f-taux').addEventListener('submit', async e => {
   e.preventDefault();
   const corps = {zaaps: $('s-zaaps').checked, garder: e.submitter?.value === 'oui'};
   for (const cle in TAUX) corps[cle] = Number($('s-' + cle).value);
-  if (await agir('/api/taux', corps, e.submitter)) tauxTouches = false;
+  if (await surPerso('/api/taux', corps, e.submitter)) tauxTouches = false;
 });
-$('s-sauver').addEventListener('click', e => agir('/api/sauver', {}, e.currentTarget));
+$('s-sauver').addEventListener('click', e => surPerso('/api/sauver', {}, e.currentTarget));
 
 /* Menus : un bouton du jeu chacun (preloader.js), avec ses onglets (data-menu dans index.html). Un onglet cache par son module disparait, un menu vide aussi. */
-const MENUS = {outils: 'Outils', encyclo: 'Encyclopédie', atelier: 'Atelier', voyage: 'Voyage', heros: 'Héros'};
+const MENUS = {outils: 'Personnage', encyclo: 'Encyclopédie', atelier: 'Atelier', voyage: 'Voyage', heros: 'Héros', admin: 'Admin'};
 const dernier = {}; // dernier onglet ouvert de chaque menu
 let menusVus = '';
 const ongletsDe = menu => onglets.filter(o => o.dataset.menu === menu && !o.hidden);

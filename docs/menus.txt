@@ -1,10 +1,12 @@
 MENUS SEPARES DANS LE JEU
-Cinq petits boutons au-dessus de la discussion, a la suite de la chaise :
-  Coffre     Outils        se donner des objets, Personnage, Serveur, coffre partage
+Six petits boutons au-dessus de la discussion, a la suite de la chaise :
+  Coffre     Personnage    coffre partage, etat, metiers, animations de combat
   Livre      Encyclopedie  objets et monstres
   Marteau    Atelier       Fusion, Forgemagie, Apparats
-  Boussole   Voyage        Teleportation, Autopilote
-  Deux tetes Heros         jouer plusieurs personnages dans la meme fenetre
+  Boussole   Voyage        Autopilote (a pied)
+  Deux tetes Heros         jouer et creer plusieurs personnages dans la meme fenetre
+  Couronne   Admin         compte MJ seulement : objets, niveau, teleportation, PNJ, serveur (docs/admin.txt)
+- Le menu d'une fenetre du jeu est toujours celui du personnage de cette fenetre. Il suit un changement de personnage en 2 s environ.
 - Un clic ouvre, un second clic ferme, un clic sur un autre bouton change de menu.
 - Le bouton du menu ouvert devient orange. F9 rouvre le dernier menu ; Echap et la croix ferment.
 - Chaque menu garde son onglet, sa recherche et sa place tant que le jeu reste ouvert.
@@ -22,4 +24,3 @@ FICHIERS A INSTALLER (les trois ensemble)
 preloader.js, lancer.ps1  -> a cote de l'ancien lancer.ps1
 game-modules.jar          -> game\ (contient aussi le mode heros)
 login.jar                 -> inchange, celui de livrable-menujeu
-sha256 de game-modules.jar : 14f3c208c73d7419f5765ff1c8c490f06f1caba1a4487ecff04c4214153b5fd5
