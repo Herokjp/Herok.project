@@ -20,6 +20,7 @@ import org.starloco.locos.game.world.World;
 import org.starloco.locos.job.JobStat;
 import org.starloco.locos.kernel.Config;
 import org.starloco.locos.module.Animations;
+import org.starloco.locos.module.Donjons;
 import org.starloco.locos.module.Mj;
 import org.starloco.locos.module.Modules;
 import org.starloco.locos.kernel.Constant;
@@ -54,7 +55,7 @@ final class MenuActions {
     static final Set<String> READS = avec(MenuPnj.READS, MenuObjets.READS, "/api/catalogue", "/api/etat", "/api/objets", "/api/cartes", "/api/heros", "/api/heros-nom", "/api/forge", "/api/apparats", "/api/fusions", "/api/encyclo", "/api/encyclo-taux", "/api/encyclo-objet", "/api/encyclo-monstre");
     static final Set<String> ACTIONS = avec(MenuPnj.ACTIONS, MenuObjets.ACTIONS, "/api/objet", "/api/xp", "/api/niveau", "/api/kamas", "/api/caracteristiques",
             "/api/points-sorts", "/api/vie", "/api/energie", "/api/sort", "/api/sorts-max", "/api/metier", "/api/metier-oublier",
-            "/api/zaaps", "/api/teleport", "/api/taux", "/api/sauver", "/api/autopilote", "/api/heros-action", "/api/heros-creer", "/api/animations", "/api/forge-rune", "/api/apparat", "/api/apparat-retirer", "/api/fusion");
+            "/api/zaaps", "/api/teleport", "/api/taux", "/api/donjons", "/api/sauver", "/api/autopilote", "/api/heros-action", "/api/heros-creer", "/api/animations", "/api/forge-rune", "/api/apparat", "/api/apparat-retirer", "/api/fusion");
 
     /** Ce qu'un joueur normal peut faire. Toute autre route, nouvelle ou oubliee ici, est reservee aux comptes MJ. */
     static final Set<String> JOUEUR = Set.of("/api/catalogue", "/api/etat", "/api/heros", "/api/heros-nom", "/api/forge", "/api/apparats", "/api/fusions",
@@ -187,7 +188,8 @@ final class MenuActions {
         } catch (IOException e) {
             saved.clear(); // la page indique alors que le fichier n'est pas lisible
         }
-        return Map.of("persos", players, "taux", live, "enregistre", saved);
+        return Map.of("persos", players, "taux", live, "enregistre", saved,
+                "donjons", Map.of("actif", Modules.DONJONS, "salles", Donjons.salles(), "min", Donjons.MIN, "max", Donjons.MAX));
     }
 
     private static Map<String, Object> describe(Player player) {
@@ -279,6 +281,8 @@ final class MenuActions {
         switch (path) {
             case "/api/taux":
                 return rates(body);
+            case "/api/donjons":
+                return dungeons(body);
             case "/api/sauver":
                 return save();
             case "/api/objet": {
@@ -698,6 +702,24 @@ final class MenuActions {
         }
         return keep ? "Taux appliqués et enregistrés. Ils resteront après un redémarrage."
                 : "Taux appliqués jusqu'au prochain redémarrage du serveur.";
+    }
+
+    /** Donjons courts : tout de suite, et garde apres un redemarrage. */
+    private String dungeons(JsonNode body) {
+        boolean active = flag(body, "actif");
+        int rooms = number(body, "salles", Donjons.MIN, Donjons.MAX, "Le nombre de salles");
+        String key = "system.server.game.module.donjons";
+        try {
+            ConfigFile.write(configPath(), Map.of(key, String.valueOf(active), key + ".salles", String.valueOf(rooms)));
+        } catch (IOException e) {
+            Main.logger.error("Menu : game.config.properties n'a pas pu etre ecrit ({})", e.getClass().getSimpleName());
+            throw new MenuException(500, "Le fichier de configuration n'a pas pu être écrit. Rien n'a été changé.");
+        }
+        return inGame(() -> {
+            Donjons.regler(active, rooms);
+            return active ? "Donjons courts : " + rooms + " salles au plus, boss compris. Le réglage est enregistré."
+                    : "Donjons d'origine, avec toutes leurs salles. Le réglage est enregistré.";
+        });
     }
 
     private String save() {

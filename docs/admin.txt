@@ -4,7 +4,7 @@ Sixieme bouton, une couronne, visible seulement si le compte qui joue est un com
   Personnage      niveau, experience, kamas, points, vie, energie, sorts, metiers
   Teleportation   lieux, zaaps, coordonnees, numero de carte
   PNJ             poser, deplacer, boutique, dialogue (docs/pnj.txt) ; le mode MJ n'est plus necessaire pour cet onglet
-  Serveur         taux, console du jeu (mode MJ), sauvegarde
+  Serveur         taux, donjons courts (docs/donjons-courts.txt), console du jeu (mode MJ), sauvegarde
 Dans l'encyclopedie, « Me le donner » et « Teleporter » ne sont visibles que pour un MJ. « A pied » reste pour tous.
 
 QUI EST MJ
@@ -29,7 +29,7 @@ ne touche que lui (taux et sauvegarde : tout le serveur).
   Joueur, action  : autopilote heros-action heros-creer animations forge-rune apparat apparat-retirer fusion
   MJ, lecture     : objets objets-fiche objets-sac objets-changes cartes pnj pnj-fiche pnj-cherche pnj-phrases
   MJ, action      : objet xp niveau kamas caracteristiques points-sorts vie energie sort sorts-max metier metier-oublier zaaps
-                    teleport taux sauver mj pnj-poser pnj-place pnj-vente pnj-dit pnj-annuler objets-modele objets-exemplaire
+                    teleport taux donjons sauver mj pnj-poser pnj-place pnj-vente pnj-dit pnj-annuler objets-modele objets-exemplaire
                     objets-annuler
 Commandes de discussion des modules (.heros .fusion .auto .anim .rune .apparat .classeur .butin .coffre) : aucune n'administre.
 

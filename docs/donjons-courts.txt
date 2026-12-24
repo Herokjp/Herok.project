@@ -1,0 +1,88 @@
+DONJONS COURTS
+Un donjon garde au plus 4 combats : la première salle, une salle du milieu, la salle la plus forte avant le boss, puis le boss.
+Quand tu gagnes, tu arrives directement dans la prochaine salle gardée. À l'entrée : « Donjon court : 4 salles sur 10. »
+Un donjon qui a déjà 4 salles ou moins ne change pas.
+
+RÉGLER
+Menu Admin > Serveur > Donjons (comptes MJ seulement) : case « Donjons courts » et nombre de salles (2 à 10, boss compris).
+C'est appliqué tout de suite, même au milieu d'un donjon, et gardé après un redémarrage.
+Sans le menu, dans game\game.config.properties, puis relancer le serveur :
+  system.server.game.module.donjons false        donjons d'origine
+  system.server.game.module.donjons.salles 4     nombre de salles
+Lignes absentes : donjons courts, 4 salles.
+
+CE QUI NE CHANGE PAS
+Clef, trousseau, récompenses et PNJ de sortie, défaite, coupure et retour, groupe et héros, autopilote, encyclopédie.
+Monstres, expérience et butin de chaque salle gardée : aucune compensation pour les salles sautées.
+
+CE QU'ON PERD
+Colonne XP du tableau : part de l'expérience des monstres du donjon qui reste, en %. En moyenne les deux tiers : le boss et la
+salle la plus forte pèsent lourd (de 40 % aux Forgerons à 99 % au Chêne Mou). Le butin des salles sautées est perdu aussi.
+Comme on fait environ deux fois moins de combats, un donjon court rapporte plus par combat, mais moins par clef.
+Aucun objet ne devient introuvable. Cinq monstres ne sont plus dans aucune salle avec le réglage à 4 : Abraknyde et Araknotron Irascibles,
+Glutin de Nowel, Envoyé des Abysses, Craqueleur Céleste (couper le module pour les capturer).
+
+TABLEAU (« gardées » : rang des salles à combat, dans l'ordre du donjon)
+  Donjon                     avant après  gardées      XP  cartes gardées
+  Abraknydes                    11     4  1 5 10 11    68  8713 8721 8711 10234
+  Arche d'Otomaï                 7     4  1 3 6 7      71  11067 11074 11073 11235
+  Blops                          8     4  1 4 7 8      56  11879 11882 11885 11887/11888/11889/11890
+  Bouftous                      10     4  1 5 9 10     75  2073 2077 2082 2083
+  Bulbes                         6     4  1 2 3 6      66  8291 8295 8290 8296
+  Bworker                        8     4  1 4 7 8      74  7519 7522 7525 7526
+  Bworks                         8     4  1 2 4 8      63  9750 9751 9755 9760
+  Canidés                        9     4  1 4 6 9      62  9650 9656 9658 9648
+  Canopée du Kimbo               8     4  1 4 7 8      74  11108 11115 11128 11133
+  Champs                         7     4  1 3 4 7      71  9768 9770 9771 9774
+  Château du Wa Wabbit           8     4  1 3 6 8      60  1767 1769 1772 1774
+  Chêne Mou                      5     4  1 2 4 5      99  8714 9121 9125 10153
+  Craqueleurs                    9     4  1 4 8 9      66  9578 9583 9587 9580
+  Donjon des Wabbits             8     4  1 4 6 8      67  1783 1786 1788 1789
+  Dragoeufs                      9     4  1 3 6 9      75  10098 10100 10103 10109
+  Dragon Cochon                 10     4  1 5 9 10     64  8541 8544 8548 8549
+  Ensablé                        9     4  1 4 7 9      51  10156 10159 10162 10164
+  Forgerons                     14     4  1 7 13 14    40  2085 2096 2090 2099
+  Fungus                         7     4  1 2 6 7      78  11931 11932 11940 11941
+  Goulet du Rasboul              7     4  1 3 6 7      75  11259 11263 11266 11267
+  Grotte Hesque                  7     4  1 3 6 7      62  10814 11075 11078 11079
+  Ilyzaelle                      5     4  1 2 4 5      80  11971 11973 11974 11976
+  Incarnam                       4     4  toutes      100  inchangé
+  Kitsounes                      6     4  1 3 5 6      76  8303 8310 8305 8314
+  Koulosse                       6     4  1 3 5 6      71  8950 8953 8964 8965
+  Laboratoire du Tynril          7     4  1 2 5 7      77  10807 10808 10811 10812
+  Larves                         8     4  1 3 6 8      73  6691 6710 6723 8203
+  Nowel                          9     4  1 2 4 9      66  9981 9993 10020 10025
+  Nowel 2                        9     4  1 4 6 9      58  11943 11946 11948 11951
+  Nowel 3                        9     4  1 3 7 9      60  11953 11955 11959 11961
+  Pandikazes                     9     4  1 4 8 9      63  8282 8326 8330 8331
+  Qu'Tan                         5     4  1 2 4 5      80  11965 11966 11968 11975
+  Rats de Bonta                  9     4  1 4 8 9      52  10200 10203 10211 10212
+  Rats de Brâkmar                9     4  1 4 8 9      52  10176 10193 10197 10198
+  Rats du château d'Amakna       9     4  1 4 8 9      75  10141 10144 10148 10149
+  Scarafeuilles                  7     4  1 3 5 7      73  9775 9779 9781 9784
+  Squelettes                     9     4  1 4 7 9      47  2110 2113 2116 2118
+  Tofu Royal                     4     4  toutes      100  inchangé
+  Tofus                          7     4  1 3 6 7      79  9521 9524 9765 9766
+
+CAS PARTICULIERS
+- Abraknydes : la salle 8721 est toujours gardée, l'entrée du Chêne Mou s'y trouve. Les salles de transformation et de dalles sont sautées.
+- Chêne Mou : les deux salles où l'on parle à Josette (transformation) sont gardées.
+- Blops : le choix du blop royal est gardé. Tofus : la salle du PNJ (Tofus ou Tofu Royal) aussi.
+- Craqueleurs : le pont avant le boss est gardé, avec ses pièges. Ilyzaelle et Qu'Tan : la salle du PNJ avant le boss aussi.
+- Bworks, Scarafeuilles, Tofus : les salles à trous sont sautées. Koulosse : le labyrinthe est sauté (ni objet, ni énigme, ni quête).
+- Dragon Cochon : le labyrinthe d'entrée ne change pas. La carte 8545, où l'on passe deux fois, n'est jamais choisie.
+- Canidés et Fungus : les salles à choix gauche ou droite sont sautées.
+- Bulbes : la salle la plus forte est la 2e ; on garde ensuite la plus forte des suivantes.
+- Incarnam : la salle 10362 reste gardée même à 2 salles, la quête « La clef du donjon » en a besoin.
+- À 2 ou 3 salles, un donjon peut en garder une de plus si une salle est obligatoire.
+
+LAISSÉS TELS QUELS
+- Labyrinthes ou énigmes : Maître Corbac (boss qui se déplace), Dark Vlad, Firefoux, labyrinthe du Minotoror, Skeunk (gemmes à réunir).
+- Sanctuaire des Familiers : presque pas d'expérience, on y va pour les poudres de chaque salle.
+- Déjà courts : Kralamoure (3 salles), Minotoror, Minotot, Moon, Blop Multicolore (1), Tofu Royal et Incarnam (4).
+- Donjon des Gelées : inaccessible sur ce serveur (voir docs/donjons.txt).
+
+POUR UN DÉVELOPPEUR
+module/Donjons.java ; suites dans resources/module/donjons.txt. Le module agit seulement quand un script de carte ou de PNJ téléporte
+(SPlayer.teleport) vers une salle en trop, depuis une salle précédente du même donjon. Aucun script Lua ni table modifié.
+Si un script de donjon change, refaire la table : tests/donjons/LISEZMOI.txt.

@@ -488,7 +488,8 @@ public class SPlayer extends DefaultUserdata<Player> {
     private static void teleport(Player p, ArgumentIterator args) {
         int mapID = args.nextInt();
         int cellID = args.nextInt();
-        p.teleport(mapID, cellID);
+        int[] dest = org.starloco.locos.module.Donjons.arrivee(p, mapID, cellID);
+        p.teleport(dest[0], dest[1]);
     }
 
     @SuppressWarnings("unused")
