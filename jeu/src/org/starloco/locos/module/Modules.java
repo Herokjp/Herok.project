@@ -11,7 +11,7 @@ public final class Modules {
     private static final String PREFIX = "system.server.game.module.";
 
     public static boolean ARCHIMONSTRES = true, DROPS = true, ETOILES = true, MAITRE = true,
-            FORGEMAGIE = true, TROUSSEAU = true, AUTOPILOTE = true, COFFRE = true, HEROS = true, XPPALIER = true, XPMETIERS = true, RECOLTE = true, PARCHEMINS = true, ZONEDEGATS = true, SORTSABRAK = true, ANIMATIONS = true, FMFENETRE = true, APPARAT = true, RACCOURCIS = true, CLASSEUR = true, TIERS = true, AURA = true, FAMILLES = true, AURA_TIER1 = false;
+            FORGEMAGIE = true, TROUSSEAU = true, AUTOPILOTE = true, COFFRE = true, HEROS = true, XPPALIER = true, XPMETIERS = true, RECOLTE = true, PARCHEMINS = true, ZONEDEGATS = true, SORTSABRAK = true, ANIMATIONS = true, FMFENETRE = true, APPARAT = true, RACCOURCIS = true, CLASSEUR = true, TIERS = true, AURA = true, FAMILLES = true, AURA_TIER1 = false, PNJ = true;
 
     private Modules() {
     }
@@ -39,6 +39,7 @@ public final class Modules {
         CLASSEUR = active(properties, "classeur");
         TIERS = active(properties, "tiers");
         FAMILLES = active(properties, "familles");
+        PNJ = active(properties, "pnj");
         AURA = active(properties, "aura");
         AURA_TIER1 = active(properties, "aura.tier1", false);
         try {

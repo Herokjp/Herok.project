@@ -1,0 +1,25 @@
+/* Onglet PNJ et mode MJ */
+.pnj-ouvert dl, .pnj-ouvert .acces { display: none !important; } /* laisse la place aux listes */
+#n-vue-liste > h2:first-child { margin-top: 0; }
+.vignette.pnj { width: 32px; height: 32px; }
+.liste .vignette.pnj { width: 34px; height: 38px; }
+.e-carte .vignette.pnj { width: 66px; height: 84px; }
+.e-carte #n-image { flex: none; }
+.e-carte #n-roles { font-size: 10px; }
+#p-pnj textarea { width: 100%; padding: 3px 5px; border: 1px solid var(--champ); border-radius: 3px; background: #fff; color: var(--marron); font: inherit; resize: vertical; }
+#p-pnj textarea:focus { border-color: var(--orange); outline: 0; }
+#n-portee { margin-top: 8px; }
+#n-portee + h2 { margin-top: 6px; }
+#n-changes-bloc { margin-top: 8px; }
+#n-retires .vignette, #n-ventes .n-enleve > :not(button) { opacity: .6; }
+#p-pnj input.n-prix { flex: none; width: 74px; text-align: right; }
+.n-chercheur { margin-top: 5px; }
+.n-reponse { display: grid; grid-template-columns: 1fr auto; gap: 4px 5px; margin: 4px 0; padding: 5px; border-radius: 5px; background: var(--l1); }
+.n-reponse > .n-suite { display: grid; grid-column: 1 / -1; gap: 4px; }
+.n-reponse > .n-suite:empty { display: none; }
+.n-don { display: flex; align-items: center; gap: 6px; }
+.n-don b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#p-pnj .n-don input { width: 46px; }
+.n-attente { font-size: 9px; }
+#n-accord { position: sticky; z-index: 4; bottom: -6px; margin: 8px 0 0; padding: 7px 8px; border: 1px solid var(--orange); border-radius: 5px; background: var(--clair); box-shadow: 0 -2px 6px rgba(81, 74, 60, .4); }
+#n-accord p { margin: 0 0 6px; }

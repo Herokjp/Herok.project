@@ -121,6 +121,7 @@ async function lireEtat() {
   montrerPerso();
   montrerTaux();
   montrerHeros();
+  window.montrerMj?.(); // pnj.js
 }
 
 // Un seul rechargement automatique quand le jeton a change (serveur redemarre), pour ne jamais boucler.

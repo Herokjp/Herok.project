@@ -43,9 +43,11 @@ public final class MenuServer {
             "/menu.js", new String[]{"menu.js", "text/javascript; charset=utf-8"},
             "/modules.js", new String[]{"modules.js", "text/javascript; charset=utf-8"},
             "/encyclo.js", new String[]{"encyclo.js", "text/javascript; charset=utf-8"},
-            "/creation.js", new String[]{"creation.js", "text/javascript; charset=utf-8"});
+            "/creation.js", new String[]{"creation.js", "text/javascript; charset=utf-8"},
+            "/pnj.css", new String[]{"pnj.css", "text/css; charset=utf-8"},
+            "/pnj.js", new String[]{"pnj.js", "text/javascript; charset=utf-8"});
     private static final Pattern PERSO = Pattern.compile("/img/perso/([0-9]{1,2})-([01])-([0-9a-f]{6}|x)-([0-9a-f]{6}|x)-([0-9a-f]{6}|x)\\.svg");
-    private static final Pattern IMAGE = Pattern.compile("/img/(objet|monstre|classe)/([0-9]{1,9})\\.svg");
+    private static final Pattern IMAGE = Pattern.compile("/img/(objet|monstre|classe|pnj)/([0-9]{1,9})\\.svg");
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final String token;
@@ -185,7 +187,7 @@ public final class MenuServer {
             svg = ImagesClient.get().perso(Integer.parseInt(perso.group(1)), Integer.parseInt(perso.group(2)), couleurs);
         } else if (demande.matches()) {
             int id = Integer.parseInt(demande.group(2));
-            svg = demande.group(1).equals("classe") ? ImagesClient.get().classe(id) : ImagesClient.get().svg(demande.group(1).equals("monstre"), id);
+            svg = demande.group(1).equals("pnj") ? ImagesClient.get().pnj(id) : demande.group(1).equals("classe") ? ImagesClient.get().classe(id) : ImagesClient.get().svg(demande.group(1).equals("monstre"), id);
         }
         if (svg == null) throw new MenuException(404, "Pas d'image.");
         Headers out = exchange.getResponseHeaders();

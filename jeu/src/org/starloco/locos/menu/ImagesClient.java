@@ -1,6 +1,7 @@
 package org.starloco.locos.menu;
 
 import org.starloco.locos.entity.monster.Monster;
+import org.starloco.locos.entity.npc.NpcTemplate;
 import org.starloco.locos.game.world.World;
 import org.starloco.locos.kernel.Main;
 import org.starloco.locos.object.ObjectTemplate;
@@ -85,6 +86,14 @@ public final class ImagesClient {
         }
         Monster modele = World.world.getMonstre(id);
         return modele == null ? null : lire("sprites/" + modele.getGfxId() + ".swf", couleurs(modele.getColors()));
+    }
+
+    /** PNJ debout, avec ses couleurs, ou nul. Ses accessoires ne sont pas dessines. */
+    byte[] pnj(int id) {
+        NpcTemplate modele = disponible() ? World.world.getNPCTemplate(id) : null;
+        if (modele == null || modele.getGfxId() < 1) return null;
+        int[] couleurs = {modele.getColor1(), modele.getColor2(), modele.getColor3()};
+        return lire("sprites/" + modele.getGfxId() + ".swf", Arrays.stream(couleurs).allMatch(c -> c < 0) ? null : couleurs);
     }
 
     /** Embleme d'une classe, ou nul. */

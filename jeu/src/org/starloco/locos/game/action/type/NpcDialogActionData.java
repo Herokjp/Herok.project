@@ -36,6 +36,10 @@ public class NpcDialogActionData implements ActionDataInterface {
         return answers.contains(answer);
     }
 
+    public List<Integer> getAnswers() {
+        return answers;
+    }
+
     public void setAnswers(List<Integer> answers) {
         this.answers = answers;
     }

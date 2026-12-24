@@ -160,7 +160,7 @@ public class GameMap {
 
     private final Map<Integer, MonsterGroup> mobGroups = new HashMap<>();
     private final Map<Integer, MonsterGroup> fixMobGroups = new HashMap<>();
-    private final Map<Integer, Npc> npcs = new HashMap<>();
+    private final Map<Integer, Npc> npcs = new ConcurrentHashMap<>();
     private final Map<Integer, Integer> mobExtras = new HashMap<>();
 
     private final Map<Integer, String> animationStates = new ConcurrentHashMap<>();
@@ -180,6 +180,7 @@ public class GameMap {
         this.mountPark = World.world.getMountParks().get(data.id);
 
         this.data.getNPCs().forEach((k, v) -> addNpc(k, v.first, v.second));
+        org.starloco.locos.module.Pnj.surCarte(this, data);
         this.data.getStaticGroups().forEach(this::addStaticGroup);
 
 

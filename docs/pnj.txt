@@ -1,0 +1,52 @@
+MODE MJ ET PNJ
+Menu Outils (F9). Module : system.server.game.module.pnj
+
+MODE MJ
+- Onglet Serveur, case « ... est MJ ». Enregistre pour ce personnage, garde apres un redemarrage. Decocher : joueur normal.
+- Marche seulement depuis le menu de ce PC (memes protections que le reste du menu).
+- Console du jeu : ecrire /console dans la discussion, ou Ctrl + ². HELP donne les commandes, HELP NPC celles des PNJ.
+- Ce qui change pour le personnage :
+    double-clic sur la carte du monde : teleportation (au lieu de l'autopilote) ;
+    aura des niveaux 100 et 200 cachee ;
+    lignes de calcul en plus dans la discussion pendant une forgemagie ;
+    un autre joueur normal ne peut ni l'ajouter en ami, ni l'inviter en groupe, ni lui proposer un echange (l'inverse marche) ;
+    il voit les combats fermes aux spectateurs, et une apparence speciale (.morph) reste en combat.
+  Butin, experience, kamas, coffre, heros : rien ne change.
+
+ONGLET PNJ (visible en mode MJ)
+- PNJ de la carte ou l'on est, avec image. « Modifier » ouvre sa fiche.
+- Ajouter un PNJ sur ma case : recherche par nom ou numero. Il regarde du meme cote que le personnage.
+- Fiche : mettre sur ma case, tourner, place d'origine, retirer. Un PNJ d'origine retire se remet depuis la meme page.
+- Boutique : prix (Entree pour valider), retirer, ajouter un objet, boutique d'origine.
+- Dialogue : sa phrase ([nom] = nom du joueur) et jusqu'a 6 reponses. Une reponse peut fermer, faire dire autre chose, teleporter,
+  soigner, ouvrir sa boutique ou la banque, donner un objet. Il remplace tout l'ancien dialogue.
+- « Seulement ici » : ce PNJ sur cette carte. « Partout » : tous ses exemplaires. Le reglage d'ici passe avant.
+- Tous mes changements : chaque PNJ change, avec Annuler, et Tout annuler.
+- Demande confirmation : PNJ qui sert (quete, banque, donjon, voyage, metier, echanges...), prix plus bas que la revente, tout annuler.
+
+TEXTES
+Le client 1.41.9 ne recoit pas de texte de dialogue : il lit des numeros dans dialog_fr_N.swf, servi par web.jar (port 8098).
+- La phrase du PNJ part comme parametre d'une question « #1,#2... » ajoutee au fichier : visible tout de suite.
+  Au plus 500 caracteres et 8 virgules, sans « ; » ni « | ».
+- Une reponse deja connue du jeu (l'aide a la saisie en propose, il y en a 3 200) et les phrases proposees : tout de suite.
+- Une reponse inventee : apres avoir ferme et rouvert le jeu. D'ici la, « Continuer » la remplace ; l'action marche deja.
+- « Parler » ou « Acheter/Vendre » sur un PNJ qui ne le proposait pas : apres avoir rouvert le jeu aussi.
+Le serveur ecrit une copie completee (dialog_fr_1166000NN.swf, npc_fr_1162000NN.swf) dans web/lang/swf et change le numero dans
+versions_fr.txt. Les fichiers d'origine restent intacts. web.jar note dans web/lang/vu_fr.txt la version lue a chaque ouverture du jeu.
+Autre dossier : option Java -Dmenu.web=<dossier web>.
+
+ENREGISTREMENT
+Table module_pnj (base du jeu), creee toute seule. Aucune donnee ni script d'origine modifie. Relue au demarrage.
+Module coupe (system.server.game.module.pnj false) : jeu d'origine, textes compris ; les changements restent en base et reviennent si on le
+remet. Un personnage laisse en mode MJ le reste : decocher la case avant.
+
+COMMANDES MJ
+ADDNPC et DELNPC passent par ce module. Avant, elles ecrivaient dans la table npcs, que le serveur ne relit jamais : le PNJ
+disparaissait au redemarrage. ADDNPCITEM [npc] [objet] [prix] et DELNPCITEM [npc] [objet] marchent (ici seulement, prix sous la revente refuse).
+
+LIMITES
+- Un seul exemplaire du meme PNJ par carte (regle du serveur).
+- Client en francais seulement pour les textes ajoutes.
+- « Donner un objet » donne a chaque fois : aucune limite par jour.
+- Les accessoires (chapeau, cape) ne sont pas dessines sur l'image du menu.
+- L'encyclopedie montre toujours les vendeurs d'origine.
