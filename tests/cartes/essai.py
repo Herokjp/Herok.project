@@ -36,7 +36,7 @@ if sys.argv[1]=='1':
   # menu : lieu, autopilote, incarnam
   s,d=http_('GET','/api/catalogue'); L=json.dumps(d,ensure_ascii=False); i=L.find('rindeval'); verif('menu : lieu liste',i>0,L[max(0,i-60):i+90])
   r=dire(g,'.auto brindeval'); verif('autopilote : refus propre',any('Autopilote' in x for x in r),msg(r)); r=dire(g,'.auto 18 -16'); print(msg(r))
-  s,d=http_('POST','/api/teleport',{'perso':g.moi,'carte':10304,'cellule':138}); time.sleep(1); w=zaap(g,124); verif('depuis Incarnam aussi','|20001;0' in w,w)
+  s,d=http_('POST','/api/teleport',{'perso':g.moi,'carte':10304,'cellule':138}); time.sleep(1); w=zaap(g,124); verif('depuis Incarnam aussi','|20001;0' in w,w); g.tx('WV'); time.sleep(.5)
   # PNJ
   tp(g,C1,254); s,d=http_('POST','/api/pnj-poser',{'perso':g.moi,'pnj':100}); print(s,d); time.sleep(.6)
   s,d=http_('GET',f'/api/pnj?perso={g.moi}'); verif('PNJ pose',s==200 and d['presents'],str(d)[:200])

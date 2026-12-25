@@ -5,4 +5,4 @@ cp game/config.banc game/game.config.properties; sed -i 's/^system.server.game.a
 [ $1 = 1 ] && echo 'system.server.game.module.cartes false' >> game/game.config.properties
 ./reset.sh; ./web.sh >/dev/null; ./srv.sh start | grep -c LISTEN
 ./shell.sh timeout 540 python3 -u $(dirname $(realpath ${BASH_SOURCE[0]:-$0}))/essai.py $1; echo rc=$?
-grep -aE "Cartes :|xception| ERROR" game.out $(find game/Logs/Error -name '*.log' -size +0) | sort | uniq -c | cut -c1-220 | head
+find game/Logs/Error game.out -newer game/config.banc -mmin -12 -type f -size +0 -exec grep -haE "Cartes :|xception| ERROR" {} + | sort | uniq -c | cut -c1-220 | head
