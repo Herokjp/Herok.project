@@ -17,16 +17,21 @@ public class Web {
             int u = n.indexOf('_');
             if (u > 0) first.merge(n.substring(0, u), n, (x, y) -> x.compareTo(y) <= 0 ? x : y);
         }
-        Pattern map = Pattern.compile("/data/maps/(([0-9]+)_[0-9]+X?\\.swf)");
+        Pattern map = Pattern.compile("/(data/)?maps/(([0-9]+)_[0-9]+X?\\.swf)");
         HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", Integer.parseInt(a[0])), 0);
         s.createContext("/", x -> {
             String p = x.getRequestURI().getPath();
             byte[] b = null;
             Matcher m = map.matcher(p);
             if (m.matches()) {
-                ZipEntry z = maps.getEntry(m.group(1));
-                if (z == null && first.containsKey(m.group(2))) z = maps.getEntry(first.get(m.group(2)));
+                // Le client demande /maps/ d'abord ; pour une carte d'origine, il se rabat alors sur ses propres fichiers.
+                ZipEntry z = m.group(1) == null ? null : maps.getEntry(m.group(2));
+                if (z == null && m.group(1) != null && first.containsKey(m.group(3))) z = maps.getEntry(first.get(m.group(3)));
                 if (z != null) try (InputStream i = maps.getInputStream(z)) { b = i.readAllBytes(); }
+                else { // nos cartes, ecrites par le serveur de jeu (module cartes) ; le nom n'est fait que de chiffres
+                    Path f = root.resolve("cartes").resolve(m.group(2));
+                    if (Files.isRegularFile(f)) b = Files.readAllBytes(f);
+                }
             } else if (p.startsWith("/lang/") || p.equals("/crossdomain.xml")) {
                 Path f = root.resolve(p.substring(1)).normalize();
                 if (f.startsWith(root) && Files.isRegularFile(f)) b = Files.readAllBytes(f);

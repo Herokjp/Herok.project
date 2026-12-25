@@ -27,6 +27,7 @@ Le joueur est seul, sur son PC Windows, en local. Il parle français, n'est pas 
 - `module/Objets.java`, `menu/MenuObjets.java` : objets modifiés depuis Admin > Objets (voir docs/objets.txt). Table `module_objets`, posée par-dessus `item_template` après le calcul des listes de butin.
 - `module/Mj.java` : qui est MJ (clé `system.server.game.mj.comptes`, compte du meneur de la fenêtre). Toute route `/api/*` absente de `MenuActions.JOUEUR` est réservée aux MJ (voir docs/admin.txt).
 - `module/Donjons.java` + `resources/module/donjons.txt` : donjons courts, 4 salles boss compris (voir docs/donjons-courts.txt).
+- `module/Cartes.java` + `resources/module/cartes/` : nos propres cartes, une description en texte chacune (Brindeval, 20001, [18,-16]). Numéros 20000 à 29999, zones 900 à 999. Écrit `web/cartes/*.swf`, servi par `web.jar`, et complète `maps_fr` (voir docs/cartes.txt).
 - `module/DutyFree.java` : Duty Free fermé par défaut, voulu par le joueur (voir docs/dutyfree.txt).
 - `menu/` et `resources/menu/` : page des menus, `http://127.0.0.1:8097/`. `ImagesClient` + `SwfSvg` lisent les images dans le client du PC.
 - `fight/Fight.java` : butin de fin de combat. La Chance compte dans la prospection.
@@ -44,7 +45,7 @@ Client officiel 1.41.9, non recompilé. Seul `resources/app/preloader.js` change
 - **Ne jamais perdre ni dupliquer d'objets, de kamas ou d'XP.** Transferts atomiques, testés avec coupure et redémarrage.
 - Sauvegarder la base et l'ancien jar avant toute installation ; jeu fermé. Une table existante n'est jamais vidée. Une nouvelle table a son script SQL et son annulation, dans `installation/sql/modules`, et son nom dans `$modSql` de `lancer.ps1`.
 - Ne pas affaiblir le blocage Internet ; tout écoute sur 127.0.0.1.
-- Ne jamais mettre dans le dépôt : `*.config.properties` (mots de passe), la base, les fichiers du client d'Ankama (`.gitignore` les écarte).
+- Ne jamais mettre dans le dépôt : `*.config.properties` (mots de passe), la base, `web/cartes` (fabriqué), les fichiers du client d'Ankama (`.gitignore` les écarte).
 - `.gitattributes` garde les fichiers à l'octet près : `lancer.ps1` reste en CRLF et ASCII.
 - Vérifier l'affichage sur le vrai PC du joueur (il est d'accord) plutôt qu'avec Ruffle. Combats de test : animations coupées (`.anim`).
 - Équilibrer pour un taux serveur x1 à x3 ; le x10 du joueur sert à ses tests.

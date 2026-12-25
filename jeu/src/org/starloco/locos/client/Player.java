@@ -354,9 +354,12 @@ public class Player implements Scripted<SPlayer>, Actor {
         this._seeSeller = seeSeller == 1;
         savestat = 0;
         this._canaux = canaux;
-        this.curMap = World.world.getMap(map);
+        // Carte retiree du serveur (module Cartes coupe, par exemple) : Astrub, plus bas. getMap echoue sur une carte inconnue.
+        this.curMap = World.world.getMapData(map).isPresent() ? World.world.getMap(map) : null;
         String[] parts = savePos.split(",");
         this._savePos = new Pair<>(Integer.valueOf(parts[0]), Integer.valueOf(parts[1]));
+        if (!World.world.getMapData(this._savePos.first).isPresent())
+            this._savePos = new Pair<>(org.starloco.locos.module.DutyFree.ASTRUB, org.starloco.locos.module.DutyFree.CASE_ASTRUB);
         this.regenTime = System.currentTimeMillis();
         this.timeTaverne = timeDeblo;
         this._sorts = new HashMap<>(spells);
@@ -417,6 +420,8 @@ public class Player implements Scripted<SPlayer>, Actor {
                     }
                 }
             }
+            for (int carte : org.starloco.locos.module.Cartes.zaaps()) // connus de tous, sans etre enregistres
+                if (!_zaaps.contains(carte)) _zaaps.add(carte);
             if (!isNew && (curMap == null || curCell == null)) {
                 throw new IllegalStateException("Cannot find map/cell for player");
             }
@@ -4266,14 +4271,10 @@ public class Player implements Scripted<SPlayer>, Actor {
             int superAreaID = curMap.getSubArea().getArea().getSuperArea();
             for (int i : _zaaps) {
                 if (org.starloco.locos.module.DutyFree.interdit(i)) continue;
-                try {
-                    if (World.world.getMap(i) == null)
-                        continue;
-                }catch(NullPointerException e) {
-                    Main.logger.error("Unknown zaap map #{}", i);
+                if (!World.world.getMapData(i).isPresent()) // getMap echoue sur une carte inconnue
                     continue;
-                }
-                if (World.world.getMap(i).getSubArea().getArea().getSuperArea() != superAreaID)
+                if (World.world.getMap(i).getSubArea().getArea().getSuperArea() != superAreaID
+                        && !org.starloco.locos.module.Cartes.contient(i) && !org.starloco.locos.module.Cartes.contient(curMap.getId()))
                     continue;
                 int cost = Formulas.calculZaapCost(this, curMap, World.world.getMap(i));
                 if (i == curMap.getId())
@@ -4379,7 +4380,7 @@ public class Player implements Scripted<SPlayer>, Actor {
         if (this.getExchangeAction() == null || this.getExchangeAction().getType() != ExchangeAction.IN_ZAAPING)
             return;
         if (this.fight != null || this.isInPrison()
-                || !this._zaaps.contains(id) || !this._zaaps.contains(this.curMap.getId())) {
+                || !World.world.getMapData(id).isPresent() || !this._zaaps.contains(id) || !this._zaaps.contains(this.curMap.getId())) {
             SocketManager.GAME_SEND_WV_PACKET(this);
             return;
         }
@@ -4453,6 +4454,7 @@ public class Player implements Scripted<SPlayer>, Actor {
         if (_zaaps.isEmpty())
             return "";
         for (int i : _zaaps) {
+            if (org.starloco.locos.module.Cartes.contient(i)) continue;
             if (!first)
                 str.append(",");
             first = false;

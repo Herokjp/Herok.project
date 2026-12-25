@@ -559,6 +559,8 @@ public class Formulas {
     }
 
     public static int calculZaapCost(Player player, GameMap map1, GameMap map2) {
+        // Nos cartes n'ont pas de sortie a pied : sans kamas, on doit pouvoir en repartir.
+        if (org.starloco.locos.module.Cartes.contient(map1.getId()) || org.starloco.locos.module.Cartes.contient(map2.getId())) return 0;
         return player.getAccount().isSubscribeWithoutCondition() ? 10 :
                 10 * Math.abs((Math.abs(map2.getX() - map1.getX()) + Math.abs(map2.getY() - map1.getY()) - 1));
     }

@@ -444,6 +444,7 @@ public class World implements Scripted<SWorld> {
 
         // Script engine
         World.world.loadScripts();
+        org.starloco.locos.module.Cartes.demarrer(); // nos cartes, avec celles des scripts
 
         World.world.loadExtraMonster();
         logger.debug("The adding of extra-monsters on the maps were done successfully.");

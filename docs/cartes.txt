@@ -1,0 +1,58 @@
+NOS CARTES
+Module : system.server.game.module.cartes (actif par defaut)
+
+BRINDEVAL
+Une petite clairiere calme, fermee par les arbres. Carte 20001, position [18,-16], a l'est d'Astrub, la ou il n'y avait rien.
+- Y aller : n'importe quel zaap > Brindeval. Ou le menu, bouton Voyage > zaaps. Tous les personnages le connaissent d'office.
+- En repartir : son zaap, au milieu. Il n'y a pas de sortie a pied.
+- Gratuit dans les deux sens : sinon un personnage sans kamas y resterait bloque.
+- Pas de monstres, pas de defi ni d'agression, pas de percepteur ni de prisme.
+- On peut y enregistrer son point de retour (clic sur le zaap > Sauvegarder) et y poser des PNJ (Admin > PNJ).
+- Le nom et la position se voient apres avoir FERME ET ROUVERT LE JEU une fois. Client en francais seulement.
+
+AJOUTER UNE CARTE
+Dossier jeu/src/resources/module/cartes : un fichier texte par carte, et son nom dans liste.txt. Rien a coder.
+Puis recompiler le serveur (METTRE-A-JOUR.md, partie B) ; web.jar ne change pas. Copier brindeval.txt est le plus simple. Une ligne par reglage :
+  numero 20002           de 20000 a 29999, jamais deja pris
+  nom Mon lieu           nom affiche dans le jeu et la liste des zaaps
+  zone 901               de 900 a 999. Deux cartes du meme lieu : meme zone et meme nom
+  position 19 -16        une position du monde sans aucune carte
+  fond 71                dessin du sol (71 : prairie) ; ambiance et musique : numeros du client
+  zaap 210 225           case de la pierre, puis case d'arrivee (libre, a cote). Obligatoire
+  chemin 238 239 ...     terre battue ; le bord d'herbe se fait tout seul
+  sol 10 238 ...         un sol precis sur ces cases
+  dessous 543 165 ...    dessin plat ou petit, sous les personnages (fleurs)
+  dessus 282 155 ...     dessin plus grand, on marche quand meme dessus (herbes hautes)
+  obstacle 44 69 ...     arbre, rocher, buisson : la case est bloquee
+  bloque 10 11 ...       case bloquee sans dessin
+Apres le numero du dessin : « m » le retourne (44m), « /1 » a « /3 » le tourne d'un quart (sol et dessous seulement).
+# commence un commentaire.
+Cases : 479, de gauche a droite. Une rangee de 15 (0 a 14), une de 14 decalee d'une demi-case (15 a 28), et ainsi de suite, 29
+par rang. Voisines de la case n : n-15 et n-14 au-dessus, n+14 et n+15 au-dessous.
+Un dessin haut cache ce qui est derriere lui : arbres en haut et sur les cotes, buissons en bas.
+Dessins utiles : arbres 40 41 43 44 211 215 219 223, fruitier 217, buissons 207 216, fleuris 284 286, fougere 1060,
+rochers 544 550, souche 201, herbes 204 282 283, fleurs 543 1063 1281.
+Ces numeros designent des dessins du client du joueur : aucune image dans le depot.
+Une carte mal ecrite ou en conflit (numero, zone, position) est ecartee avec la raison dans le journal du serveur ; le reste marche.
+
+COMMENT CA MARCHE
+Au demarrage, module/Cartes.java lit ces textes et :
+- ajoute la carte et sa zone au serveur (en memoire, rien en base) ;
+- ecrit web/cartes/<numero>_<date>.swf, que web.jar donne au client. La date change avec le contenu : pas de vieux cache ;
+- ajoute position et nom a une copie de maps_fr_N.swf (meme methode que les noms de PNJ, voir pnj.txt).
+maps.zip, web/lang d'origine et le client ne changent pas. game-modules.jar ET web.jar doivent etre a jour ensemble : avec l'ancien
+web.jar, le jeu ne trouve pas le dessin de la carte. Refaire web.jar : javac --release 21 -d /tmp/w web/Web.java, puis
+jar cfe web.jar Web -C /tmp/w .
+
+RETIRER
+Cle a false (ou carte enlevee de liste.txt), puis redemarrer : un personnage qui s'y trouvait arrive a Astrub, son point de
+retour aussi. Les PNJ poses restent en base et reviennent avec la carte.
+Avant de remettre un game-modules.jar plus ancien que ce module, sortir les personnages de Brindeval et y changer leur point de retour :
+l'ancien code ne sait pas charger un personnage dont la carte n'existe plus.
+
+LIMITES
+- Pas de sortie a pied vers une autre carte, pas de combat, pas de monstres : le format ne les prevoit pas encore.
+- L'autopilote ne peut pas y mener (il marche) : il le dit.
+- Pas d'icone sur la carte du monde.
+
+Essai : tests/cartes/lance.sh 1 (zaap, marche, PNJ, redemarrage) puis 2 (rappel, carte retiree).

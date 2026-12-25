@@ -12,6 +12,7 @@ installation/surveillance.txt
 installation/preloader.js
 installation/web/lang/
 installation/web/maps.zip*
+installation/web/cartes/
 installation/sql/installation.tmp
 installation/**/Logs/
 installation/**/logs/

@@ -11,7 +11,7 @@ public final class Modules {
     private static final String PREFIX = "system.server.game.module.";
 
     public static boolean ARCHIMONSTRES = true, DROPS = true, ETOILES = true, MAITRE = true,
-            FORGEMAGIE = true, TROUSSEAU = true, AUTOPILOTE = true, COFFRE = true, HEROS = true, XPPALIER = true, XPMETIERS = true, RECOLTE = true, PARCHEMINS = true, ZONEDEGATS = true, SORTSABRAK = true, ANIMATIONS = true, FMFENETRE = true, APPARAT = true, RACCOURCIS = true, CLASSEUR = true, TIERS = true, AURA = true, FAMILLES = true, AURA_TIER1 = false, PNJ = true, OBJETS = true, DONJONS = true;
+            FORGEMAGIE = true, TROUSSEAU = true, AUTOPILOTE = true, COFFRE = true, HEROS = true, XPPALIER = true, XPMETIERS = true, RECOLTE = true, PARCHEMINS = true, ZONEDEGATS = true, SORTSABRAK = true, ANIMATIONS = true, FMFENETRE = true, APPARAT = true, RACCOURCIS = true, CLASSEUR = true, TIERS = true, AURA = true, FAMILLES = true, AURA_TIER1 = false, PNJ = true, OBJETS = true, DONJONS = true, CARTES = true;
 
     private Modules() {
     }
@@ -41,6 +41,7 @@ public final class Modules {
         FAMILLES = active(properties, "familles");
         PNJ = active(properties, "pnj");
         OBJETS = active(properties, "objets");
+        CARTES = active(properties, "cartes");
         AURA = active(properties, "aura");
         AURA_TIER1 = active(properties, "aura.tier1", false);
         DutyFree.charger(active(properties, "dutyfree", false));

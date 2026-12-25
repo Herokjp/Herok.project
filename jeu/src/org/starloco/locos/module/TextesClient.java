@@ -22,6 +22,7 @@ import java.util.zip.InflaterInputStream;
  * fichier : le meme, plus nos lignes, sous un numero de version superieur ; versions_fr.txt le designe. Le client le
  * telecharge a sa prochaine ouverture. Meme chose pour « npc_fr_N.swf », qui donne le nom de chaque PNJ (le serveur n'envoie
  * que son numero de modele) et dit lesquels proposent Parler ou Acheter.
+ * Et pour « maps_fr_N.swf » : position et nom de nos cartes (module Cartes), avec sa propre numerotation.
  * Les fichiers d'origine ne sont jamais modifies ; module coupe, versions_fr.txt les designe de nouveau.
  */
 public final class TextesClient {
@@ -49,7 +50,7 @@ public final class TextesClient {
     private TextesClient() {
     }
 
-    private static Path dossier() {
+    static Path dossier() {
         String choisi = System.getProperty("menu.web");
         return Path.of(choisi == null || choisi.isBlank() ? "../web" : choisi, "lang").toAbsolutePath().normalize();
     }
@@ -148,7 +149,7 @@ public final class TextesClient {
                 ligne(code, "q", QUESTION + i - 1, modele.toString());
             }
             for (Map.Entry<Integer, String> texte : textes.entrySet()) ligne(code, "a", texte.getKey(), texte.getValue());
-            int dialog = fabriquer(origine(dossier, "dialog"), numero, code.toByteArray());
+            int dialog = fabriquer(dossier, origine(dossier, "dialog"), numero, code.toByteArray());
 
             Fichier npc = origine(dossier, "npc");
             int menu = npc.version;
@@ -167,10 +168,10 @@ public final class TextesClient {
                     pousser(code, pnj.getValue());
                     code.write(0x4F);
                 }
-                menu = fabriquer(npc, numero, code.toByteArray());
+                menu = fabriquer(dossier, npc, numero, code.toByteArray());
             }
-            designer(Map.of("dialog", dialog, "npc", menu));
-            nettoyer(numero);
+            designer(dossier, Map.of("dialog", dialog, "npc", menu));
+            nettoyer(dossier, A_NOUS, numero);
             return numero;
         } catch (IOException | RuntimeException e) {
             Main.logger.error("PNJ : les textes du client n'ont pas pu etre ecrits", e);
@@ -183,7 +184,7 @@ public final class TextesClient {
         int derniere = Math.max(vue("dialog"), vue("npc"));
         if (dossier == null) return derniere;
         try (Stream<Path> fichiers = Files.list(dossier.resolve("swf"))) {
-            return Math.max(derniere, fichiers.mapToInt(TextesClient::fabrication).max().orElse(0));
+            return Math.max(derniere, fichiers.mapToInt(f -> fabrication(A_NOUS, f)).max().orElse(0));
         } catch (IOException e) {
             return derniere;
         }
@@ -212,7 +213,7 @@ public final class TextesClient {
                 int version = version(liste, genre);
                 if (version >= PAS) retour.put(genre, version / PAS);
             }
-            if (!retour.isEmpty()) designer(retour);
+            if (!retour.isEmpty()) designer(ici, retour);
         } catch (IOException | RuntimeException e) {
             Main.logger.error("PNJ : versions_fr.txt n'a pas pu etre remis", e);
         } finally {
@@ -220,18 +221,85 @@ public final class TextesClient {
         }
     }
 
-    private static void nettoyer(int numero) throws IOException {
+    /**
+     * Nos cartes dans « maps » : position (carte -> {x, y, zone}) et nom de chaque zone. Aucune carte : l'original revient.
+     * Le numero de version ne change que si le contenu change : le client ne recharge pas ce fichier pour rien.
+     */
+    static synchronized void cartes(Map<Integer, int[]> cartes, Map<Integer, String> zones) throws IOException {
+        Path ici = dossier();
+        String liste = Files.readString(ici.resolve("versions_fr.txt"), StandardCharsets.ISO_8859_1);
+        int actuelle = version(liste, "maps");
+        if (cartes.isEmpty()) {
+            if (actuelle >= PAS) designer(ici, Map.of("maps", actuelle / PAS));
+            return;
+        }
+        ByteArrayOutputStream code = new ByteArrayOutputStream();
+        zones.forEach((zone, nom) -> {
+            element(code, "sa", zone);
+            pousser(code, "n");
+            pousser(code, nom);
+            pousser(code, "a");
+            pousser(code, Cartes.REGION);
+            for (String vide : List.of("m", "v")) { // musiques et zones voisines
+                pousser(code, vide);
+                pousser(code, 0);
+                code.write(0x42);
+            }
+            pousser(code, 4);
+            code.write(0x43);
+            code.write(0x4F);
+        });
+        cartes.forEach((carte, place) -> {
+            element(code, "m", carte);
+            int i = 0;
+            for (String champ : List.of("x", "y", "sa", "ep")) {
+                pousser(code, champ);
+                pousser(code, i < place.length ? place[i++] : 1);
+            }
+            pousser(code, 4);
+            code.write(0x43);
+            code.write(0x4F);
+        });
+        Path swf = ici.resolve("swf");
+        Fichier base = origine(ici, "maps");
+        int numero;
+        try (Stream<Path> fichiers = Files.list(swf)) {
+            numero = fichiers.mapToInt(f -> fabrication(CARTES, f)).max().orElse(0);
+        }
+        Path derniere = swf.resolve("maps_fr_" + (base.version * PAS + numero) + ".swf");
+        byte[] avant = numero > 0 && Files.isRegularFile(derniere) ? Files.readAllBytes(derniere) : null;
+        // Refait sous le meme numero : identique, rien n'a change ; sinon, numero suivant et l'ancien fichier est remis.
+        int version = fabriquer(ici, base, Math.max(1, numero), code.toByteArray());
+        if (avant != null && !Arrays.equals(avant, Files.readAllBytes(derniere))) {
+            remplacer(derniere, avant);
+            version = fabriquer(ici, base, ++numero, code.toByteArray());
+        }
+        if (version != actuelle) designer(ici, Map.of("maps", version));
+        nettoyer(ici, CARTES, numero);
+    }
+
+    /** Debut de « MA.table[id] = ... ». */
+    private static void element(ByteArrayOutputStream code, String table, int id) {
+        pousser(code, "MA");
+        code.write(0x1C);
+        pousser(code, table);
+        code.write(0x4E);
+        pousser(code, id);
+    }
+
+    private static void nettoyer(Path ici, Pattern nous, int numero) throws IOException {
         // Un jeu deja ouvert peut encore demander une version recente : on en garde quelques-unes.
-        try (Stream<Path> fichiers = Files.list(dossier.resolve("swf"))) {
-            for (Path fichier : (Iterable<Path>) fichiers.filter(f -> fabrication(f) > 0 && fabrication(f) <= numero - GARDES)::iterator)
+        try (Stream<Path> fichiers = Files.list(ici.resolve("swf"))) {
+            for (Path fichier : (Iterable<Path>) fichiers.filter(f -> fabrication(nous, f) > 0 && fabrication(nous, f) <= numero - GARDES)::iterator)
                 Files.deleteIfExists(fichier);
         }
     }
 
-    private static final Pattern A_NOUS = Pattern.compile("(?:dialog|npc)_fr_([0-9]{6,9})\\.swf");
+    private static final Pattern A_NOUS = Pattern.compile("(?:dialog|npc)_fr_([0-9]{6,9})\\.swf"),
+            CARTES = Pattern.compile("maps_fr_([0-9]{6,9})\\.swf");
 
-    private static int fabrication(Path fichier) {
-        Matcher nom = A_NOUS.matcher(fichier.getFileName().toString());
+    private static int fabrication(Pattern nous, Path fichier) {
+        Matcher nom = nous.matcher(fichier.getFileName().toString());
         return nom.matches() ? Integer.parseInt(nom.group(1)) % PAS : 0;
     }
 
@@ -241,15 +309,15 @@ public final class TextesClient {
         return Integer.parseInt(version.group(1));
     }
 
-    private static void designer(Map<String, Integer> versions) throws IOException {
-        Path fichier = dossier.resolve("versions_fr.txt");
+    private static void designer(Path ici, Map<String, Integer> versions) throws IOException {
+        Path fichier = ici.resolve("versions_fr.txt");
         String avant = Files.readString(fichier, StandardCharsets.ISO_8859_1), apres = avant;
         for (Map.Entry<String, Integer> version : versions.entrySet())
             apres = apres.replaceAll("(?<![a-z])" + version.getKey() + ",fr,[0-9]+", version.getKey() + ",fr," + version.getValue());
         if (!apres.equals(avant)) remplacer(fichier, apres.getBytes(StandardCharsets.ISO_8859_1));
     }
 
-    private static void remplacer(Path fichier, byte[] contenu) throws IOException {
+    static void remplacer(Path fichier, byte[] contenu) throws IOException {
         Path neuf = fichier.resolveSibling(fichier.getFileName() + ".tmp");
         Files.write(neuf, contenu);
         for (int essai = 1; ; essai++) {
@@ -285,7 +353,7 @@ public final class TextesClient {
     }
 
     /** Ecrit l'original suivi de nos instructions, juste avant la fin de son unique image. */
-    private static int fabriquer(Fichier base, int numero, byte[] code) throws IOException {
+    private static int fabriquer(Path ici, Fichier base, int numero, byte[] code) throws IOException {
         int version = base.version * PAS + numero, p = premiereBalise(base.corps), image = -1;
         while (p + 2 <= base.corps.length) {
             int entete = court(base.corps, p), longueur = entete & 63, suite = p + 2;
@@ -319,7 +387,7 @@ public final class TextesClient {
         else try (DeflaterOutputStream sortie = new DeflaterOutputStream(swf)) {
             sortie.write(corps.toByteArray());
         }
-        remplacer(dossier.resolve("swf").resolve(base.genre + "_fr_" + version + ".swf"), swf.toByteArray());
+        remplacer(ici.resolve("swf").resolve(base.genre + "_fr_" + version + ".swf"), swf.toByteArray());
         return version;
     }
 
@@ -344,7 +412,7 @@ public final class TextesClient {
         pousser(code, champ);
     }
 
-    private static void pousser(ByteArrayOutputStream code, String texte) {
+    static void pousser(ByteArrayOutputStream code, String texte) {
         byte[] octets = texte.getBytes(StandardCharsets.UTF_8);
         code.write(0x96);
         code.write(octets.length + 2);
@@ -354,7 +422,7 @@ public final class TextesClient {
         code.write(0);
     }
 
-    private static void pousser(ByteArrayOutputStream code, int nombre) {
+    static void pousser(ByteArrayOutputStream code, int nombre) {
         code.write(0x96);
         code.write(5);
         code.write(0);
@@ -370,7 +438,7 @@ public final class TextesClient {
         return court(b, i) | court(b, i + 2) << 16;
     }
 
-    private static void entier(ByteArrayOutputStream sortie, int n) {
+    static void entier(ByteArrayOutputStream sortie, int n) {
         for (int i = 0; i < 4; i++) sortie.write(n >> 8 * i);
     }
 
